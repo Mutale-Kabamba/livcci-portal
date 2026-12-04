@@ -330,7 +330,7 @@
                             <div class="unit-label">Seconds</div>
                         </div>
                     </div>
-                    <p class="launch-label">Launching October 24, 2026</p>
+                    <p class="launch-label">Launching January 15, 2027</p>
                 </div>
 
                 <div class="accent-bar"></div>
@@ -346,7 +346,7 @@
     </div>
 
     <script>
-        const target = new Date('2026-10-24T00:00:00').getTime();
+        const target = new Date('2027-01-15T00:00:00').getTime();
         const pad    = n => String(n).padStart(2, '0');
 
         function tick() {
