@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     events: Array
@@ -311,7 +312,98 @@ onUnmounted(() => {
 <template>
     <Head title="News & Events - LiVCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col">
+    <PortalOrPublicLayout title="News & Events" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Chamber Updates</p>
+                <h1 class="text-2xl font-extrabold mt-0.5">News &amp; Events</h1>
+                <p class="text-sm text-blue-100 mt-1">Stay informed on upcoming chamber meetings, workshops, expos, and announcements.</p>
+            </div>
+
+            <!-- Category Filter Bar -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-wrap gap-2">
+                <button
+                    v-for="cat in categoryOptions"
+                    :key="cat"
+                    type="button"
+                    @click="selectedCategory = cat"
+                    :class="[
+                        'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition',
+                        selectedCategory === cat
+                            ? 'bg-[#1D2A68] text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ]"
+                >
+                    {{ cat }}
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Updates Feed -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div v-if="filteredEvents.length === 0" class="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center text-sm text-gray-500">
+                        No updates found in this category.
+                    </div>
+                    <div
+                        v-for="item in filteredEvents"
+                        :key="item.id"
+                        class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition"
+                    >
+                        <div class="p-5">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1876C3]">
+                                    {{ item.type || item.contentType }}
+                                </span>
+                                <span v-if="item.event_date" class="text-xs text-gray-500 font-medium">
+                                    {{ new Date(item.event_date).toLocaleDateString('en-ZM', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-bold text-gray-900">{{ item.title }}</h3>
+                            <p v-if="item.description" class="mt-2 text-sm text-gray-600 leading-relaxed">{{ item.description }}</p>
+                            <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                                <span v-if="item.location"><strong>Location:</strong> {{ item.location }}</span>
+                                <a
+                                    v-if="item.external_link"
+                                    :href="item.external_link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-[#1876C3] font-semibold hover:underline"
+                                >
+                                    Learn More →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Events Sidebar -->
+                <div class="space-y-4">
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                        <h2 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-4">Upcoming Schedule</h2>
+                        <div v-if="upcomingEvents.length === 0" class="text-xs text-gray-500">
+                            No upcoming events scheduled at the moment.
+                        </div>
+                        <div v-else class="space-y-3">
+                            <div v-for="ev in upcomingEvents" :key="ev.id" class="flex items-start gap-3 pb-3 border-b border-gray-100 last:border-0 last:pb-0">
+                                <div class="w-11 text-center bg-[#1D2A68] text-white rounded-lg py-1 px-1.5 flex-shrink-0">
+                                    <p class="text-sm font-extrabold leading-none">{{ formatSidebarDate(ev.event_date).day }}</p>
+                                    <p class="text-[10px] uppercase font-semibold">{{ formatSidebarDate(ev.event_date).month }}</p>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-gray-900 leading-snug">{{ ev.title }}</p>
+                                    <p class="text-[11px] text-[#1876C3] font-semibold mt-0.5">{{ ev.type }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col">
 
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
@@ -516,7 +608,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Footer -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -587,6 +679,7 @@ onUnmounted(() => {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

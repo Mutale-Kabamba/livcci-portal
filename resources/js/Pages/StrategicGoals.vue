@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     content: {
@@ -107,7 +108,44 @@ const goalsHero = props.content.hero || {
 <template>
     <Head title="Strategic Goals - LivCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <PortalOrPublicLayout title="Strategic Goals" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">{{ goalsHero.badge }}</p>
+                <h1 class="text-2xl font-extrabold mt-0.5">{{ goalsHero.title }}</h1>
+                <p class="text-sm text-blue-100 mt-1 max-w-3xl">{{ goalsHero.description }}</p>
+            </div>
+
+            <!-- Strategic Goals Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div
+                    v-for="goal in strategicGoals"
+                    :key="goal.number"
+                    class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1D2A68] shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition"
+                >
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1876C3]">
+                            Strategic Goal {{ goal.number }}
+                        </span>
+                        <h2 class="mt-2 text-base font-bold text-[#1D2A68]">{{ goal.title }}</h2>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed">{{ goal.description }}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <Link
+                            :href="route('strategic-goals.detail', { slug: (goal.detail_link || `goal-${goal.number}`).split('/').pop(), portal: 1 })"
+                            class="inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]"
+                        >
+                            View Initiatives &amp; Metrics →
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -326,15 +364,15 @@ const goalsHero = props.content.hero || {
                     <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
                         These strategic goals are ambitious, but with your support and participation, we believe we can achieve them and create a thriving business ecosystem in Livingstone.
                     </p>
-                    <Link :href="route('register')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
-                        Become a Member Today
+                    <Link :href="isPortal ? route('profile.business.create') : route('register')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
+                        {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}
                     </Link>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -405,6 +443,7 @@ const goalsHero = props.content.hero || {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

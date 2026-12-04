@@ -8,10 +8,12 @@ use App\Models\BusinessProfile;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Services\BusinessProfileFileService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -195,8 +197,17 @@ class ApplicationController extends Controller
      */
     private function storePremiumInvoicePdf(BusinessProfile $profile, string $invoiceNumber, float $annualFee): string
     {
-        // Placeholder - implement PDF generation as needed
+        $pdf = Pdf::loadView('pdfs.premium-invoice', [
+            'profile' => $profile,
+            'invoiceNumber' => $invoiceNumber,
+            'invoiceDate' => now(),
+            'annualFee' => $annualFee,
+            'minimumToActivate' => $annualFee * 0.5,
+        ])->setPaper('a4', 'portrait');
+
         $relativePath = 'invoices/profile-' . $profile->id . '-' . now()->format('YmdHis') . '.pdf';
+        Storage::disk('public')->put($relativePath, $pdf->output());
+
         return $relativePath;
     }
 

@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FinancialHealth from '@/Components/FinancialHealth.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
@@ -108,7 +108,7 @@ const pendingCount = computed(() => props.businessProfiles.filter(p => p.status 
                             </div>
                             <span class="text-xs font-semibold text-gray-700 text-center">Add Business</span>
                         </Link>
-                        <Link :href="route('directory.index')" class="flex flex-col items-center justify-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md hover:border-[#1876C3] transition group">
+                        <Link :href="route('directory.index', { portal: 1 })" class="flex flex-col items-center justify-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md hover:border-[#1876C3] transition group">
                             <div class="h-10 w-10 rounded-full bg-[#1876C3]/10 flex items-center justify-center group-hover:bg-[#1876C3]/20 transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#1876C3]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8zm6 0a2 2 0 100-4 2 2 0 000 4zM3 10a2 2 0 100-4 2 2 0 000 4z" /></svg>
                             </div>
@@ -120,7 +120,7 @@ const pendingCount = computed(() => props.businessProfiles.filter(p => p.status 
                             </div>
                             <span class="text-xs font-semibold text-gray-700 text-center">Account Settings</span>
                         </Link>
-                        <Link :href="route('membership')" class="flex flex-col items-center justify-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md hover:border-[#1876C3] transition group">
+                        <Link :href="route('membership', { portal: 1 })" class="flex flex-col items-center justify-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md hover:border-[#1876C3] transition group">
                             <div class="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center group-hover:bg-amber-200 transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
                             </div>
@@ -244,7 +244,7 @@ const pendingCount = computed(() => props.businessProfiles.filter(p => p.status 
                 <div v-if="upcomingEvents.length > 0">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide">Upcoming Events</h2>
-                        <Link :href="route('news')" class="text-xs text-[#1876C3] font-semibold hover:underline">View All →</Link>
+                        <Link :href="route('news', { portal: 1 })" class="text-xs text-[#1876C3] font-semibold hover:underline">View All →</Link>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div v-for="event in upcomingEvents" :key="event.id" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition">
@@ -271,27 +271,27 @@ const pendingCount = computed(() => props.businessProfiles.filter(p => p.status 
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
                     <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">Member Resources</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                        <Link :href="route('about')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('about', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-[#1D2A68]/10 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#1D2A68]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">About LiVCCI</p><p class="text-[11px] text-gray-500">Chamber overview &amp; mission</p></div>
                         </Link>
-                        <Link :href="route('strategic-goals')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('strategic-goals', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">Strategic Goals</p><p class="text-[11px] text-gray-500">Chamber vision &amp; strategy</p></div>
                         </Link>
-                        <Link :href="route('sectors')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('sectors', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">Business Sectors</p><p class="text-[11px] text-gray-500">Explore industry sectors</p></div>
                         </Link>
-                        <Link :href="route('leadership')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('leadership', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">Leadership</p><p class="text-[11px] text-gray-500">Meet the leadership team</p></div>
                         </Link>
-                        <Link :href="route('news')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('news', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">News &amp; Updates</p><p class="text-[11px] text-gray-500">Latest chamber news</p></div>
                         </Link>
-                        <Link :href="route('membership')" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
+                        <Link :href="route('membership', { portal: 1 })" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition">
                             <div class="h-8 w-8 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg></div>
                             <div><p class="text-xs font-bold text-gray-800">Membership Tiers</p><p class="text-[11px] text-gray-500">View membership options</p></div>
                         </Link>

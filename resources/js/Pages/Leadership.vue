@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     content: {
@@ -106,7 +107,48 @@ const leadershipHero = props.content.hero || {
 <template>
     <Head title="Leadership - LiVCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <PortalOrPublicLayout title="Chamber Leadership" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">{{ leadershipHero.badge }}</p>
+                <h1 class="text-2xl font-extrabold mt-0.5">{{ leadershipHero.title }}</h1>
+                <p class="text-sm text-blue-100 mt-1">{{ leadershipHero.description }}</p>
+            </div>
+
+            <!-- Board Members Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div
+                    v-for="(member, index) in boardMembers"
+                    :key="index"
+                    class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center justify-between gap-4 hover:shadow-md transition"
+                >
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="h-12 w-12 rounded-full bg-[#1D2A68] text-white flex items-center justify-center font-extrabold text-sm flex-shrink-0">
+                            {{ (member.name || '?').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() }}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-gray-900 truncate">{{ member.name }}</p>
+                            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1876C3]">
+                                {{ member.position }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <a :href="getContactLink(member, 'phone')" title="Call" class="h-8 w-8 rounded-lg bg-gray-100 hover:bg-[#1D2A68] hover:text-white text-gray-600 flex items-center justify-center text-xs transition">
+                            ☎
+                        </a>
+                        <a :href="getContactLink(member, 'whatsapp')" target="_blank" rel="noopener noreferrer" title="WhatsApp" class="h-8 w-8 rounded-lg bg-green-50 hover:bg-green-600 hover:text-white text-green-700 flex items-center justify-center text-xs font-bold transition">
+                            WA
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -272,15 +314,15 @@ const leadershipHero = props.content.hero || {
                     <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
                         Work alongside our dedicated leadership and connect with Livingstone's most influential business community.
                     </p>
-                    <Link :href="route('application.create')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
-                        Become a Member Today
+                    <Link :href="isPortal ? route('profile.business.create') : route('application.create')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
+                        {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}
                     </Link>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -351,6 +393,7 @@ const leadershipHero = props.content.hero || {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

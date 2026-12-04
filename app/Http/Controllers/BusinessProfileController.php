@@ -287,7 +287,16 @@ class BusinessProfileController extends Controller
         }
 
         if (!$profile->invoice_pdf_path || !Storage::disk('public')->exists($profile->invoice_pdf_path)) {
-            return back()->with('error', 'Invoice file not found.');
+            $latestInvoice = Invoice::where('profile_id', $profile->id)->latest('id')->first();
+            $annualFee = (float) ($latestInvoice?->amount ?? $profile->annual_fee ?? 0);
+
+            if (!$latestInvoice && $annualFee <= 0) {
+                return back()->with('error', 'Invoice file not found.');
+            }
+
+            $invoiceNumber = $latestInvoice?->invoice_number ?: $this->generateInvoiceNumber();
+            $invoicePdfPath = $this->storePremiumInvoicePdf($profile, $invoiceNumber, $annualFee);
+            $profile->update(['invoice_pdf_path' => $invoicePdfPath]);
         }
 
         return Storage::disk('public')->download(

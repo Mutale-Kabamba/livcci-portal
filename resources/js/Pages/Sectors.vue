@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     content: {
@@ -60,7 +61,86 @@ onUnmounted(() => {
 <template>
     <Head title="Economic Sectors - LivCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col">
+    <PortalOrPublicLayout title="Business Sectors" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">{{ sectorsHero.badge }}</p>
+                <h1 class="text-2xl font-extrabold mt-0.5">{{ sectorsHero.title }}</h1>
+                <p class="text-sm text-blue-100 mt-1 max-w-3xl">{{ sectorsHero.description }}</p>
+            </div>
+
+            <!-- Sectors Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1876C3] shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1D2A68]">Tourism &amp; Hospitality</h2>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                            As the home of Victoria Falls, Livingstone's tourism and hospitality sector supports hotels, lodges, tour operators, and cultural heritage enterprises with service standards and policy advocacy.
+                        </p>
+                    </div>
+                    <Link :href="route('directory.index', { portal: 1 })" class="mt-4 inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]">
+                        Browse Members in Directory →
+                    </Link>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1D2A68] shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1D2A68]">Transport &amp; Logistics</h2>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                            With strategic access to the Kazungula Bridge and regional borders, LiVCCI supports freight forwarders, transport fleets, and supply chain operators to streamline cross-border trade.
+                        </p>
+                    </div>
+                    <Link :href="route('directory.index', { portal: 1 })" class="mt-4 inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]">
+                        Browse Members in Directory →
+                    </Link>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-green-600 shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1D2A68]">Agriculture &amp; Export</h2>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                            Supporting commercial farmers, non-traditional exporters, and agro-processors in expanding market reach, navigating export regulations, and adopting sustainable practices.
+                        </p>
+                    </div>
+                    <Link :href="route('directory.index', { portal: 1 })" class="mt-4 inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]">
+                        Browse Members in Directory →
+                    </Link>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#F4B223] shadow-sm p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-[#1D2A68]">Tech &amp; Creative Services</h2>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                            Backing Livingstone's IT specialists, digital marketers, software developers, and creative studios delivering modern digital infrastructure for local enterprises.
+                        </p>
+                    </div>
+                    <Link :href="route('directory.index', { portal: 1 })" class="mt-4 inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]">
+                        Browse Members in Directory →
+                    </Link>
+                </div>
+            </div>
+
+            <!-- Chamber Support Services -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wide text-[#1D2A68]">Business Development Services</h3>
+                    <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                        Mentorship, training, consultancy, market linkage facilitation, and digital tools to help member enterprises scale and improve operational efficiency.
+                    </p>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                    <h3 class="text-sm font-bold uppercase tracking-wide text-[#1D2A68]">Business Incubation Program</h3>
+                    <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+                        Shared infrastructure, specialized advisory, mentorship, and financing linkages supporting MSMEs and startups through their early growth stages.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col">
         
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
@@ -287,13 +367,13 @@ onUnmounted(() => {
             <div class="max-w-4xl mx-auto px-4 text-center">
                 <h2 class="text-2xl font-bold text-[#1D2A68] mb-4">Don't see your industry listed?</h2>
                 <p class="text-gray-600 mb-8">The Chamber represents a diverse, multi-sectoral business environment. We welcome businesses of all sizes from every sector.</p>
-                <Link :href="route('application.create')" class="bg-[#F4B223] text-[#1D2A68] text-lg font-bold py-3 px-8 rounded-md hover:bg-[#E0A11B] shadow-lg transition-colors inline-block">
-                    Become a Member Today
+                <Link :href="isPortal ? route('profile.business.create') : route('application.create')" class="bg-[#F4B223] text-[#1D2A68] text-lg font-bold py-3 px-8 rounded-md hover:bg-[#E0A11B] shadow-lg transition-colors inline-block">
+                    {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}
                 </Link>
             </div>
         </div>
 
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -365,6 +445,7 @@ onUnmounted(() => {
         </footer>
 
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

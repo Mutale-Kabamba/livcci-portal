@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     content: {
@@ -154,7 +155,72 @@ const onRegistrationImageError = () => {
 <template>
     <Head title="Membership - LiVCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <PortalOrPublicLayout title="Membership Tiers & Benefits" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Member Guide</p>
+                    <h1 class="text-2xl font-extrabold mt-0.5">{{ membershipHero.title }}</h1>
+                    <p class="text-sm text-blue-100 mt-1 max-w-2xl">{{ membershipHero.description }}</p>
+                </div>
+                <Link :href="route('profile.business.create')" class="inline-flex items-center justify-center bg-[#F4B223] hover:bg-[#E0A11B] text-[#1D2A68] font-bold text-xs px-4 py-2.5 rounded-lg shadow flex-shrink-0 transition">
+                    + Register Another Business
+                </Link>
+            </div>
+
+            <!-- Membership Tiers -->
+            <div>
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Annual Subscription Tiers</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div
+                        v-for="(tier, index) in membershipTiers"
+                        :key="index"
+                        class="bg-white rounded-xl border border-gray-200 border-t-4 shadow-sm p-6 flex flex-col justify-between"
+                        :class="index === 0 ? 'border-t-[#1D2A68]' : index === 1 ? 'border-t-[#1876C3]' : 'border-t-[#F4B223]'"
+                    >
+                        <div>
+                            <h3 class="text-lg font-bold text-[#1D2A68]">{{ tier.category }}</h3>
+                            <p class="text-xs text-gray-500 mt-1">{{ tier.description }}</p>
+                            <p class="mt-4 text-2xl font-extrabold text-gray-900">
+                                {{ tier.currency }} {{ Number(tier.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                                <span class="text-xs font-medium text-gray-500">/ year</span>
+                            </p>
+                            <ul class="mt-4 space-y-2 border-t border-gray-100 pt-4">
+                                <li v-for="(feature, fIndex) in tier.features" :key="fIndex" class="flex items-start gap-2 text-xs text-gray-600">
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <span>{{ feature }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Fee Note -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-[#1876C3]">{{ registrationFee.label }}</p>
+                    <p class="text-sm font-bold text-[#1D2A68] mt-0.5">{{ registrationFee.subtitle }} — {{ registrationFee.amount }}</p>
+                    <p class="text-xs text-gray-600 mt-1">{{ registrationFee.description }}</p>
+                </div>
+            </div>
+
+            <!-- Benefits Grid -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">Included Member Benefits</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="(benefit, index) in membershipBenefits" :key="index" class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <h3 class="text-sm font-bold text-[#1D2A68]">{{ benefit.title }}</h3>
+                        <p class="text-xs text-gray-600 mt-1 leading-relaxed">{{ benefit.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -277,7 +343,7 @@ const onRegistrationImageError = () => {
                                 </div>
 
                                 <Link
-                                    :href="route('application.create')"
+                                    :href="isPortal ? route('profile.business.create') : route('application.create')"
                                     :class="[
                                         'w-full block text-center text-white font-bold py-3 rounded-md transition-colors',
                                         index === 0
@@ -287,7 +353,7 @@ const onRegistrationImageError = () => {
                                                 : 'bg-[#F4B223] hover:bg-[#E0A11B] text-[#1D2A68]'
                                     ]"
                                 >
-                                    Join Now
+                                    {{ isPortal ? 'Add Business' : 'Join Now' }}
                                 </Link>
                             </div>
                         </div>
@@ -302,8 +368,8 @@ const onRegistrationImageError = () => {
                             <h3 class="text-4xl md:text-5xl font-black text-white mb-4">{{ registrationFee.amount }}</h3>
                             <p class="text-blue-100 text-lg mb-6">{{ registrationFee.subtitle }}</p>
                             <p class="text-blue-50 mb-8 max-w-xl">{{ registrationFee.description }}</p>
-                            <Link :href="route('application.create')" class="inline-block bg-[#F4B223] text-[#1D2A68] font-bold py-3 px-8 rounded-lg hover:bg-[#f8cb58] transition-colors shadow-lg">
-                                Start Registration →
+                            <Link :href="isPortal ? route('profile.business.create') : route('application.create')" class="inline-block bg-[#F4B223] text-[#1D2A68] font-bold py-3 px-8 rounded-lg hover:bg-[#f8cb58] transition-colors shadow-lg">
+                                {{ isPortal ? 'Register Another Business →' : 'Start Registration →' }}
                             </Link>
                         </div>
 
@@ -354,15 +420,15 @@ const onRegistrationImageError = () => {
                     <p class="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
                         Start your membership today and become part of Livingstone's most dynamic and influential business community.
                     </p>
-                    <Link :href="route('application.create')" class="inline-block bg-[#F4B223] text-[#1D2A68] font-bold py-3 px-10 rounded-md hover:bg-[#E8A01A] transition-colors text-lg">
-                        Become a Member Today
+                    <Link :href="isPortal ? route('profile.business.create') : route('application.create')" class="inline-block bg-[#F4B223] text-[#1D2A68] font-bold py-3 px-10 rounded-md hover:bg-[#E8A01A] transition-colors text-lg">
+                        {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}
                     </Link>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -433,6 +499,7 @@ const onRegistrationImageError = () => {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

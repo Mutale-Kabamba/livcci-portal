@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 
 const props = defineProps({
     content: {
@@ -76,7 +77,48 @@ onUnmounted(() => {
 <template>
     <Head title="About Us - LiVCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <PortalOrPublicLayout title="About LiVCCI" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">{{ aboutHero.badge }}</p>
+                <h1 class="text-2xl font-extrabold mt-0.5">{{ aboutHero.title }}</h1>
+                <p class="text-sm text-blue-100 mt-1 max-w-3xl">{{ aboutHero.description }}</p>
+            </div>
+
+            <!-- Who We Are -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-3">
+                <h2 class="text-base font-bold text-[#1D2A68]">{{ aboutWhoWeAre.title }}</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">{{ aboutWhoWeAre.paragraph_one }}</p>
+                <p class="text-sm text-gray-600 leading-relaxed">{{ aboutWhoWeAre.paragraph_two }}</p>
+            </div>
+
+            <!-- Mission & Vision -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1D2A68] shadow-sm p-6">
+                    <h3 class="text-base font-bold text-[#1D2A68]">{{ aboutMission.title }}</h3>
+                    <p class="mt-2 text-sm text-gray-600 leading-relaxed">{{ aboutMission.text }}</p>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1876C3] shadow-sm p-6">
+                    <h3 class="text-base font-bold text-[#1D2A68]">{{ aboutVision.title }}</h3>
+                    <p class="mt-2 text-sm text-gray-600 leading-relaxed">{{ aboutVision.text }}</p>
+                </div>
+            </div>
+
+            <!-- Chamber Secretariat Contact -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Chamber Secretariat</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-gray-700">
+                    <div><span class="font-semibold text-[#1D2A68]">Address:</span> PO Box 4037, Livingstone</div>
+                    <div><span class="font-semibold text-[#1D2A68]">Email:</span> livcci@yahoo.com</div>
+                    <div><span class="font-semibold text-[#1D2A68]">Phone:</span> +260 977 105068 / +260 977 885959</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -367,15 +409,15 @@ onUnmounted(() => {
                     <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
                         Become part of Livingstone's most dynamic business community and unlock opportunities for growth, networking, and success.
                     </p>
-                    <Link :href="route('application.create')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
-                        Become a Member Today
+                    <Link :href="isPortal ? route('profile.business.create') : route('application.create')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
+                        {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}
                     </Link>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -446,6 +488,7 @@ onUnmounted(() => {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

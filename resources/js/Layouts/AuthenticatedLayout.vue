@@ -61,7 +61,7 @@ const switchModeLabel = computed(() => (portalMode.value === 'admin' ? 'Switch t
                                 </NavLink>
                                 <template v-if="!isAdminPortalUser">
                                     <NavLink
-                                        :href="route('directory.index')"
+                                        :href="route('directory.index', { portal: 1 })"
                                         :active="route().current('directory.*')"
                                     >
                                         Member Directory
@@ -191,7 +191,7 @@ const switchModeLabel = computed(() => (portalMode.value === 'admin' ? 'Switch t
                         </ResponsiveNavLink>
                         <template v-if="!isAdminPortalUser">
                             <ResponsiveNavLink
-                                :href="route('directory.index')"
+                                :href="route('directory.index', { portal: 1 })"
                                 :active="route().current('directory.*')"
                             >
                                 Member Directory

@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faLinkedinIn, faFacebookF, faInstagram, faXTwitter, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
@@ -161,7 +162,150 @@ onUnmounted(() => {
 <template>
     <Head title="Member Directory - LiVCCI" />
 
-    <div class="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <PortalOrPublicLayout title="Member Directory" v-slot="{ isPortal }">
+    <div v-if="isPortal" class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <!-- Portal Banner & Search -->
+            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Chamber Network</p>
+                        <h1 class="text-2xl font-extrabold mt-0.5">Member Directory</h1>
+                        <p class="text-sm text-blue-100 mt-1">Connect with {{ profiles.length }} approved LiVCCI member businesses.</p>
+                    </div>
+                    <div class="w-full md:w-80">
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            placeholder="Search company, tier, or keyword..."
+                            class="w-full rounded-lg border-0 bg-white/95 text-gray-900 placeholder-gray-500 px-4 py-2.5 text-sm shadow focus:ring-2 focus:ring-[#F4B223]"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wide text-gray-500 mr-1">Sectors:</span>
+                    <button
+                        v-for="sector in sectors"
+                        :key="sector"
+                        type="button"
+                        @click="toggleSector(sector)"
+                        :class="[
+                            'px-3 py-1 rounded-full text-xs font-semibold transition',
+                            selectedSectors.includes(sector)
+                                ? 'bg-[#1D2A68] text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ]"
+                    >
+                        {{ sector }}
+                    </button>
+                </div>
+                <div v-if="categories.length > 0" class="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+                    <span class="text-xs font-bold uppercase tracking-wide text-gray-500 mr-1">Tiers:</span>
+                    <button
+                        v-for="category in categories"
+                        :key="category"
+                        type="button"
+                        @click="toggleCategory(category)"
+                        :class="[
+                            'px-3 py-1 rounded-full text-xs font-semibold transition',
+                            selectedCategories.includes(category)
+                                ? 'bg-[#1876C3] text-white'
+                                : 'bg-blue-50 text-blue-800 hover:bg-blue-100'
+                        ]"
+                    >
+                        {{ category }}
+                    </button>
+                    <button
+                        v-if="searchQuery || selectedSectors.length || selectedCategories.length"
+                        type="button"
+                        @click="searchQuery = ''; selectedSectors = []; selectedCategories = [];"
+                        class="ml-auto text-xs font-semibold text-red-600 hover:underline"
+                    >
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Member Cards Grid -->
+            <div v-if="filteredProfiles.length === 0" class="bg-white rounded-xl border border-gray-200 shadow-sm p-10 text-center">
+                <p class="text-sm font-semibold text-gray-700">No businesses match your current filters.</p>
+                <button
+                    type="button"
+                    @click="searchQuery = ''; selectedSectors = []; selectedCategories = [];"
+                    class="mt-3 text-xs font-semibold text-[#1876C3] hover:underline"
+                >
+                    Reset search &amp; filters
+                </button>
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div
+                    v-for="profile in filteredProfiles"
+                    :key="profile.id"
+                    class="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between"
+                >
+                    <div>
+                        <div class="flex items-start gap-3">
+                            <img
+                                :src="getCompanyLogo(profile)"
+                                :alt="profile.company_name"
+                                @error="onLogoError"
+                                class="h-12 w-12 rounded-lg object-cover border border-gray-200 flex-shrink-0 bg-gray-50"
+                            />
+                            <div class="min-w-0">
+                                <h3 class="text-base font-bold text-gray-900 truncate">{{ profile.company_name }}</h3>
+                                <p v-if="profile.industry_sector" class="text-xs font-semibold text-[#1876C3] mt-0.5">{{ profile.industry_sector }}</p>
+                                <span v-if="profile.membership_type || profile.member_type" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D2A68]">
+                                    {{ profile.membership_type || profile.member_type }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-xs text-gray-600 line-clamp-3 leading-relaxed">
+                            {{ getCompanyDescription(profile) }}
+                        </p>
+
+                        <div v-if="getSocialLinks(profile).length" class="mt-3 flex items-center gap-2">
+                            <a
+                                v-for="social in getSocialLinks(profile)"
+                                :key="social.platform"
+                                :href="social.url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                :title="social.label"
+                                class="h-7 w-7 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 transition text-xs"
+                                :class="social.hoverClass"
+                            >
+                                <FontAwesomeIcon :icon="social.icon" />
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
+                        <Link
+                            :href="route('directory.show', profile.slug || profile.id)"
+                            class="flex-1 text-center px-3 py-1.5 rounded-lg bg-[#1D2A68] hover:bg-[#15204f] text-white text-xs font-semibold transition"
+                        >
+                            View Profile
+                        </Link>
+                        <a
+                            v-if="profile.contact_email"
+                            :href="`mailto:${profile.contact_email}`"
+                            class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1876C3] text-xs font-semibold transition"
+                        >
+                            Contact
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
         <!-- Navigation -->
         <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -344,7 +488,7 @@ onUnmounted(() => {
         </div>
 
         <!-- FOOTER -->
-        <footer class="bg-[#121A42] pt-16 pb-8 mt-auto">
+        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
                     <div class="col-span-1 md:col-span-2">
@@ -414,6 +558,7 @@ onUnmounted(() => {
             </div>
         </footer>
     </div>
+    </PortalOrPublicLayout>
 </template>
 
 <style scoped>

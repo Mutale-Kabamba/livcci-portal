@@ -49,7 +49,7 @@ const onLogoError = (event) => {
         <template #header>
             <div class="flex justify-between items-center">
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ profile.company_name }}</h2>
-                <Link href="/directory" class="text-blue-600 hover:text-blue-800 text-sm">
+                <Link :href="route('directory.index', { portal: 1 })" class="text-blue-600 hover:text-blue-800 text-sm">
                     ← Back to Directory
                 </Link>
             </div>
