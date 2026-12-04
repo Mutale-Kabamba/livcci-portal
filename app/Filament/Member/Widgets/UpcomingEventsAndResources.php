@@ -16,8 +16,25 @@ class UpcomingEventsAndResources extends Widget
 
     public function getUpcomingEvents(): Collection
     {
-        return ChamberEvent::where('event_date', '>=', now()->toDateString())
+        $today = now()->toDateString();
+
+        $upcoming = ChamberEvent::query()
+            ->where(function ($query) use ($today) {
+                $query->where('event_date', '>=', $today)
+                    ->orWhere('event_end_date', '>=', $today);
+            })
             ->orderBy('event_date')
+            ->limit(4)
+            ->get();
+
+        if ($upcoming->isNotEmpty()) {
+            return $upcoming;
+        }
+
+        // Fall back to latest admin-posted chamber events so the dashboard never looks empty
+        return ChamberEvent::query()
+            ->latest('event_date')
+            ->latest('id')
             ->limit(4)
             ->get();
     }

@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Display the main LiVCCI login view.
      */
     public function create(): Response
     {
@@ -28,55 +29,18 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Authenticate and perform a full-page redirect straight into the Filament portal.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): SymfonyResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
         $user = $request->user();
-        if ($user?->is_admin) {
-            return redirect()->route('portal.mode.choose');
-        }
+        $target = $user?->is_admin ? '/admin' : '/dashboard';
 
-        $request->session()->put('portal_mode', 'ordinary');
-
-        return redirect()->intended(route('dashboard', absolute: false));
-    }
-
-    public function choosePortalMode(Request $request): Response|RedirectResponse
-    {
-        $user = $request->user();
-        if (!$user || !$user->is_admin) {
-            return redirect()->route('dashboard');
-        }
-
-        return Inertia::render('Auth/PortalMode', [
-            'role' => $user->role,
-        ]);
-    }
-
-    public function setPortalMode(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'mode' => 'required|in:admin,ordinary',
-        ]);
-
-        $user = $request->user();
-        if (!$user || !$user->is_admin) {
-            $request->session()->put('portal_mode', 'ordinary');
-            return redirect()->route('dashboard');
-        }
-
-        $request->session()->put('portal_mode', $validated['mode']);
-
-        if ($validated['mode'] === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('dashboard');
+        return Inertia::location($target);
     }
 
     /**
@@ -90,6 +54,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login');
     }
 }

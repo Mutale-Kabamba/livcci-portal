@@ -14,21 +14,39 @@ class LencoPaymentService
 
     public function isLive(): bool
     {
-        return strtolower((string) config('services.lenco.environment', 'sandbox')) === 'live';
+        $env = strtolower(trim((string) config('services.lenco.environment', '')));
+        if ($env !== '') {
+            return $env === 'live' || $env === 'production';
+        }
+
+        $baseUrl = strtolower((string) config('services.lenco.base_url', ''));
+        if ($baseUrl !== '') {
+            return ! str_contains($baseUrl, 'sandbox');
+        }
+
+        return false;
     }
 
     public function getPublicKey(): string
     {
-        return (string) config('services.lenco.public_key', '');
+        $key = trim((string) config('services.lenco.public_key', ''));
+
+        // Guard against accidental doubled "pub-pub-" prefix in .env
+        return (string) preg_replace('/^pub-pub-/i', 'pub-', $key);
     }
 
     public function getSecretKey(): string
     {
-        return (string) config('services.lenco.secret_key', '');
+        return trim((string) config('services.lenco.secret_key', ''));
     }
 
     public function getBaseUrl(): string
     {
+        $configured = rtrim(trim((string) config('services.lenco.base_url', '')), '/');
+        if ($configured !== '') {
+            return $configured;
+        }
+
         return $this->isLive()
             ? 'https://api.lenco.co/access/v2'
             : 'https://sandbox.lenco.co/access/v2';
@@ -61,10 +79,15 @@ class LencoPaymentService
         }
 
         try {
-            $response = Http::withToken($this->getSecretKey())
+            $http = Http::withToken($this->getSecretKey())
                 ->acceptJson()
-                ->timeout(20)
-                ->get($this->getBaseUrl() . '/collections/status/' . urlencode($reference));
+                ->timeout(20);
+
+            if (app()->isLocal()) {
+                $http = $http->withoutVerifying();
+            }
+
+            $response = $http->get($this->getBaseUrl() . '/collections/status/' . urlencode($reference));
 
             $json = $response->json() ?? [];
             $data = $json['data'] ?? [];

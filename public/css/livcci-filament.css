@@ -44,28 +44,36 @@
     border-right: 1px solid var(--livcci-border) !important;
 }
 
+.fi-wi-stats-overview .fi-section,
+.fi-wi-stats-overview .fi-section-content-ctn,
+.fi-wi-stats-overview .fi-section-content {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.fi-wi-stats-overview .fi-grid {
+    gap: 1rem !important;
+}
+
 .fi-wi-stats-overview-stat {
     background: var(--livcci-surface) !important;
     border: 1px solid var(--livcci-border) !important;
-    border-top: 3px solid var(--livcci-blue) !important;
-    border-radius: 1rem !important;
-    transition: border-color 0.15s ease, background-color 0.15s ease !important;
-}
-
-.fi-wi-stats-overview-stat:nth-child(2) {
-    border-top-color: var(--livcci-emerald) !important;
-}
-
-.fi-wi-stats-overview-stat:nth-child(3) {
-    border-top-color: var(--livcci-gold) !important;
-}
-
-.fi-wi-stats-overview-stat:nth-child(4) {
-    border-top-color: var(--livcci-navy) !important;
+    border-radius: 0.9rem !important;
+    padding: 1.1rem 1.25rem !important;
+    transition: border-color 0.15s ease !important;
 }
 
 .fi-wi-stats-overview-stat:hover {
     border-color: var(--livcci-border-hover) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    font-variant-numeric: tabular-nums !important;
 }
 
 .fi-section,

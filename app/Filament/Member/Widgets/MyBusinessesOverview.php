@@ -2,18 +2,32 @@
 
 namespace App\Filament\Member\Widgets;
 
+use App\Filament\Member\Actions\AddBusinessAction;
 use App\Models\BusinessProfile;
 use App\Models\Invoice;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Collection;
 
-class MyBusinessesOverview extends Widget
+class MyBusinessesOverview extends Widget implements HasActions, HasSchemas
 {
+    use InteractsWithActions;
+    use InteractsWithSchemas;
+
     protected string $view = 'filament.member.widgets.my-businesses-overview';
 
     protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 2;
+
+    public function addBusinessAction(): Action
+    {
+        return AddBusinessAction::make();
+    }
 
     public function getBusinesses(): Collection
     {

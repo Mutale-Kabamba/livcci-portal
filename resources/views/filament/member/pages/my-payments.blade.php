@@ -105,11 +105,16 @@
                                             @if (! $isPaid && strtolower((string) $invoice->status) !== 'pending verification')
                                                 <button
                                                     type="button"
-                                                    onclick="window.livcciPayWithLenco({ profileId: {{ $invoice->profile_id }}, invoiceId: {{ $invoice->id }}, amount: {{ (float) $invoice->amount }}, button: this })"
+                                                    data-profile-id="{{ $invoice->profile_id }}"
+                                                    data-invoice-id="{{ $invoice->id }}"
+                                                    data-amount="{{ (float) $invoice->amount }}"
+                                                    data-business-name="{{ e($invoice->businessProfile?->company_name ?? 'Invoice Payment') }}"
+                                                    data-invoice-number="{{ e($invoice->invoice_number ?? '') }}"
+                                                    onclick="window.openMakePaymentFromEl(this)"
                                                     class="liv-icon-download-btn"
                                                     style="background: #1876c3; border-color: #1876c3; color: #ffffff; cursor: pointer;"
                                                 >
-                                                    Pay Online
+                                                    Make Payment
                                                 </button>
                                             @endif
                                             <a href="{{ route('profile.business.invoice.download', $invoice->profile_id) }}" target="_blank" class="liv-icon-download-btn">

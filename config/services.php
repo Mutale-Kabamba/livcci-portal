@@ -42,10 +42,12 @@ return [
     ],
 
     'lenco' => [
-        'environment' => env('LENCO_ENVIRONMENT', 'sandbox'),
+        'environment' => env('LENCO_ENVIRONMENT'),
+        'base_url' => env('LENCO_BASE_URL'),
         'public_key' => env('LENCO_PUBLIC_KEY'),
         'secret_key' => env('LENCO_SECRET_KEY'),
         'webhook_hash_key' => env('LENCO_WEBHOOK_HASH_KEY'),
+        'currency' => env('LENCO_CURRENCY', 'ZMW'),
     ],
 
 ];

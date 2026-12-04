@@ -2,10 +2,9 @@
 
 namespace App\Filament\Member\Resources\MyBusinessResource\Pages;
 
+use App\Filament\Member\Actions\AddBusinessAction;
 use App\Filament\Member\Resources\MyBusinessResource;
-use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Support\Icons\Heroicon;
 
 class ListMyBusinesses extends ListRecords
 {
@@ -14,10 +13,7 @@ class ListMyBusinesses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('registerBusiness')
-                ->label('Register Business')
-                ->icon(Heroicon::OutlinedPlus)
-                ->url(route('profile.business.create')),
+            AddBusinessAction::make('registerBusiness', 'Register Business')->color('primary'),
         ];
     }
 }

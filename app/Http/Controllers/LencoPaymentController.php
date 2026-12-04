@@ -9,7 +9,9 @@ use App\Services\LencoPaymentService;
 use App\Services\PaymentSettlementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class LencoPaymentController extends Controller
 {
@@ -19,7 +21,7 @@ class LencoPaymentController extends Controller
     ) {}
 
     /**
-     * Initiate a Lenco online payment for an invoice or business profile.
+     * Prepare a Lenco online checkout intent (stored in cache — no DB payment row until payment succeeds).
      */
     public function initiate(Request $request): JsonResponse
     {
@@ -60,14 +62,22 @@ class LencoPaymentController extends Controller
             ], 422);
         }
 
-        $payment = $this->settlement->initiateLencoPayment($profile, $invoice, $amount);
+        $reference = 'LIVCCI-' . $profile->id . '-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
+
+        Cache::put('lenco_intent:' . $reference, [
+            'user_id' => auth()->id(),
+            'profile_id' => $profile->id,
+            'invoice_id' => $invoice?->id,
+            'amount' => round($amount, 2),
+        ], now()->addHours(2));
+
         $user = auth()->user();
         $nameParts = explode(' ', trim((string) ($user?->name ?? $profile->company_name)), 2);
 
         return response()->json([
             'ok' => true,
             'key' => $this->lenco->getPublicKey(),
-            'reference' => $payment->gateway_reference,
+            'reference' => $reference,
             'amount' => round($amount, 2),
             'currency' => 'ZMW',
             'email' => $profile->contact_email ?: $user?->email,
@@ -82,7 +92,7 @@ class LencoPaymentController extends Controller
 
     /**
      * Verify a Lenco payment server-side right after inline checkout completes,
-     * generate the Receipt PDF, and auto-approve the business profile.
+     * then record the verified payment, generate Receipt PDF, and auto-approve membership.
      */
     public function verify(Request $request): JsonResponse
     {
@@ -90,40 +100,57 @@ class LencoPaymentController extends Controller
             'reference' => 'required|string|max:120',
         ]);
 
-        $payment = BusinessPayment::with('profile')
-            ->where('gateway_reference', $validated['reference'])
+        $reference = $validated['reference'];
+
+        // Idempotency check if already settled
+        $existing = BusinessPayment::with('profile')
+            ->where('gateway_reference', $reference)
             ->first();
 
-        if (! $payment || (int) $payment->profile?->user_id !== (int) auth()->id()) {
-            return response()->json([
-                'ok' => false,
-                'message' => 'Payment record not found.',
-            ], 404);
-        }
-
-        if ($payment->status === 'verified' && ! blank($payment->receipt_pdf_path)) {
+        if ($existing && $existing->status === 'verified' && ! blank($existing->receipt_pdf_path)) {
             return response()->json([
                 'ok' => true,
-                'message' => 'Payment already verified! Receipt is ready.',
-                'receipt_url' => route('profile.business.receipt.download', $payment),
-                'profile_status' => $payment->profile?->status,
+                'message' => 'Payment already verified! Your receipt is ready.',
+                'receipt_url' => route('profile.business.receipt.download', $existing),
+                'profile_status' => $existing->profile?->status,
             ]);
         }
 
-        $result = $this->lenco->verifyTransaction($payment->gateway_reference);
+        $intent = Cache::get('lenco_intent:' . $reference);
+        if (! $existing && (! $intent || (int) $intent['user_id'] !== (int) auth()->id())) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Payment session expired or not found. Please try again.',
+            ], 404);
+        }
+
+        $result = $this->lenco->verifyTransaction($reference);
 
         if (! $result['verified']) {
-            if (in_array($result['status'], ['failed', 'declined', 'cancelled'], true)) {
-                $payment->update([
-                    'status' => 'failed',
-                    'gateway_payload' => $result['payload'],
-                ]);
-            }
-
             return response()->json([
                 'ok' => false,
                 'message' => $result['message'],
             ], 422);
+        }
+
+        $payment = $existing;
+        if (! $payment) {
+            $profile = BusinessProfile::where('id', $intent['profile_id'])
+                ->where('user_id', auth()->id())
+                ->firstOrFail();
+
+            $payment = BusinessPayment::create([
+                'profile_id' => $profile->id,
+                'invoice_id' => $intent['invoice_id'] ?? null,
+                'amount' => $result['amount'] > 0 ? $result['amount'] : (float) $intent['amount'],
+                'payment_method' => $result['channel'],
+                'gateway' => 'lenco',
+                'gateway_reference' => $reference,
+                'status' => 'pending_verification',
+                'reference' => $reference,
+                'reference_number' => $reference,
+                'payment_date' => now()->toDateString(),
+            ]);
         }
 
         $settled = $this->settlement->settleVerifiedPayment(
@@ -134,16 +161,66 @@ class LencoPaymentController extends Controller
             gatewayPayload: $result['payload'],
         );
 
+        Cache::forget('lenco_intent:' . $reference);
+
         return response()->json([
             'ok' => true,
-            'message' => 'Payment verified via Lenco! Your receipt has been generated and membership approved.',
+            'message' => 'Payment verified via Lenco! Receipt generated and membership approved.',
             'receipt_url' => route('profile.business.receipt.download', $settled),
             'profile_status' => $settled->profile?->status,
         ]);
     }
 
     /**
-     * Server-to-server Lenco webhook handler (idempotent backup for online payments).
+     * Handle Bank Deposit Proof-of-Payment submission from the Make Payment modal.
+     */
+    public function submitBankDeposit(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'profile_id' => 'required|integer|exists:business_profiles,id',
+            'invoice_id' => 'nullable|integer|exists:invoices,id',
+            'amount' => 'required|numeric|min:1',
+            'reference' => 'required|string|max:120',
+            'payment_date' => 'required|date',
+            'proof_of_payment' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        $profile = BusinessProfile::where('id', $validated['profile_id'])
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $invoice = null;
+        if (! empty($validated['invoice_id'])) {
+            $invoice = Invoice::where('id', $validated['invoice_id'])
+                ->where('profile_id', $profile->id)
+                ->first();
+        } else {
+            $invoice = Invoice::where('profile_id', $profile->id)
+                ->whereIn('status', ['Unpaid', 'Partially Paid'])
+                ->oldest('id')
+                ->first();
+        }
+
+        $path = $request->file('proof_of_payment')->store('proof-of-payments', 'public');
+
+        $this->settlement->submitManualPayment(
+            profile: $profile,
+            invoice: $invoice,
+            amount: (float) $validated['amount'],
+            paymentMethod: 'Bank Deposit',
+            reference: (string) $validated['reference'],
+            paymentDate: (string) $validated['payment_date'],
+            proofOfPaymentPath: $path,
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Bank deposit proof submitted! Secretariat will verify it and issue your official receipt.',
+        ]);
+    }
+
+    /**
+     * Server-to-server Lenco webhook handler (idempotent backup).
      */
     public function webhook(Request $request): JsonResponse
     {
@@ -161,31 +238,40 @@ class LencoPaymentController extends Controller
         $data = $payload['data'] ?? [];
         $reference = (string) ($data['reference'] ?? '');
 
-        if ($reference === '') {
+        if ($reference === '' || ! in_array($event, ['collection.successful', 'transaction.successful'], true)) {
             return response()->json(['status' => 'ignored']);
         }
 
         $payment = BusinessPayment::where('gateway_reference', $reference)->first();
         if (! $payment) {
-            return response()->json(['status' => 'not_found']);
-        }
+            $intent = Cache::get('lenco_intent:' . $reference);
+            if (! $intent) {
+                return response()->json(['status' => 'not_found']);
+            }
 
-        if (in_array($event, ['collection.successful', 'transaction.successful'], true)) {
-            $channel = (string) ($data['type'] ?? $data['paymentMethod'] ?? 'Lenco Online');
-
-            $this->settlement->settleVerifiedPayment(
-                payment: $payment,
-                autoApprove: true,
-                verifiedBy: null,
-                channel: $channel,
-                gatewayPayload: $payload,
-            );
-        } elseif (in_array($event, ['collection.failed', 'transaction.failed'], true) && $payment->status !== 'verified') {
-            $payment->update([
-                'status' => 'failed',
-                'gateway_payload' => $payload,
+            $payment = BusinessPayment::create([
+                'profile_id' => $intent['profile_id'],
+                'invoice_id' => $intent['invoice_id'] ?? null,
+                'amount' => (float) ($data['amount'] ?? $intent['amount']),
+                'payment_method' => (string) ($data['type'] ?? $data['paymentMethod'] ?? 'Lenco Online'),
+                'gateway' => 'lenco',
+                'gateway_reference' => $reference,
+                'status' => 'pending_verification',
+                'reference' => $reference,
+                'reference_number' => $reference,
+                'payment_date' => now()->toDateString(),
             ]);
         }
+
+        $this->settlement->settleVerifiedPayment(
+            payment: $payment,
+            autoApprove: true,
+            verifiedBy: null,
+            channel: (string) ($data['type'] ?? $data['paymentMethod'] ?? 'Lenco Online'),
+            gatewayPayload: $payload,
+        );
+
+        Cache::forget('lenco_intent:' . $reference);
 
         return response()->json(['status' => 'ok']);
     }

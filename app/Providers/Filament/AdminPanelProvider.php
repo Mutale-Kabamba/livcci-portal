@@ -5,7 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Widgets\PendingMembersTable;
 use App\Filament\Widgets\PortalStatsOverview;
 use App\Filament\Widgets\RecentInvoicesTable;
-use Filament\Http\Middleware\Authenticate;
+use App\Http\Middleware\FilamentAuthenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -35,12 +35,11 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('LiVCCI Admin')
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('2.25rem')
-            ->login()
             ->profile()
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 'panels::head.end',
-                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '">'),
+                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '?v=' . @filemtime(public_path('css/livcci-filament.css')) . '">'),
             )
             ->colors([
                 'primary' => Color::hex('#1D2A68'),
@@ -75,7 +74,7 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                FilamentAuthenticate::class,
             ]);
     }
 }

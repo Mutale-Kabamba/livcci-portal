@@ -6,7 +6,7 @@ use App\Filament\Member\Widgets\MemberStatsOverview;
 use App\Filament\Member\Widgets\MyBusinessesOverview;
 use App\Filament\Member\Widgets\UpcomingEventsAndResources;
 use App\Services\LencoPaymentService;
-use Filament\Http\Middleware\Authenticate;
+use App\Http\Middleware\FilamentAuthenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -35,7 +35,6 @@ class MemberPanelProvider extends PanelProvider
             ->brandName('LiVCCI Member Portal')
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('2.25rem')
-            ->login()
             ->profile()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
@@ -45,86 +44,11 @@ class MemberPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 'panels::head.end',
-                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '">'),
+                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '?v=' . @filemtime(public_path('css/livcci-filament.css')) . '">'),
             )
             ->renderHook(
                 'panels::body.end',
-                function (): HtmlString {
-                    $scriptUrl = app(LencoPaymentService::class)->getWidgetScriptUrl();
-                    $initiateUrl = route('payments.lenco.initiate');
-                    $verifyUrl = route('payments.lenco.verify');
-                    $csrf = csrf_token();
-
-                    return new HtmlString(<<<HTML
-<script src="{$scriptUrl}"></script>
-<script>
-window.livcciPayWithLenco = async function ({ profileId, invoiceId = null, amount = null, button = null }) {
-    const origText = button ? button.innerText : '';
-    if (button) {
-        button.disabled = true;
-        button.innerText = 'Starting Lenco...';
-    }
-    try {
-        const res = await fetch('{$initiateUrl}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': '{$csrf}',
-            },
-            body: JSON.stringify({ profile_id: profileId, invoice_id: invoiceId, amount }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-            alert(data.message || 'Unable to start Lenco payment.');
-            return;
-        }
-        if (typeof window.LencoPay === 'undefined') {
-            alert('Lenco checkout script could not be loaded. Check your internet connection.');
-            return;
-        }
-        window.LencoPay.getPaid({
-            key: data.key,
-            reference: data.reference,
-            email: data.email,
-            amount: data.amount,
-            currency: data.currency || 'ZMW',
-            channels: data.channels || ['card', 'mobile-money'],
-            customer: data.customer || {},
-            onSuccess: async function (response) {
-                if (button) button.innerText = 'Verifying payment...';
-                const vRes = await fetch('{$verifyUrl}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{$csrf}',
-                    },
-                    body: JSON.stringify({ reference: response?.reference || data.reference }),
-                });
-                const vData = await vRes.json();
-                alert(vData.message || (vData.ok ? 'Payment verified! Receipt generated.' : 'Verification pending.'));
-                window.location.reload();
-            },
-            onClose: function () {
-                if (button) {
-                    button.disabled = false;
-                    button.innerText = origText;
-                }
-            },
-        });
-    } catch (err) {
-        alert('Payment error: ' + (err?.message || 'Unexpected error'));
-    } finally {
-        if (button) {
-            button.disabled = false;
-            button.innerText = origText;
-        }
-    }
-};
-</script>
-HTML);
-                },
+                fn (): string => view('filament.member.partials.make-payment-modal')->render(),
             )
             ->colors([
                 'primary' => Color::hex('#1876C3'),
@@ -160,7 +84,7 @@ HTML);
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                FilamentAuthenticate::class,
             ]);
     }
 }

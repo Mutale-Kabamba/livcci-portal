@@ -24,25 +24,23 @@
 
         <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
             @if ($totalDues > 0 && $firstUnpaid)
-                <x-filament::button
+                <button
                     type="button"
-                    color="warning"
-                    icon="heroicon-o-credit-card"
-                    onclick="window.livcciPayWithLenco({ profileId: {{ $firstUnpaid->profile_id }}, invoiceId: {{ $firstUnpaid->id }}, amount: {{ (float) $firstUnpaid->amount }}, button: this })"
+                    data-profile-id="{{ $firstUnpaid->profile_id }}"
+                    data-invoice-id="{{ $firstUnpaid->id }}"
+                    data-amount="{{ (float) $firstUnpaid->amount }}"
+                    data-business-name="{{ e($firstUnpaid->businessProfile?->company_name ?? 'Membership Dues') }}"
+                    data-invoice-number="{{ e($firstUnpaid->invoice_number ?? '') }}"
+                    onclick="window.openMakePaymentFromEl(this)"
+                    style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 0.65rem; border: 0; background: #f4b223; color: #1d2a68; font-size: 0.84rem; font-weight: 800; cursor: pointer;"
                 >
-                    Pay Online via Lenco (ZMW {{ number_format($totalDues, 2) }})
-                </x-filament::button>
+                    <span>💳</span>
+                    <span>Make Payment (ZMW {{ number_format($totalDues, 2) }})</span>
+                </button>
             @endif
 
             @if ($businesses->count() < 4)
-                <x-filament::button
-                    tag="a"
-                    :href="route('profile.business.create')"
-                    color="gray"
-                    icon="heroicon-o-plus"
-                >
-                    Add Business ({{ $businesses->count() }}/4)
-                </x-filament::button>
+                {{ $this->addBusinessAction }}
             @endif
         </div>
     </div>
@@ -64,13 +62,7 @@
                     Register your first business to unlock your digital invoice, directory listing, and membership certificate.
                 </p>
                 <div style="margin-top: 1.1rem;">
-                    <x-filament::button
-                        tag="a"
-                        :href="route('profile.business.create')"
-                        icon="heroicon-o-plus"
-                    >
-                        Register Business
-                    </x-filament::button>
+                    {{ $this->addBusinessAction }}
                 </div>
             </div>
         @else
@@ -232,11 +224,16 @@
                             @if ($profileUnpaid)
                                 <button
                                     type="button"
-                                    onclick="window.livcciPayWithLenco({ profileId: {{ $profile->id }}, invoiceId: {{ $profileUnpaid->id }}, amount: {{ (float) $profileUnpaid->amount }}, button: this })"
+                                    data-profile-id="{{ $profile->id }}"
+                                    data-invoice-id="{{ $profileUnpaid->id }}"
+                                    data-amount="{{ (float) $profileUnpaid->amount }}"
+                                    data-business-name="{{ e($profile->company_name) }}"
+                                    data-invoice-number="{{ e($profileUnpaid->invoice_number ?? '') }}"
+                                    onclick="window.openMakePaymentFromEl(this)"
                                     class="liv-btn-primary"
                                     style="border: 0; cursor: pointer;"
                                 >
-                                    Pay Online (Lenco)
+                                    Make Payment
                                 </button>
                             @endif
 
@@ -278,4 +275,6 @@
             </div>
         @endif
     </x-filament::section>
+
+    <x-filament-actions::modals />
 </x-filament-widgets::widget>

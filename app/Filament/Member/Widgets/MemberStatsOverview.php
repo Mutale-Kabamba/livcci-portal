@@ -31,31 +31,37 @@ class MemberStatsOverview extends StatsOverviewWidget
 
         $totalPaid = (float) BusinessPayment::whereIn('profile_id', $profileIds)->sum('amount');
 
-        $upcomingEvents = ChamberEvent::where('event_date', '>=', now()->toDateString())->count();
+        $upcomingEvents = ChamberEvent::query()
+            ->where(function ($q) {
+                $today = now()->toDateString();
+                $q->where('event_date', '>=', $today)
+                    ->orWhere('event_end_date', '>=', $today);
+            })
+            ->count();
+
+        $totalEvents = ChamberEvent::count();
+        $displayEventsCount = $upcomingEvents > 0 ? $upcomingEvents : $totalEvents;
+        $eventsLabel = $upcomingEvents > 0 ? 'Scheduled activities' : 'Posted chamber events';
 
         return [
             Stat::make('My Businesses', (string) $totalBusinesses)
                 ->description("{$approvedBusinesses} approved · {$pendingBusinesses} pending")
                 ->descriptionIcon(Heroicon::OutlinedBuildingOffice2)
-                ->chart([1, max(1, $totalBusinesses), max(1, $approvedBusinesses + $pendingBusinesses)])
                 ->color($approvedBusinesses > 0 ? 'success' : 'warning'),
 
             Stat::make('Outstanding Dues', 'ZMW ' . number_format($outstandingDues, 2))
-                ->description($unpaidCount > 0 ? "{$unpaidCount} unpaid invoice(s)" : 'All dues are settled')
+                ->description($unpaidCount > 0 ? "{$unpaidCount} unpaid invoice" . ($unpaidCount === 1 ? '' : 's') : 'All dues settled')
                 ->descriptionIcon(Heroicon::OutlinedDocumentText)
-                ->chart($unpaidCount > 0 ? [3, 4, 3, 5, 4] : [3, 2, 1, 0, 0])
                 ->color($unpaidCount > 0 ? 'warning' : 'success'),
 
             Stat::make('Total Paid', 'ZMW ' . number_format($totalPaid, 2))
-                ->description('Recorded membership payments')
+                ->description('Verified payments')
                 ->descriptionIcon(Heroicon::OutlinedBanknotes)
-                ->chart([1, 2, 3, 4, max(4, (int) ($totalPaid > 0 ? 6 : 2))])
                 ->color('success'),
 
-            Stat::make('Upcoming Events', (string) $upcomingEvents)
-                ->description('Chamber meetings, workshops & expos')
+            Stat::make('Chamber Events', (string) $displayEventsCount)
+                ->description($eventsLabel)
                 ->descriptionIcon(Heroicon::OutlinedCalendarDays)
-                ->chart([2, 3, 2, 4, max(2, $upcomingEvents)])
                 ->color('info'),
         ];
     }
