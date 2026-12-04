@@ -1,0 +1,568 @@
+/* LiVCCI Clean Flat Modern Card-Widget System (Shadow-Free) */
+:root {
+    --livcci-navy: #1d2a68;
+    --livcci-blue: #1876c3;
+    --livcci-gold: #f4b223;
+    --livcci-emerald: #10b981;
+    --livcci-bg: #f6f8fb;
+    --livcci-surface: #ffffff;
+    --livcci-subtle: #f8fafc;
+    --livcci-border: #e2e8f0;
+    --livcci-border-hover: #93c5fd;
+}
+
+.dark {
+    --livcci-bg: #0f1117;
+    --livcci-surface: #18181b;
+    --livcci-subtle: rgba(255, 255, 255, 0.04);
+    --livcci-border: rgba(255, 255, 255, 0.1);
+    --livcci-border-hover: rgba(96, 165, 250, 0.45);
+}
+
+/* Global flat canvas & zero shadows across Filament chrome and widgets */
+.fi-body {
+    background-color: var(--livcci-bg) !important;
+}
+
+.fi-topbar,
+.fi-sidebar,
+.fi-wi-stats-overview-stat,
+.fi-section,
+.fi-ta-ctn,
+.fi-ta-record,
+.fi-btn,
+.fi-input-wrp,
+.fi-dropdown-panel {
+    box-shadow: none !important;
+}
+
+.fi-topbar {
+    border-bottom: 1px solid var(--livcci-border) !important;
+}
+
+.fi-sidebar {
+    border-right: 1px solid var(--livcci-border) !important;
+}
+
+.fi-wi-stats-overview-stat {
+    background: var(--livcci-surface) !important;
+    border: 1px solid var(--livcci-border) !important;
+    border-top: 3px solid var(--livcci-blue) !important;
+    border-radius: 1rem !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.fi-wi-stats-overview-stat:nth-child(2) {
+    border-top-color: var(--livcci-emerald) !important;
+}
+
+.fi-wi-stats-overview-stat:nth-child(3) {
+    border-top-color: var(--livcci-gold) !important;
+}
+
+.fi-wi-stats-overview-stat:nth-child(4) {
+    border-top-color: var(--livcci-navy) !important;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    border-color: var(--livcci-border-hover) !important;
+}
+
+.fi-section,
+.fi-ta-ctn {
+    background: var(--livcci-surface) !important;
+    border: 1px solid var(--livcci-border) !important;
+    border-radius: 1rem !important;
+}
+
+/* Flat Card-Grid Records (for all contentGrid tables) */
+.fi-ta-content-grid .fi-ta-record {
+    background: var(--livcci-surface) !important;
+    border: 1px solid var(--livcci-border) !important;
+    border-top: 3px solid rgba(24, 118, 195, 0.35) !important;
+    border-radius: 1rem !important;
+    transition: border-color 0.15s ease !important;
+}
+
+.fi-ta-content-grid .fi-ta-record:hover {
+    border-color: var(--livcci-blue) !important;
+}
+
+.fi-sidebar-item-active > a {
+    border-radius: 0.625rem;
+    font-weight: 600;
+    background: rgba(24, 118, 195, 0.1) !important;
+}
+
+/* Custom flat layout grids */
+.liv-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+@media (min-width: 768px) {
+    .liv-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.liv-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+@media (min-width: 768px) {
+    .liv-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.liv-split-2-1 {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+    .liv-split-2-1 {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+/* Flat Hero Banner with Clean Color Touch */
+.liv-hero-banner {
+    background: linear-gradient(125deg, #1d2a68 0%, #1876c3 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 1.4rem 1.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 1.25rem;
+}
+
+/* Flat Cards */
+.liv-card {
+    background: var(--livcci-surface);
+    border: 1px solid var(--livcci-border);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: border-color 0.15s ease;
+}
+
+.liv-card:hover {
+    border-color: var(--livcci-border-hover);
+}
+
+.liv-card-accent {
+    border-top: 3px solid var(--livcci-blue);
+}
+
+.liv-card-accent-navy {
+    border-top: 3px solid var(--livcci-navy);
+}
+
+.liv-card-accent-gold {
+    border-top: 3px solid var(--livcci-gold);
+}
+
+/* Flat Modern Member Profile Card */
+.liv-member-card {
+    background: var(--livcci-surface);
+    border: 1px solid var(--livcci-border);
+    border-top: 3px solid var(--livcci-blue);
+    border-radius: 1.15rem;
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.05rem;
+    transition: border-color 0.15s ease;
+}
+
+.liv-member-card:hover {
+    border-color: var(--livcci-blue);
+}
+
+.liv-member-avatar-wrap {
+    position: relative;
+    width: 3.35rem;
+    height: 3.35rem;
+    flex-shrink: 0;
+}
+
+.liv-member-avatar {
+    width: 3.35rem;
+    height: 3.35rem;
+    border-radius: 0.9rem;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #1876c3 0%, #1d2a68 100%);
+}
+
+.liv-status-dot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 9999px;
+    border: 2.5px solid var(--livcci-surface);
+}
+
+.liv-pill-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.liv-pill-approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+.dark .liv-pill-approved {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+}
+
+.liv-pill-pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+.dark .liv-pill-pending {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+}
+
+.liv-pill-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.dark .liv-pill-danger {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+.liv-inline-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--livcci-subtle);
+    border: 1px solid var(--livcci-border);
+}
+
+.liv-inline-stat-label {
+    font-size: 0.68rem;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.liv-inline-stat-val {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.liv-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+.dark .liv-meta-list {
+    color: #cbd5e1;
+}
+
+.liv-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.liv-meta-row svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.liv-skill-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #1876c3;
+}
+.dark .liv-skill-pill {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+}
+
+.liv-progress-track {
+    height: 0.45rem;
+    width: 100%;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.22);
+    overflow: hidden;
+}
+
+.liv-progress-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+}
+
+.liv-alert-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+}
+.dark .liv-alert-warning {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fcd34d;
+}
+
+.liv-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-top: 0.25rem;
+}
+
+.liv-btn-primary {
+    flex: 1 1 8.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    background: #1876c3;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.liv-btn-primary:hover {
+    background: #1d2a68;
+}
+
+.liv-btn-secondary {
+    flex: 1 1 6.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    background: var(--livcci-subtle);
+    border: 1px solid var(--livcci-border);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.liv-btn-secondary:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+}
+.dark .liv-btn-secondary {
+    color: #e2e8f0;
+}
+.dark .liv-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.liv-metric-tile {
+    background: var(--livcci-subtle);
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.85rem;
+}
+
+.liv-event-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--livcci-border);
+}
+.liv-event-row:first-child { padding-top: 0; }
+.liv-event-row:last-child { padding-bottom: 0; border-bottom: none; }
+
+.liv-date-chip {
+    width: 3rem;
+    flex-shrink: 0;
+    border-radius: 0.7rem;
+    background: #1d2a68;
+    color: #ffffff;
+    text-align: center;
+    padding: 0.45rem 0.25rem;
+}
+
+.liv-resource-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    text-decoration: none;
+}
+
+.liv-resource-link:hover {
+    background: var(--livcci-subtle);
+    border-color: var(--livcci-border);
+}
+
+.liv-resource-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: var(--livcci-blue);
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.dark .liv-resource-icon {
+    background: rgba(24, 118, 195, 0.18);
+}
+
+/* Minimalistic Icon Document Table */
+.liv-doc-table-wrap {
+    background: var(--livcci-surface);
+    border: 1px solid var(--livcci-border);
+    border-radius: 1rem;
+    overflow-x: auto;
+}
+
+.liv-doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.liv-doc-table thead th {
+    padding: 0.75rem 1.1rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    background: var(--livcci-subtle);
+    border-bottom: 1px solid var(--livcci-border);
+    white-space: nowrap;
+}
+
+.liv-doc-table tbody tr {
+    border-bottom: 1px solid var(--livcci-border);
+    transition: background-color 0.12s ease;
+}
+
+.liv-doc-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.liv-doc-table tbody tr:hover {
+    background: var(--livcci-subtle);
+}
+
+.liv-doc-table tbody td {
+    padding: 0.8rem 1.1rem;
+    vertical-align: middle;
+    font-size: 0.82rem;
+}
+
+.liv-doc-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.liv-doc-icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.liv-doc-icon-blue { background: #eff6ff; color: #1876c3; }
+.liv-doc-icon-green { background: #ecfdf5; color: #059669; }
+.liv-doc-icon-amber { background: #fffbeb; color: #d97706; }
+.liv-doc-icon-navy { background: #eef2ff; color: #1d2a68; }
+.liv-doc-icon-slate { background: #f1f5f9; color: #475569; }
+
+.dark .liv-doc-icon-blue { background: rgba(24, 118, 195, 0.18); color: #93c5fd; }
+.dark .liv-doc-icon-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+.dark .liv-doc-icon-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.dark .liv-doc-icon-navy { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+.dark .liv-doc-icon-slate { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+.liv-icon-download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.55rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #1876c3;
+    background: transparent;
+    border: 1px solid var(--livcci-border);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.liv-icon-download-btn:hover {
+    background: #1876c3;
+    border-color: #1876c3;
+    color: #ffffff;
+}
+

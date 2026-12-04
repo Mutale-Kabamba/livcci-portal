@@ -313,17 +313,16 @@ onUnmounted(() => {
     <Head title="News & Events - LiVCCI" />
 
     <PortalOrPublicLayout title="News & Events" v-slot="{ isPortal }">
-    <div v-if="isPortal" class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Portal Banner -->
-            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
-                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Chamber Updates</p>
-                <h1 class="text-2xl font-extrabold mt-0.5">News &amp; Events</h1>
-                <p class="text-sm text-blue-100 mt-1">Stay informed on upcoming chamber meetings, workshops, expos, and announcements.</p>
+    <div v-if="isPortal" class="py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Filament Page Header -->
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-gray-950">News &amp; Events</h1>
+                <p class="mt-1 text-sm text-gray-500">Stay informed on upcoming chamber meetings, workshops, expos, and announcements.</p>
             </div>
 
             <!-- Category Filter Bar -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-wrap gap-2">
+            <div class="bg-white rounded-xl ring-1 ring-gray-950/5 shadow-sm p-2.5 flex flex-wrap gap-1.5">
                 <button
                     v-for="cat in categoryOptions"
                     :key="cat"

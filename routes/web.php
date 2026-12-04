@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\LencoPaymentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Middleware\IsAdminMiddleware;
 use App\Models\Invoice;
@@ -11,33 +12,12 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 Route::get('/', [AdminController::class, 'showHome'])->name('home');
 
+// Named route aliases pointing to the Filament Member (/dashboard) and Admin (/admin) panels
+Route::get('/portal', fn () => redirect('/dashboard'))->middleware(['auth'])->name('dashboard');
+Route::get('/admin-portal', fn () => redirect('/admin'))->middleware(['auth'])->name('admin.dashboard');
 
-Route::get('/dashboard', function () {
-    $businessProfiles = auth()->check()
-        ? \App\Models\BusinessProfile::with(['payments' => fn ($q) => $q->latest('payment_date')->latest('id')])
-            ->where('user_id', auth()->id())
-            ->latest()
-            ->get()
-        : collect();
-
-    $profileIds = $businessProfiles->pluck('id');
-
-    $unpaidInvoices = Invoice::whereIn('profile_id', $profileIds)
-        ->where('status', 'Unpaid')
-        ->get(['id', 'profile_id', 'amount']);
-
-    $upcomingEvents = \App\Models\ChamberEvent::where('event_date', '>=', now()->toDateString())
-        ->orderBy('event_date')
-        ->limit(3)
-        ->get();
-
-    return Inertia::render('Dashboard', [
-        'businessProfiles' => $businessProfiles,
-        'totalOutstandingDues' => (float) $unpaidInvoices->sum('amount'),
-        'unpaidProfileIds' => $unpaidInvoices->pluck('profile_id')->unique()->values(),
-        'upcomingEvents' => $upcomingEvents,
-    ]);
-})->middleware(['auth'])->name('dashboard');
+// Lenco by Broadpay Webhook (CSRF-exempt in bootstrap/app.php)
+Route::post('/webhooks/lenco', [LencoPaymentController::class, 'webhook'])->name('webhooks.lenco');
 
 Route::post('/dashboard/pay-all', function () {
     $profiles = \App\Models\BusinessProfile::where('user_id', auth()->id())->get(['id']);
@@ -78,7 +58,6 @@ Route::get('/strategic-goals/{slug}', [AdminController::class, 'showStrategicGoa
 Route::get('/news', [AdminController::class, 'showNews'])->name('news');
 Route::get('/directory', [BusinessProfileController::class, 'index'])->name('directory.index');
 Route::middleware([IsAdminMiddleware::class])->group(function () {
-    Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/accounts', [AdminController::class, 'accounts'])->middleware('can:manage_accounts')->name('admin.accounts.index');
     Route::patch('/admin/accounts/{user}/role', [AdminController::class, 'updateAccountRole'])->middleware('can:manage_accounts')->name('admin.accounts.role');
     Route::delete('/admin/accounts/{user}', [AdminController::class, 'deleteAccount'])->middleware('can:manage_accounts')->name('admin.accounts.delete');
@@ -122,6 +101,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/business/{profile}/invoice', [BusinessProfileController::class, 'downloadInvoice'])->name('profile.business.invoice.download');
     Route::get('/dashboard/business/{profile}/certificate', [BusinessProfileController::class, 'downloadMemberCertificate'])->name('profile.business.certificate.download');
     Route::get('/dashboard/business/receipt/{payment}', [BusinessProfileController::class, 'downloadReceipt'])->name('profile.business.receipt.download');
+    Route::post('/dashboard/payments/lenco/initiate', [LencoPaymentController::class, 'initiate'])->name('payments.lenco.initiate');
+    Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');
 });
 
 // Place this after the more specific /directory routes so that

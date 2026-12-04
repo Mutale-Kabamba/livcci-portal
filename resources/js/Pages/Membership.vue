@@ -156,16 +156,15 @@ const onRegistrationImageError = () => {
     <Head title="Membership - LiVCCI" />
 
     <PortalOrPublicLayout title="Membership Tiers & Benefits" v-slot="{ isPortal }">
-    <div v-if="isPortal" class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Portal Banner -->
-            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div v-if="isPortal" class="py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Filament Page Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Member Guide</p>
-                    <h1 class="text-2xl font-extrabold mt-0.5">{{ membershipHero.title }}</h1>
-                    <p class="text-sm text-blue-100 mt-1 max-w-2xl">{{ membershipHero.description }}</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-950">{{ membershipHero.title }}</h1>
+                    <p class="mt-1 text-sm text-gray-500 max-w-2xl">{{ membershipHero.description }}</p>
                 </div>
-                <Link :href="route('profile.business.create')" class="inline-flex items-center justify-center bg-[#F4B223] hover:bg-[#E0A11B] text-[#1D2A68] font-bold text-xs px-4 py-2.5 rounded-lg shadow flex-shrink-0 transition">
+                <Link :href="route('profile.business.create')" class="inline-flex items-center justify-center rounded-lg bg-[#1D2A68] hover:bg-[#15204f] text-white font-semibold text-sm px-3.5 py-2 shadow-sm flex-shrink-0 transition">
                     + Register Another Business
                 </Link>
             </div>

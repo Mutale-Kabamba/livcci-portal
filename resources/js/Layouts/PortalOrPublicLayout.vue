@@ -2,11 +2,12 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { ChevronRight } from 'lucide-vue-next';
 
 const props = defineProps({
     title: { type: String, default: '' },
     backHref: { type: String, default: '' },
-    backLabel: { type: String, default: '← Back to Dashboard' },
+    backLabel: { type: String, default: 'Dashboard' },
 });
 
 const page = usePage();
@@ -19,17 +20,19 @@ const isPortal = computed(() => {
 });
 
 const resolvedBackHref = computed(() => props.backHref || route('dashboard'));
+const cleanBackLabel = computed(() => props.backLabel.replace(/^←\s*Back to\s*/i, '').replace(/^←\s*/, ''));
 </script>
 
 <template>
     <AuthenticatedLayout v-if="isPortal">
         <template v-if="title" #header>
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ title }}</h2>
-                <Link :href="resolvedBackHref" class="text-sm font-semibold text-[#1876C3] hover:text-[#1D2A68] transition">
-                    {{ backLabel }}
+            <nav class="flex items-center gap-1.5 text-sm">
+                <Link :href="resolvedBackHref" class="font-medium text-gray-500 hover:text-gray-900 transition">
+                    {{ cleanBackLabel }}
                 </Link>
-            </div>
+                <ChevronRight class="h-4 w-4 text-gray-400 flex-shrink-0" />
+                <span class="font-semibold text-gray-950 truncate">{{ title }}</span>
+            </nav>
         </template>
         <slot :isPortal="true" />
     </AuthenticatedLayout>

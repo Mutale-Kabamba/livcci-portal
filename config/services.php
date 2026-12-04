@@ -41,4 +41,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'lenco' => [
+        'environment' => env('LENCO_ENVIRONMENT', 'sandbox'),
+        'public_key' => env('LENCO_PUBLIC_KEY'),
+        'secret_key' => env('LENCO_SECRET_KEY'),
+        'webhook_hash_key' => env('LENCO_WEBHOOK_HASH_KEY'),
+    ],
+
 ];

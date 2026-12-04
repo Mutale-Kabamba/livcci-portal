@@ -108,13 +108,12 @@ const leadershipHero = props.content.hero || {
     <Head title="Leadership - LiVCCI" />
 
     <PortalOrPublicLayout title="Chamber Leadership" v-slot="{ isPortal }">
-    <div v-if="isPortal" class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Portal Banner -->
-            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
-                <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">{{ leadershipHero.badge }}</p>
-                <h1 class="text-2xl font-extrabold mt-0.5">{{ leadershipHero.title }}</h1>
-                <p class="text-sm text-blue-100 mt-1">{{ leadershipHero.description }}</p>
+    <div v-if="isPortal" class="py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Filament Page Header -->
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-gray-950">{{ leadershipHero.title }}</h1>
+                <p class="mt-1 text-sm text-gray-500">{{ leadershipHero.description }}</p>
             </div>
 
             <!-- Board Members Grid -->

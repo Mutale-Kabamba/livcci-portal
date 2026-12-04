@@ -37,13 +37,15 @@ const otherGoals = computed(() => {
     <Head :title="`Strategic Goal ${goal.number} - LivCCI`" />
 
     <PortalOrPublicLayout :title="`Strategic Goal ${goal.number}`" :back-href="route('strategic-goals', { portal: 1 })" back-label="← Back to Strategic Goals" v-slot="{ isPortal }">
-    <div v-if="isPortal" class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Portal Banner -->
-            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
-                <p class="text-xs uppercase tracking-wider text-[#F4B223] font-bold">Strategic Goal {{ goal.number }}</p>
-                <h1 class="text-2xl font-extrabold mt-1">{{ goal.title }}</h1>
-                <p class="text-sm text-blue-100 mt-1 max-w-3xl">{{ goal.tagline }}</p>
+    <div v-if="isPortal" class="py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Filament Page Header -->
+            <div>
+                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#1876C3] ring-1 ring-inset ring-blue-600/20">
+                    Strategic Goal {{ goal.number }}
+                </span>
+                <h1 class="mt-2 text-2xl font-bold tracking-tight text-gray-950">{{ goal.title }}</h1>
+                <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{ goal.tagline }}</p>
             </div>
 
             <!-- Overview & KPIs -->

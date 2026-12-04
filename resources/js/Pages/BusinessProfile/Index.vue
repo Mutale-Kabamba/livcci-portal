@@ -163,29 +163,26 @@ onUnmounted(() => {
     <Head title="Member Directory - LiVCCI" />
 
     <PortalOrPublicLayout title="Member Directory" v-slot="{ isPortal }">
-    <div v-if="isPortal" class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Portal Banner & Search -->
-            <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-xl shadow p-6">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Chamber Network</p>
-                        <h1 class="text-2xl font-extrabold mt-0.5">Member Directory</h1>
-                        <p class="text-sm text-blue-100 mt-1">Connect with {{ profiles.length }} approved LiVCCI member businesses.</p>
-                    </div>
-                    <div class="w-full md:w-80">
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            placeholder="Search company, tier, or keyword..."
-                            class="w-full rounded-lg border-0 bg-white/95 text-gray-900 placeholder-gray-500 px-4 py-2.5 text-sm shadow focus:ring-2 focus:ring-[#F4B223]"
-                        />
-                    </div>
+    <div v-if="isPortal" class="py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Filament Page Header & Search -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-950">Member Directory</h1>
+                    <p class="mt-1 text-sm text-gray-500">Connect with {{ profiles.length }} approved LiVCCI member businesses.</p>
+                </div>
+                <div class="w-full md:w-80">
+                    <input
+                        v-model="searchQuery"
+                        type="text"
+                        placeholder="Search company, tier, or keyword..."
+                        class="w-full rounded-lg border-0 bg-white text-gray-900 placeholder-gray-400 px-3.5 py-2 text-sm shadow-sm ring-1 ring-inset ring-gray-950/10 focus:ring-2 focus:ring-[#1876C3]"
+                    />
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+            <div class="bg-white rounded-xl ring-1 ring-gray-950/5 shadow-sm p-4 space-y-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold uppercase tracking-wide text-gray-500 mr-1">Sectors:</span>
                     <button
