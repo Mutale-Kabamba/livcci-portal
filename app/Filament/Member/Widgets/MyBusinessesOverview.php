@@ -29,41 +29,38 @@ class MyBusinessesOverview extends Widget implements HasActions, HasSchemas
         return AddBusinessAction::make();
     }
 
+    protected ?Collection $businesses = null;
+
     public function getBusinesses(): Collection
     {
-        return BusinessProfile::with(['payments' => fn ($q) => $q->latest('payment_date')->latest('id')])
+        return $this->businesses ??= BusinessProfile::with(['membershipTier', 'subscriptions'])
+            ->withExists(['payments as has_pending_payment' => fn ($q) => $q->where('status', 'pending_verification')])
             ->where('user_id', auth()->id())
             ->latest()
             ->get();
     }
 
-    public function getUnpaidInvoices(): Collection
+    /** Open invoice per business (to attach a payment to), keyed by profile id. */
+    public function getOpenInvoices(): Collection
     {
-        $ids = $this->getBusinesses()->pluck('id');
-
-        return Invoice::whereIn('profile_id', $ids)
+        return Invoice::whereIn('profile_id', $this->getBusinesses()->pluck('id'))
             ->whereIn('status', ['Unpaid', 'Partially Paid'])
-            ->oldest('id')
-            ->get();
+            ->oldest('due_date')
+            ->get()
+            ->unique('profile_id')
+            ->keyBy('profile_id');
     }
 
-    public function getUnpaidProfileIds(): array
-    {
-        return $this->getUnpaidInvoices()
-            ->pluck('profile_id')
-            ->unique()
-            ->values()
-            ->all();
-    }
-
+    /** What is still owed across all businesses (fee minus approved payments). */
     public function getTotalOutstandingDues(): float
     {
-        return (float) $this->getUnpaidInvoices()->sum('amount');
+        return (float) $this->getBusinesses()->sum(fn (BusinessProfile $p): float => $p->balance);
     }
 
-    public function getFirstUnpaidInvoice(): ?Invoice
+    /** First business that still owes money, for the banner's "Make payment" button. */
+    public function getFirstOwing(): ?BusinessProfile
     {
-        return $this->getUnpaidInvoices()->first();
+        return $this->getBusinesses()->first(fn (BusinessProfile $p): bool => $p->balance > 0);
     }
 
     public function getCompletionScore(BusinessProfile $profile): int

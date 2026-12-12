@@ -50,7 +50,39 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'can_switch_roles' => 'boolean',
         ];
+    }
+
+    /**
+     * Roles a test account can switch between. 'member' means no admin access.
+     * Not fillable on purpose: can_switch_roles is only set from the console.
+     */
+    public const SWITCHABLE_ROLES = [
+        'super_admin' => 'Super admin',
+        'secretariat' => 'Secretariat',
+        'finance' => 'Finance officer',
+        'media' => 'Media & communications',
+        'member' => 'Member',
+    ];
+
+    public function currentSwitchRole(): string
+    {
+        if (! $this->is_admin) {
+            return 'member';
+        }
+
+        return array_key_exists($this->roleKey(), self::SWITCHABLE_ROLES) ? $this->roleKey() : 'super_admin';
+    }
+
+    public function switchRole(string $role): void
+    {
+        abort_unless($this->can_switch_roles && array_key_exists($role, self::SWITCHABLE_ROLES), 403);
+
+        $this->forceFill([
+            'role' => $role === 'member' ? null : $role,
+            'is_admin' => $role !== 'member',
+        ])->save();
     }
 
     public function roleKey(): string

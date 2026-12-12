@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Application;
+use App\Services\ChamberContentService;
 use Inertia\Inertia;
 use App\Models\BusinessPayment;
 use App\Models\BusinessProfile;
@@ -105,7 +106,7 @@ class AdminController extends Controller
                 }
                 $amountPaid = (float) ($profile->total_paid ?? 0);
                 if ($amountPaid <= 0) {
-                    $amountPaid = (float) $profile->payments->sum('amount');
+                    $amountPaid = (float) $profile->payments->where('status', 'verified')->sum('amount');
                 }
                 $percentage = $annualFee > 0 ? round(($amountPaid / $annualFee) * 100, 2) : 0;
 
@@ -159,6 +160,7 @@ class AdminController extends Controller
             : 0;
 
         $revenueCollectedToday = (float) BusinessPayment::query()
+            ->where('status', 'verified')
             ->whereDate('payment_date', now()->toDateString())
             ->sum('amount');
 
@@ -308,19 +310,15 @@ class AdminController extends Controller
             $oldStatus = $profile->status;
             $newStatus = $validated['status'];
 
-            $profile->update(['status' => $newStatus]);
-
-            if ($oldStatus !== 'approved' && $newStatus === 'approved' && $profile->contact_email) {
-                try {
-                    Mail::to($profile->contact_email)->send(new WelcomeApprovedMember($profile));
-                } catch (\Throwable $mailException) {
-                    \Log::warning('Failed to send approved-member welcome email', [
-                        'profile_id' => $profile->id,
-                        'email' => $profile->contact_email,
-                        'error' => $mailException->getMessage(),
-                    ]);
-                }
+            if ($newStatus === 'approved') {
+                // "Approve" confirms the business details (level 1). The business is listed, and welcomed by
+                // email, only once payment is also approved (BusinessProfile::syncListing).
+                app(\App\Services\BusinessVerificationService::class)->approve($profile, $request->user());
+            } else {
+                $profile->update(['status' => $newStatus]);
+                $profile->syncListing();
             }
+            $profile->refresh();
 
             // Log the status change for audit trail
             \Log::info('Business profile status updated', [
@@ -634,14 +632,9 @@ class AdminController extends Controller
         return $candidate;
     }
 
-    private function resolveMembershipAmount(string $membershipType): int
+    private function resolveMembershipAmount(?string $membershipType, ?string $memberCategory = null): float
     {
-        return match ($membershipType) {
-            'Corporate' => 2000,
-            'Ordinary' => 1000,
-            'Associate', 'Cooperative' => 500,
-            default => 500,
-        };
+        return (float) (\App\Models\MembershipTier::forApplication($memberCategory, $membershipType)?->annual_fee ?? 0);
     }
 
     // 3. Logic to Add News/Events
@@ -747,70 +740,77 @@ class AdminController extends Controller
         ]);
     }
 
-    public function showAbout()
+    public function showAbout(ChamberContentService $chamber)
     {
         return Inertia::render('About', [
-            'content' => $this->getPageContent('about'),
+            'content' => $chamber->page('about'),
+            'pillars' => $chamber->pillars(),
+            'documents' => $chamber->governanceDocuments(),
         ]);
     }
 
-    public function showSectors()
+    public function showSectors(ChamberContentService $chamber)
     {
         return Inertia::render('Sectors', [
-            'content' => $this->getPageContent('sectors'),
+            'content' => $chamber->page('sectors'),
         ]);
     }
 
-    public function showLeadership()
+    public function showLeadership(ChamberContentService $chamber)
     {
         return Inertia::render('Leadership', [
-            'content' => $this->getPageContent('leadership'),
+            'content' => $chamber->page('leadership'),
+            'boardGroups' => $chamber->boardGroups(),
+            'committees' => $chamber->committees(),
         ]);
     }
 
-    public function showMembership()
+    public function showMembership(ChamberContentService $chamber)
     {
         return Inertia::render('Membership', [
-            'content' => $this->getPageContent('membership'),
+            'content' => $chamber->page('membership'),
+            'tiers' => $chamber->tiers(),
+            'registrationFee' => $chamber->registrationFee(),
+            'documents' => $chamber->governanceDocuments(),
         ]);
     }
 
-    public function showStrategicGoals()
+    public function showStrategicGoals(ChamberContentService $chamber)
     {
         return Inertia::render('StrategicGoals', [
-            'content' => $this->getPageContent('strategic-goals'),
+            'content' => $chamber->page('strategic-goals'),
+            'pillars' => $chamber->pillars(),
+            'period' => $chamber->planPeriod(),
+            'documents' => $chamber->governanceDocuments(),
         ]);
     }
 
-    public function showStrategicGoalDetail(string $slug)
+    public function showStrategicGoalDetail(ChamberContentService $chamber, string $slug)
     {
-        $goals = $this->getStrategicGoalDetails();
-
-        if (!array_key_exists($slug, $goals)) {
-            abort(404);
+        // Legacy 2026 goal URLs (goal-1 … goal-5) now point at the 2027–2030 plan overview.
+        if (preg_match('/^goal-\d+$/', $slug)) {
+            return redirect()->route('strategic-goals', status: 301);
         }
 
+        $pillar = $chamber->pillar($slug);
+        abort_if($pillar === null, 404);
+
         return Inertia::render('StrategicGoalDetail', [
-            'goal' => $goals[$slug],
-            'allGoals' => collect($goals)
-                ->map(fn (array $goal) => [
-                    'slug' => $goal['slug'],
-                    'number' => $goal['number'],
-                    'title' => $goal['title'],
+            'goal' => $pillar,
+            'allGoals' => collect($chamber->pillars())
+                ->map(fn (array $p) => [
+                    'slug' => $p['slug'],
+                    'number' => $p['number'],
+                    'title' => $p['title'],
+                    'is_cross_cutting' => $p['is_cross_cutting'],
                 ])
-                ->values()
                 ->all(),
         ]);
     }
 
     private function getPageContent(string $page): array
     {
-        return SiteContent::where('page', $page)
-            ->get()
-            ->mapWithKeys(function (SiteContent $item) {
-                return [$item->section => $item->content];
-            })
-            ->toArray();
+        return app(ChamberContentService::class)->page($page);
     }
 
     private function getStrategicPlanProgress(): array
@@ -841,126 +841,5 @@ class AdminController extends Controller
         }
 
         return $defaults;
-    }
-
-    private function getStrategicGoalDetails(): array
-    {
-        return [
-            'goal-1' => [
-                'slug' => 'goal-1',
-                'number' => 1,
-                'title' => 'Strengthened Governance and Institutional Capacity',
-                'tagline' => 'Building a high-performance chamber institution with robust systems and accountable leadership.',
-                'heroImage' => 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1800&q=80',
-                'overview' => 'This goal focuses on strengthening LivCCI internal governance, improving organizational systems, and ensuring operational continuity through strong leadership and policy discipline.',
-                'outcomes' => [
-                    'Clear and enforceable governance structures across board and secretariat functions.',
-                    'Improved operational controls, policy compliance, and role accountability.',
-                    'Reliable institutional memory through documented processes and digital records.',
-                ],
-                'initiatives' => [
-                    ['title' => 'Governance Charter Refresh', 'description' => 'Review board charters and governance policies to align with current strategic priorities and legal obligations.'],
-                    ['title' => 'Secretariat Capacity Program', 'description' => 'Develop management and technical competencies through annual training and mentorship.'],
-                    ['title' => 'Digital Operations Backbone', 'description' => 'Standardize documentation, workflows, and reporting on a central digital platform.'],
-                ],
-                'kpis' => [
-                    ['label' => 'Policy Compliance Rate', 'target' => '95%'],
-                    ['label' => 'Internal Process Automation', 'target' => '80%'],
-                    ['label' => 'Annual Governance Reviews', 'target' => '4'],
-                ],
-            ],
-            'goal-2' => [
-                'slug' => 'goal-2',
-                'number' => 2,
-                'title' => 'Enhanced Member Services and Value Proposition',
-                'tagline' => 'Delivering practical, measurable value that helps members grow and remain competitive.',
-                'heroImage' => 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1800&q=80',
-                'overview' => 'LivCCI will elevate member experience through tailored services, stronger engagement pathways, and evidence-based support programs that respond to real business needs.',
-                'outcomes' => [
-                    'Higher member satisfaction and retention across all categories.',
-                    'Expanded portfolio of high-impact support services and training programs.',
-                    'Improved member participation in chamber events and initiatives.',
-                ],
-                'initiatives' => [
-                    ['title' => 'Member Experience Redesign', 'description' => 'Improve onboarding, service tracking, and response times through structured service standards.'],
-                    ['title' => 'Business Growth Clinics', 'description' => 'Quarterly expert-led sessions on finance, compliance, market access, and operations.'],
-                    ['title' => 'Sector-Specific Networking Series', 'description' => 'Curated networking forums aligned to priority sectors and investment opportunities.'],
-                ],
-                'kpis' => [
-                    ['label' => 'Member Retention Rate', 'target' => '85%'],
-                    ['label' => 'Average Event Participation', 'target' => '300+ / quarter'],
-                    ['label' => 'Service Satisfaction Score', 'target' => '4.5/5'],
-                ],
-            ],
-            'goal-3' => [
-                'slug' => 'goal-3',
-                'number' => 3,
-                'title' => 'Dynamic Advocacy and Strategic Partnerships',
-                'tagline' => 'Positioning LivCCI as a trusted voice for business and a catalyst for collaborative growth.',
-                'heroImage' => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=80',
-                'overview' => 'This goal advances LivCCI advocacy influence and strengthens partnerships with public and private stakeholders to shape an enabling business climate in Livingstone and beyond.',
-                'outcomes' => [
-                    'Stronger policy influence through coordinated advocacy with evidence-backed proposals.',
-                    'Formalized partnerships with key institutions and development agencies.',
-                    'Increased visibility of member priorities in public policy dialogue.',
-                ],
-                'initiatives' => [
-                    ['title' => 'Policy Position Papers', 'description' => 'Develop annual policy briefs based on member feedback and sector data.'],
-                    ['title' => 'Public-Private Dialogue Forums', 'description' => 'Host structured roundtables with government and regulatory institutions.'],
-                    ['title' => 'Strategic Partnership Framework', 'description' => 'Define, negotiate, and track partnership outcomes with clear targets and responsibilities.'],
-                ],
-                'kpis' => [
-                    ['label' => 'Policy Submissions per Year', 'target' => '10+'],
-                    ['label' => 'Active Strategic MoUs', 'target' => '12'],
-                    ['label' => 'Advocacy Engagement Sessions', 'target' => '24 / year'],
-                ],
-            ],
-            'goal-4' => [
-                'slug' => 'goal-4',
-                'number' => 4,
-                'title' => 'Financial Sustainability and Resource Mobilization',
-                'tagline' => 'Securing resilient revenue streams to sustain long-term impact and service delivery.',
-                'heroImage' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1800&q=80',
-                'overview' => 'LivCCI will strengthen financial health through diversified income channels, strategic budgeting, and resource mobilization partnerships that reduce dependency risk.',
-                'outcomes' => [
-                    'More predictable and diversified annual revenue mix.',
-                    'Improved budget execution and financial reporting quality.',
-                    'Increased investment in member-facing strategic programs.',
-                ],
-                'initiatives' => [
-                    ['title' => 'Revenue Diversification Plan', 'description' => 'Expand non-dues revenue through events, advisory services, and sponsorship products.'],
-                    ['title' => 'Grant & Donor Pipeline', 'description' => 'Build proposal capacity and maintain an annual calendar for funding opportunities.'],
-                    ['title' => 'Financial Governance Strengthening', 'description' => 'Introduce tighter forecasting, cash-flow controls, and board-level financial dashboards.'],
-                ],
-                'kpis' => [
-                    ['label' => 'Non-Dues Revenue Share', 'target' => '40%'],
-                    ['label' => 'Budget Variance', 'target' => '< 8%'],
-                    ['label' => 'Annual Resource Mobilization Value', 'target' => 'ZMW 5M+'],
-                ],
-            ],
-            'goal-5' => [
-                'slug' => 'goal-5',
-                'number' => 5,
-                'title' => 'Communication, Publicity, and Research',
-                'tagline' => 'Enhancing market visibility and decision-making through strategic communication and intelligence.',
-                'heroImage' => 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1800&q=80',
-                'overview' => 'LivCCI will improve communication reach, strengthen public brand visibility, and institutionalize business intelligence to support informed advocacy and member growth.',
-                'outcomes' => [
-                    'Higher public visibility and stronger chamber brand recognition.',
-                    'Regular publication of business intelligence for members and stakeholders.',
-                    'Improved communication consistency across digital and offline channels.',
-                ],
-                'initiatives' => [
-                    ['title' => 'Integrated Communication Calendar', 'description' => 'Coordinate campaigns, media outreach, and event publicity through annual planning.'],
-                    ['title' => 'Business Insight Reports', 'description' => 'Publish periodic market and policy research briefs focused on member sectors.'],
-                    ['title' => 'Digital Reach Acceleration', 'description' => 'Expand website, newsletter, and social channels for stronger stakeholder engagement.'],
-                ],
-                'kpis' => [
-                    ['label' => 'Research Briefs Published', 'target' => '12 / year'],
-                    ['label' => 'Digital Audience Growth', 'target' => '+50%'],
-                    ['label' => 'Media Mentions', 'target' => '100+ / year'],
-                ],
-            ],
-        ];
     }
 }

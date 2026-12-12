@@ -14,17 +14,22 @@ class SettingsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('key')
             ->columns([
                 TextColumn::make('key')
+                    ->weight('semibold')
+                    ->fontFamily('mono')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('value')
+                    ->limit(60)
+                    ->color('gray')
+                    ->placeholder('—')
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Last edited')
+                    ->since()
+                    ->sortable(),
             ])
             ->filters([
                 //

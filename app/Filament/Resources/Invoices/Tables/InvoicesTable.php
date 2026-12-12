@@ -14,28 +14,45 @@ class InvoicesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('profile'))
+            ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('profile_id')
-                    ->numeric()
+                TextColumn::make('invoice_number')
+                    ->label('Invoice')
+                    ->weight('semibold')
+                    ->fontFamily('mono')
+                    ->copyable()
+                    ->searchable()
                     ->sortable(),
+                TextColumn::make('profile.company_name')
+                    ->label('Business')
+                    ->searchable()
+                    ->placeholder('—'),
                 TextColumn::make('amount')
-                    ->numeric()
+                    ->money('ZMW')
+                    ->weight('semibold')
+                    ->alignEnd()
                     ->sortable(),
                 TextColumn::make('status')
-                    ->badge(),
-                TextColumn::make('invoice_number')
-                    ->searchable(),
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'Paid' => 'success',
+                        'Partially Paid' => 'info',
+                        'Pending Verification' => 'warning',
+                        'Unpaid' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('due_date')
-                    ->date()
+                    ->label('Due')
+                    ->date('j M Y')
+                    ->color(fn ($record): ?string => $record->status !== 'Paid' && $record->due_date?->isPast() ? 'danger' : null)
+                    ->description(fn ($record): ?string => $record->status !== 'Paid' && $record->due_date?->isPast() ? 'Overdue' : null)
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Issued')
+                    ->date('j M Y')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
             ])
             ->filters([
                 //

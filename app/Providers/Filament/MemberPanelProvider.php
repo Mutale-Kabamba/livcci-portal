@@ -43,6 +43,10 @@ class MemberPanelProvider extends PanelProvider
                 'Chamber Resources',
             ])
             ->renderHook(
+                'panels::user-menu.before',
+                fn (): string => auth()->user()?->can_switch_roles ? view('filament.shared.role-switcher')->render() : '',
+            )
+            ->renderHook(
                 'panels::head.end',
                 fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '?v=' . @filemtime(public_path('css/livcci-filament.css')) . '">'),
             )

@@ -226,8 +226,35 @@ class BusinessProfileController extends Controller
             abort(403, 'This profile is not publicly available.');
         }
 
+        // Public page: send only what is shown, never fees, file paths, approval notes or the owner account.
+        $activities = $profile->business_activities;
+        if (is_string($activities)) {
+            $activities = json_decode($activities, true) ?: [$activities];
+        }
+
         return Inertia::render('BusinessProfile/Show', [
-            'businessProfile' => $profile->load('user'),
+            'businessProfile' => [
+                'id' => $profile->id,
+                'slug' => $profile->slug,
+                'company_name' => $profile->company_name,
+                'logo_url' => $profile->logo_url,
+                'industry_sector' => $profile->industry_sector,
+                'member_type' => $profile->member_type,
+                'member_category' => $profile->member_category,
+                'business_activities' => array_values(array_filter((array) $activities)),
+                'short_description' => $profile->short_description,
+                'description' => $profile->description,
+                'contact_email' => $profile->contact_email,
+                'phone' => $profile->phone,
+                'address' => $profile->address,
+                'website_url' => $profile->website_url,
+                'social_links' => collect((array) $profile->social_links)
+                    ->filter(fn ($url) => is_string($url) && preg_match('#^https?://#i', $url))
+                    ->all(),
+                'pacra_reg_no' => $profile->pacra_reg_no,
+                'is_listed' => (bool) $profile->is_active,
+                'member_since' => $profile->created_at?->format('F Y'),
+            ],
         ]);
     }
 
@@ -312,29 +339,25 @@ class BusinessProfileController extends Controller
             abort(403);
         }
 
-        if (!$payment->receipt_pdf_path || !Storage::disk('public')->exists($payment->receipt_pdf_path)) {
-            return back()->with('error', 'Receipt file not found.');
+        if ($payment->status !== 'verified') {
+            abort(404);
         }
 
-        return Storage::disk('public')->download(
+        // Rebuild a missing receipt from the approved payment instead of failing.
+        if (! $disk = $payment->receiptDisk()) {
+            $payment->update(['receipt_pdf_path' => app(\App\Services\PaymentSettlementService::class)->storePaymentReceiptPdf($profile, $payment)]);
+            $disk = 'local';
+        }
+
+        return Storage::disk($disk)->download(
             $payment->receipt_pdf_path,
-            'receipt-' . $payment->id . '.pdf'
+            $payment->receipt_number . '.pdf'
         );
     }
 
-    private function resolveAnnualFee(?string $memberCategory, ?string $memberType): int
+    private function resolveAnnualFee(?string $memberCategory, ?string $memberType): float
     {
-        $category = strtolower((string) $memberCategory);
-        if (str_contains($category, 'corporate')) return 2000;
-        if (str_contains($category, 'ordinary')) return 1000;
-        if (str_contains($category, 'associate') || str_contains($category, 'cooperative')) return 500;
-
-        return match ($memberType) {
-            'Corporate' => 2000,
-            'Ordinary' => 1000,
-            'Associate', 'Cooperative' => 500,
-            default => 500,
-        };
+        return (float) (\App\Models\MembershipTier::forApplication($memberCategory, $memberType)?->annual_fee ?? 0);
     }
 
     private function generateInvoiceNumber(): string

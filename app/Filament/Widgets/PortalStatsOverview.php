@@ -16,11 +16,13 @@ class PortalStatsOverview extends StatsOverviewWidget
     {
         $totalMembers = BusinessProfile::count();
         $approvedMembers = BusinessProfile::where('status', 'approved')->count();
-        $pendingMembers = BusinessProfile::where('status', 'pending')->count();
+        $pendingMembers = $totalMembers - $approvedMembers;
 
-        $totalCollected = (float) BusinessPayment::sum('amount');
-        $unpaidAmount = (float) Invoice::where('status', 'Unpaid')->sum('amount');
-        $unpaidCount = Invoice::where('status', 'Unpaid')->count();
+        $totalCollected = (float) BusinessPayment::where('status', 'verified')->sum('amount');
+        // What members still owe this year: annual fee minus approved payments.
+        $owing = BusinessProfile::query()->get(['id', 'annual_fee', 'total_paid', 'registration_fee', 'registration_fee_paid', 'standing'])->filter(fn (BusinessProfile $p): bool => $p->balance > 0);
+        $unpaidAmount = (float) $owing->sum(fn (BusinessProfile $p): float => $p->balance);
+        $unpaidCount = $owing->count();
 
         $upcomingEvents = ChamberEvent::query()
             ->where(function ($q) {
@@ -36,17 +38,17 @@ class PortalStatsOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Registered Members', number_format($totalMembers))
-                ->description("{$approvedMembers} approved · {$pendingMembers} pending")
+                ->description("{$approvedMembers} listed · {$pendingMembers} not listed")
                 ->descriptionIcon(Heroicon::OutlinedBuildingOffice2)
                 ->color($pendingMembers > 0 ? 'warning' : 'success'),
 
             Stat::make('Revenue Collected', 'ZMW ' . number_format($totalCollected, 2))
-                ->description('Verified member payments')
+                ->description('Approved member payments')
                 ->descriptionIcon(Heroicon::OutlinedBanknotes)
                 ->color('success'),
 
-            Stat::make('Outstanding Invoices', 'ZMW ' . number_format($unpaidAmount, 2))
-                ->description("{$unpaidCount} unpaid invoice" . ($unpaidCount === 1 ? '' : 's'))
+            Stat::make('Outstanding Balances', 'ZMW ' . number_format($unpaidAmount, 2))
+                ->description("{$unpaidCount} business" . ($unpaidCount === 1 ? '' : 'es') . ' with a balance')
                 ->descriptionIcon(Heroicon::OutlinedDocumentText)
                 ->color($unpaidCount > 0 ? 'danger' : 'success'),
 

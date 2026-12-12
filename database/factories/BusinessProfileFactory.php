@@ -28,7 +28,7 @@ class BusinessProfileFactory extends Factory
             'pacra_reg_no' => $this->faker->optional()->numerify('PACRA#####'),
             'short_description' => $this->faker->sentence(10),
             'contact_email' => $this->faker->companyEmail(),
-            'phone' => $this->faker->phoneNumber(),
+            'phone' => $this->faker->numerify('+2609########'),
             'address' => $this->faker->address(),
             'website_url' => $this->faker->optional()->url(),
             'logo_url' => null,

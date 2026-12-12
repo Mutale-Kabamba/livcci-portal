@@ -14,19 +14,33 @@ class SiteContentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('page')
+            ->defaultGroup('page')
             ->columns([
                 TextColumn::make('page')
-                    ->searchable(),
+                    ->badge()
+                    ->color('info')
+                    ->formatStateUsing(fn (?string $state): string => ucwords(str_replace('-', ' ', (string) $state)))
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('section')
+                    ->weight('semibold')
+                    ->formatStateUsing(fn (?string $state): string => ucwords(str_replace(['_', '-'], ' ', (string) $state)))
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('preview')
+                    ->label('Content')
+                    ->color('gray')
+                    ->getStateUsing(function ($record): string {
+                        $c = $record->content;
+                        $text = is_array($c) ? ($c['title'] ?? $c['heading'] ?? $c['text'] ?? collect($c)->flatten()->filter(fn ($v) => is_string($v))->first() ?? '') : (string) $c;
+
+                        return \Illuminate\Support\Str::limit(strip_tags((string) $text), 80);
+                    })
+                    ->wrap(),
                 TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Last edited')
+                    ->since()
+                    ->sortable(),
             ])
             ->filters([
                 //

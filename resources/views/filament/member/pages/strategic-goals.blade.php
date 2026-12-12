@@ -1,19 +1,38 @@
 <x-filament-panels::page>
-    <div class="liv-grid-2">
-        @foreach ([
-            ['1', 'liv-card-accent-navy', 'Strengthened Governance & Institutional Capacity', 'Build robust governance structures, enhance institutional systems, and develop a capable management team to ensure sustainable operations and member accountability.'],
-            ['2', 'liv-card-accent', 'Enhanced Member Services & Value Proposition', 'Expand training programs, networking events, business development support, and market intelligence to maximize member value and retention.'],
-            ['3', 'liv-card-accent-gold', 'Dynamic Advocacy & Strategic Partnerships', 'Strengthen advocacy efforts on behalf of members and deepen strategic partnerships with government and development partners for an enabling business climate.'],
-            ['4', 'liv-card-accent', 'Financial Sustainability & Resource Mobilization', 'Diversify revenue streams, strengthen financial management, and mobilize grants and partnerships to ensure long-term Chamber sustainability.'],
-            ['5', 'liv-card-accent-navy', 'Communication, Publicity & Research', 'Enhance digital communication channels, elevate Chamber visibility, conduct business research, and deliver timely market updates to members.'],
-        ] as [$num, $accent, $title, $desc])
-            <div class="liv-card {{ $accent }}">
-                <div>
-                    <x-filament::badge color="primary">Strategic Goal {{ $num }}</x-filament::badge>
-                    <h3 style="margin-top: 0.65rem; font-size: 1rem; font-weight: 700; line-height: 1.35;">{{ $title }}</h3>
-                    <p style="margin-top: 0.4rem; font-size: 0.82rem; color: #64748b; line-height: 1.55;">{{ $desc }}</p>
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        @if (! empty($objective))
+            <x-filament::section>
+                <x-slot name="heading">{{ $objective['title'] ?? 'Overall Strategic Objective' }}</x-slot>
+                <p style="font-size: 0.86rem; color: #64748b; line-height: 1.65;">{{ $objective['text'] ?? '' }}</p>
+            </x-filament::section>
+        @endif
+
+        <div class="liv-grid-2">
+            @foreach ($pillars as $pillar)
+                <div class="liv-card {{ $pillar['is_cross_cutting'] ? 'liv-card-accent-gold' : ($loop->odd ? 'liv-card-accent-navy' : 'liv-card-accent') }}">
+                    <div>
+                        <x-filament::badge :color="$pillar['is_cross_cutting'] ? 'warning' : 'primary'">
+                            {{ $pillar['is_cross_cutting'] ? 'Cross-cutting objective' : 'Pillar ' . $pillar['number'] }}
+                        </x-filament::badge>
+                        <h3 style="margin-top: 0.65rem; font-size: 1rem; font-weight: 700; line-height: 1.35;">{{ $pillar['title'] }}</h3>
+                        <p style="margin-top: 0.2rem; font-size: 0.75rem; font-weight: 600; color: #94a3b8;">Objective: {{ $pillar['objective'] }}</p>
+                        <p style="margin-top: 0.4rem; font-size: 0.82rem; color: #64748b; line-height: 1.55;">{{ $pillar['tagline'] }}</p>
+                        <div style="margin-top: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b;">
+                                <span>Progress</span><span>{{ $pillar['progress'] }}%</span>
+                            </div>
+                            <div style="margin-top: 0.25rem; height: 0.35rem; border-radius: 9999px; background: #f1f5f9;">
+                                <div style="height: 0.35rem; border-radius: 9999px; background: #1876C3; width: {{ $pillar['progress'] }}%;"></div>
+                            </div>
+                        </div>
+                        <a href="{{ route('strategic-goals.detail', ['slug' => $pillar['slug'], 'portal' => 1]) }}" style="display: inline-block; margin-top: 0.75rem; font-size: 0.78rem; font-weight: 700; color: #1876C3;">
+                            Focus areas &amp; indicators →
+                        </a>
+                    </div>
                 </div>
-            </div>
-        @endforeach
+            @endforeach
+        </div>
+
+        @include('filament.member.pages.partials.governance-documents', ['documents' => $documents])
     </div>
 </x-filament-panels::page>

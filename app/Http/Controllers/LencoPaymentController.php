@@ -54,7 +54,8 @@ class LencoPaymentController extends Controller
                 ->first();
         }
 
-        $amount = (float) ($validated['amount'] ?? $invoice?->amount ?? max(0, (float) $profile->annual_fee - (float) $profile->total_paid));
+        // Default to what is still owed (an invoice may already be partly paid).
+        $amount = (float) ($validated['amount'] ?? $profile->balance);
         if ($amount <= 0) {
             return response()->json([
                 'ok' => false,
@@ -62,14 +63,10 @@ class LencoPaymentController extends Controller
             ], 422);
         }
 
-        $reference = 'LIVCCI-' . $profile->id . '-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
-
-        Cache::put('lenco_intent:' . $reference, [
-            'user_id' => auth()->id(),
-            'profile_id' => $profile->id,
-            'invoice_id' => $invoice?->id,
-            'amount' => round($amount, 2),
-        ], now()->addHours(2));
+        // Save the checkout now, so the payment can still be confirmed with Lenco later
+        // (scheduler, admin or member) if the browser never reports back.
+        $payment = $this->settlement->initiateLencoPayment($profile, $invoice, round($amount, 2));
+        $reference = $payment->gateway_reference;
 
         $user = auth()->user();
         $nameParts = explode(' ', trim((string) ($user?->name ?? $profile->company_name)), 2);
@@ -116,11 +113,10 @@ class LencoPaymentController extends Controller
             ]);
         }
 
-        $intent = Cache::get('lenco_intent:' . $reference);
-        if (! $existing && (! $intent || (int) $intent['user_id'] !== (int) auth()->id())) {
+        if (! $existing || (int) $existing->profile?->user_id !== (int) auth()->id()) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Payment session expired or not found. Please try again.',
+                'message' => 'Payment session not found. Please try again.',
             ], 404);
         }
 
@@ -129,28 +125,13 @@ class LencoPaymentController extends Controller
         if (! $result['verified']) {
             return response()->json([
                 'ok' => false,
-                'message' => $result['message'],
+                'message' => $result['message'] . ' If money left your account, it will be confirmed automatically within a few minutes.',
             ], 422);
         }
 
         $payment = $existing;
-        if (! $payment) {
-            $profile = BusinessProfile::where('id', $intent['profile_id'])
-                ->where('user_id', auth()->id())
-                ->firstOrFail();
-
-            $payment = BusinessPayment::create([
-                'profile_id' => $profile->id,
-                'invoice_id' => $intent['invoice_id'] ?? null,
-                'amount' => $result['amount'] > 0 ? $result['amount'] : (float) $intent['amount'],
-                'payment_method' => $result['channel'],
-                'gateway' => 'lenco',
-                'gateway_reference' => $reference,
-                'status' => 'pending_verification',
-                'reference' => $reference,
-                'reference_number' => $reference,
-                'payment_date' => now()->toDateString(),
-            ]);
+        if ($result['amount'] > 0 && abs($result['amount'] - (float) $payment->amount) > 0.009) {
+            $payment->update(['amount' => $result['amount']]);
         }
 
         $settled = $this->settlement->settleVerifiedPayment(
@@ -161,14 +142,29 @@ class LencoPaymentController extends Controller
             gatewayPayload: $result['payload'],
         );
 
-        Cache::forget('lenco_intent:' . $reference);
-
         return response()->json([
             'ok' => true,
-            'message' => 'Payment verified via Lenco! Receipt generated and membership approved.',
+            'message' => 'Payment confirmed by Lenco. Your receipt is ready.',
             'receipt_url' => route('profile.business.receipt.download', $settled),
             'profile_status' => $settled->profile?->status,
         ]);
+    }
+
+    /**
+     * The member closed the checkout without paying. Mark it not completed so it leaves their list;
+     * LencoReconciliationService still checks it for 48 hours in case the payment went through late.
+     */
+    public function abandon(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['reference' => 'required|string|max:120']);
+
+        BusinessPayment::where('gateway_reference', $validated['reference'])
+            ->where('gateway', 'lenco')
+            ->where('status', 'initiated')
+            ->whereHas('profile', fn ($q) => $q->where('user_id', auth()->id()))
+            ->update(['status' => 'failed']);
+
+        return response()->json(['ok' => true]);
     }
 
     /**

@@ -28,23 +28,27 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
+const pillarLabel = (item) => (item?.is_cross_cutting ? 'Cross-cutting objective' : `Pillar ${item?.number}`);
+const goalLabel = computed(() => pillarLabel(props.goal));
+
 const otherGoals = computed(() => {
     return (props.allGoals || []).filter((item) => item.slug !== props.goal.slug);
 });
 </script>
 
 <template>
-    <Head :title="`Strategic Goal ${goal.number} - LivCCI`" />
+    <Head :title="`${goal.title} - LivCCI`" />
 
-    <PortalOrPublicLayout :title="`Strategic Goal ${goal.number}`" :back-href="route('strategic-goals', { portal: 1 })" back-label="← Back to Strategic Goals" v-slot="{ isPortal }">
+    <PortalOrPublicLayout :title="goalLabel" :back-href="route('strategic-goals', { portal: 1 })" back-label="← Back to Strategic Plan" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <!-- Filament Page Header -->
             <div>
                 <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#1876C3] ring-1 ring-inset ring-blue-600/20">
-                    Strategic Goal {{ goal.number }}
+                    {{ goalLabel }}
                 </span>
                 <h1 class="mt-2 text-2xl font-bold tracking-tight text-gray-950">{{ goal.title }}</h1>
+                <p class="mt-1 text-xs font-semibold text-gray-500">Objective: {{ goal.objective }}</p>
                 <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{ goal.tagline }}</p>
             </div>
 
@@ -78,7 +82,7 @@ const otherGoals = computed(() => {
 
             <!-- Priority Initiatives -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">Priority Initiatives</h2>
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">Key Activities &amp; Focus Areas</h2>
                 <div class="space-y-3">
                     <div v-for="(initiative, index) in goal.initiatives || []" :key="index" class="flex items-start gap-3 p-4 rounded-lg bg-blue-50/50 border border-blue-100">
                         <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1876C3] text-white font-bold text-xs flex-shrink-0">{{ index + 1 }}</span>
@@ -92,7 +96,7 @@ const otherGoals = computed(() => {
 
             <!-- Other Goals -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Other Strategic Goals</h2>
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Other Pillars</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <Link
                         v-for="item in otherGoals"
@@ -100,7 +104,7 @@ const otherGoals = computed(() => {
                         :href="route('strategic-goals.detail', { slug: item.slug, portal: 1 })"
                         class="p-3 rounded-lg border border-gray-200 hover:border-[#1876C3] hover:bg-blue-50/40 transition"
                     >
-                        <p class="text-[11px] uppercase tracking-wide text-[#1876C3] font-bold">Goal {{ item.number }}</p>
+                        <p class="text-[11px] uppercase tracking-wide text-[#1876C3] font-bold">{{ pillarLabel(item) }}</p>
                         <p class="text-xs font-bold text-[#1D2A68] mt-1 leading-snug">{{ item.title }}</p>
                     </Link>
                 </div>
@@ -127,7 +131,7 @@ const otherGoals = computed(() => {
                     </div>
 
                     <div class="flex items-center space-x-4">
-                        <Link :href="route('strategic-goals')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3]">Back to Goals</Link>
+                        <Link :href="route('strategic-goals')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3]">Back to Strategic Plan</Link>
                         <Link :href="route('application.create')" class="bg-[#1876C3] text-white text-sm font-bold py-2.5 px-5 rounded-md hover:bg-[#1460A0] shadow-md transition-colors">
                             Join Chamber
                         </Link>
@@ -141,11 +145,12 @@ const otherGoals = computed(() => {
             <div class="absolute inset-0 bg-gradient-to-r from-[#0f1f5a] via-[#173a7a]/90 to-[#1876C3]/70"></div>
 
             <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                <p class="text-xs uppercase tracking-[0.22em] text-[#F4B223] font-bold">Strategic Goal {{ goal.number }}</p>
+                <p class="text-xs uppercase tracking-[0.22em] text-[#F4B223] font-bold">{{ goalLabel }}</p>
                 <h1 class="mt-3 text-4xl sm:text-5xl font-black max-w-4xl leading-tight">{{ goal.title }}</h1>
+                <p class="mt-3 text-sm uppercase tracking-wide font-bold text-blue-200">Objective: {{ goal.objective }}</p>
                 <p class="mt-6 text-lg text-blue-100 max-w-3xl">{{ goal.tagline }}</p>
                 <Link :href="isPortal ? route('strategic-goals', { portal: 1 }) : route('strategic-goals')" class="inline-flex mt-8 bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-md font-bold transition">
-                    View All Strategic Goals
+                    View the Full Strategic Plan
                 </Link>
             </div>
         </section>
@@ -185,7 +190,7 @@ const otherGoals = computed(() => {
 
         <section class="py-14 bg-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1D2A68] mb-8">Priority Initiatives</h2>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1D2A68] mb-8">Key Activities &amp; Focus Areas</h2>
                 <div class="space-y-4">
                     <div v-for="(initiative, index) in goal.initiatives || []" :key="index" class="bg-[#f8fbff] border border-[#d8e7fb] rounded-xl p-6">
                         <div class="flex items-start gap-4">
@@ -203,8 +208,8 @@ const otherGoals = computed(() => {
         <section class="py-14 bg-gray-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-                    <h2 class="text-2xl font-extrabold text-[#1D2A68]">Explore Other Goals</h2>
-                    <Link :href="isPortal ? route('strategic-goals', { portal: 1 }) : route('strategic-goals')" class="text-[#1876C3] font-bold hover:underline">Back to Goal Cards</Link>
+                    <h2 class="text-2xl font-extrabold text-[#1D2A68]">Explore Other Pillars</h2>
+                    <Link :href="isPortal ? route('strategic-goals', { portal: 1 }) : route('strategic-goals')" class="text-[#1876C3] font-bold hover:underline">Back to All Pillars</Link>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Link
@@ -213,7 +218,7 @@ const otherGoals = computed(() => {
                         :href="isPortal ? route('strategic-goals.detail', { slug: item.slug, portal: 1 }) : route('strategic-goals.detail', item.slug)"
                         class="bg-white rounded-lg border border-gray-200 p-4 hover:border-[#1876C3] hover:shadow-md transition"
                     >
-                        <p class="text-xs uppercase tracking-wide text-[#1876C3] font-bold">Goal {{ item.number }}</p>
+                        <p class="text-xs uppercase tracking-wide text-[#1876C3] font-bold">{{ pillarLabel(item) }}</p>
                         <p class="text-sm font-bold text-[#1D2A68] mt-2 leading-snug">{{ item.title }}</p>
                     </Link>
                 </div>

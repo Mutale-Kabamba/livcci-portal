@@ -7,6 +7,18 @@ const props = defineProps({
     content: {
         type: Object,
         default: () => ({})
+    },
+    pillars: {
+        type: Array,
+        default: () => []
+    },
+    period: {
+        type: String,
+        default: '2027–2030'
+    },
+    documents: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -51,58 +63,31 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
-const defaultStrategicGoals = [
-    {
-        number: 1,
-        title: 'Strengthened Governance and Institutional Capacity',
-        description: 'Build robust governance structures, enhance institutional systems, and develop a capable management team to ensure sustainable operations and member accountability.',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
-        detail_link: '/strategic-goals/goal-1'
-    },
-    {
-        number: 2,
-        title: 'Enhanced Member Services and Value Proposition',
-        description: 'Expand and improve services offered to members, including training programs, networking events, business development support, and market intelligence to maximize member satisfaction and retention.',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
-        detail_link: '/strategic-goals/goal-2'
-    },
-    {
-        number: 3,
-        title: 'Dynamic Advocacy and Strategic Partnerships',
-        description: 'Strengthen advocacy efforts on behalf of members, develop strategic partnerships with government, development partners, and other organizations to create an enabling business environment.',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
-        detail_link: '/strategic-goals/goal-3'
-    },
-    {
-        number: 4,
-        title: 'Financial Sustainability and Resource Mobilization',
-        description: 'Diversify revenue streams, improve financial management, and mobilize resources through grants and partnerships to ensure long-term financial sustainability of the chamber.',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
-        detail_link: '/strategic-goals/goal-4'
-    },
-    {
-        number: 5,
-        title: 'Communication, Publicity, and Research',
-        description: 'Enhance communication channels, increase chamber visibility in the market, conduct business research, and provide timely information to members and stakeholders.',
-        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
-        detail_link: '/strategic-goals/goal-5'
-    },
-];
-
-const strategicGoals = props.content.goals || defaultStrategicGoals;
-const visibleGoalCount = ref(3);
-const displayedGoals = computed(() => strategicGoals.slice(0, visibleGoalCount.value));
-const hasMoreGoals = computed(() => visibleGoalCount.value < strategicGoals.length);
-
-const showMoreGoals = () => {
-    visibleGoalCount.value = strategicGoals.length;
-};
+// 2027–2030 Strategic Plan: four pillars plus the cross-cutting financial sustainability objective.
+const strategicGoals = (props.pillars || []).map((pillar) => ({
+    number: pillar.number,
+    label: pillar.is_cross_cutting ? 'Cross-cutting objective' : `Pillar ${pillar.number}`,
+    title: pillar.title,
+    objective: pillar.objective,
+    description: pillar.tagline || pillar.objective,
+    image: pillar.heroImage,
+    progress: pillar.progress,
+    is_cross_cutting: pillar.is_cross_cutting,
+    slug: pillar.slug,
+    detail_link: `/strategic-goals/${pillar.slug}`,
+}));
+const displayedGoals = computed(() => strategicGoals);
+const hasMoreGoals = computed(() => false);
+const showMoreGoals = () => {};
 
 const goalsHero = props.content.hero || {
-    badge: '2026 - 2030',
-    title: 'Strategic Goals',
-    description: 'Our ambitious roadmap for transforming LivCCI and advancing business growth in Livingstone.'
+    badge: props.period,
+    title: 'Strategic Plan',
+    description: 'Our roadmap for a self-sustaining, growth-oriented Chamber.'
 };
+
+const overallObjective = props.content.overall_objective || null;
+const implementationItems = props.content.implementation?.items || [];
 </script>
 
 <template>
@@ -121,25 +106,39 @@ const goalsHero = props.content.hero || {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div
                     v-for="goal in strategicGoals"
-                    :key="goal.number"
-                    class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-[#1D2A68] shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition"
+                    :key="goal.slug"
+                    :class="['bg-white rounded-xl border border-gray-200 border-t-4 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition', goal.is_cross_cutting ? 'border-t-[#F4B223] md:col-span-2' : 'border-t-[#1D2A68]']"
                 >
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1876C3]">
-                            Strategic Goal {{ goal.number }}
+                            {{ goal.label }}
                         </span>
                         <h2 class="mt-2 text-base font-bold text-[#1D2A68]">{{ goal.title }}</h2>
+                        <p class="mt-1 text-xs font-semibold text-gray-500">Objective: {{ goal.objective }}</p>
                         <p class="mt-2 text-sm text-gray-600 leading-relaxed">{{ goal.description }}</p>
+                        <div class="mt-3">
+                            <div class="flex justify-between text-[11px] font-semibold text-gray-500"><span>Progress</span><span>{{ goal.progress }}%</span></div>
+                            <div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 rounded-full bg-[#1876C3]" :style="{ width: `${goal.progress}%` }"></div></div>
+                        </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-gray-100">
                         <Link
-                            :href="route('strategic-goals.detail', { slug: (goal.detail_link || `goal-${goal.number}`).split('/').pop(), portal: 1 })"
+                            :href="route('strategic-goals.detail', { slug: goal.slug, portal: 1 })"
                             class="inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]"
                         >
-                            View Initiatives &amp; Metrics →
+                            View Focus Areas &amp; Indicators →
                         </Link>
                     </div>
                 </div>
+            </div>
+
+            <div v-if="documents.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Governance Documents</h2>
+                <ul class="space-y-2 text-sm">
+                    <li v-for="doc in documents" :key="doc.url">
+                        <a :href="doc.url" target="_blank" class="font-semibold text-[#1876C3] hover:text-[#1D2A68]">{{ doc.title }} (PDF)</a>
+                    </li>
+                </ul>
             </div>
         </div>
     </div>
@@ -218,21 +217,22 @@ const goalsHero = props.content.hero || {
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Overview -->
                 <div class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in">
-                    <span class="text-[#1876C3] font-bold uppercase tracking-widest text-sm">2026 - 2030 ROADMAP</span>
+                    <span class="text-[#1876C3] font-bold uppercase tracking-widest text-sm">{{ period }} Roadmap</span>
                     <h2 class="text-4xl sm:text-5xl font-black text-[#1D2A68] mb-6 mt-4 leading-tight">
-                        Strategic Goals For
-                        <span class="bg-[#F4B223] text-white px-4 py-2 inline-block">Organizational Excellence</span>
+                        Four Pillars For a
+                        <span class="bg-[#F4B223] text-white px-4 py-2 inline-block">Self-Sustaining Chamber</span>
                     </h2>
-                    <p class="text-lg text-gray-700 max-w-3xl mt-8">
-                        Over the next five years, LivCCI is committed to achieving ambitious strategic goals that will strengthen our organization, enhance member value, and accelerate economic development in Livingstone.
-                    </p>
+                    <div v-if="overallObjective" class="mt-8 max-w-3xl border-l-4 border-[#1876C3] pl-5">
+                        <p class="text-sm font-bold uppercase tracking-wide text-[#1876C3]">{{ overallObjective.title }}</p>
+                        <p class="text-lg text-gray-700 mt-2">{{ overallObjective.text }}</p>
+                    </div>
                 </div>
 
                 <!-- Strategic Goals Flip Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16 justify-center">
                     <div
                         v-for="(goal, index) in displayedGoals"
-                        :key="index"
+                        :key="goal.slug"
                         :style="{ transitionDelay: `${index * 80}ms` }"
                         class="opacity-0 translate-y-10 transition-all duration-700 animate-in"
                     >
@@ -243,17 +243,17 @@ const goalsHero = props.content.hero || {
                                     <img :src="goal.image" :alt="goal.title" class="w-full h-full object-cover">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
                                     <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                        <p class="text-sm uppercase tracking-[0.2em] text-[#F4B223] font-bold">Goal {{ goal.number }}</p>
+                                        <p class="text-sm uppercase tracking-[0.2em] text-[#F4B223] font-bold">{{ goal.label }}</p>
                                         <h3 class="text-2xl font-extrabold mt-2 leading-snug">{{ goal.title }}</h3>
                                     </div>
                                 </div>
 
                                 <!-- Back of card -->
                                 <div class="absolute w-full h-full rounded-xl p-7 flex flex-col text-white shadow-xl bg-gradient-to-br from-[#1D2A68] via-[#1b4f8f] to-[#1876C3]" style="backface-visibility: hidden; transform: rotateY(180deg);">
-                                    <p class="text-sm uppercase tracking-[0.2em] text-[#F4B223] font-bold">Goal {{ goal.number }}</p>
+                                    <p class="text-sm uppercase tracking-[0.2em] text-[#F4B223] font-bold">{{ goal.label }}</p>
                                     <h3 class="font-extrabold text-2xl mt-3 leading-snug">{{ goal.title }}</h3>
                                     <p class="text-base leading-relaxed opacity-95 mt-4 flex-1">{{ goal.description }}</p>
-                                    <a :href="goal.detail_link || `/strategic-goals/goal-${goal.number}`" class="inline-flex items-center justify-center bg-[#F4B223] text-[#1D2A68] font-bold text-base py-2.5 px-4 rounded-md hover:bg-[#e6a91f] transition-colors mt-6 w-fit">
+                                    <a :href="goal.detail_link" class="inline-flex items-center justify-center bg-[#F4B223] text-[#1D2A68] font-bold text-base py-2.5 px-4 rounded-md hover:bg-[#e6a91f] transition-colors mt-6 w-fit">
                                         View Details
                                     </a>
                                 </div>
@@ -271,22 +271,16 @@ const goalsHero = props.content.hero || {
 
                 <!-- Implementation Framework -->
                 <div id="implementation" class="bg-gradient-to-r from-[#1D2A68] to-[#1460A0] text-white rounded-xl p-12 mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 500ms;">
-                    <h2 class="text-3xl font-bold mb-8 text-center">Implementation Framework</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div class="bg-white/10 rounded-lg p-6 backdrop-blur">
-                            <h3 class="text-xl font-bold mb-3">Annual Reviews</h3>
-                            <p>Progress on each goal is reviewed quarterly and comprehensively assessed annually to ensure alignment and accountability.</p>
+                    <h2 class="text-3xl font-bold mb-8 text-center">Implementation</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div v-for="(item, i) in implementationItems" :key="i" class="bg-white/10 rounded-lg p-6 backdrop-blur">
+                            <p>{{ item }}</p>
                         </div>
-
-                        <div class="bg-white/10 rounded-lg p-6 backdrop-blur">
-                            <h3 class="text-xl font-bold mb-3">Stakeholder Engagement</h3>
-                            <p>Regular consultations with members, partners, and government to ensure our goals remain relevant and achievable.</p>
-                        </div>
-
-                        <div class="bg-white/10 rounded-lg p-6 backdrop-blur">
-                            <h3 class="text-xl font-bold mb-3">Resource Allocation</h3>
-                            <p>Strategic budgeting and resource mobilization to support the implementation of each goal effectively.</p>
-                        </div>
+                    </div>
+                    <div v-if="documents.length" class="mt-10 flex flex-wrap justify-center gap-4">
+                        <a v-for="doc in documents" :key="doc.url" :href="doc.url" target="_blank" class="inline-flex items-center bg-[#F4B223] text-[#1D2A68] font-bold text-sm py-2.5 px-5 rounded-md hover:bg-[#e6a91f] transition-colors">
+                            Download {{ doc.title }}
+                        </a>
                     </div>
                 </div>
 
@@ -295,7 +289,7 @@ const goalsHero = props.content.hero || {
                     <div class="text-center mb-12">
                         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1876C3]">Strategic Enablers</p>
                         <h2 class="text-3xl sm:text-4xl font-black text-[#1D2A68] mt-3">Key Success Factors</h2>
-                        <p class="text-gray-600 mt-3 max-w-2xl mx-auto">The core institutional capabilities that will determine how effectively LivCCI delivers its five-year roadmap.</p>
+                        <p class="text-gray-600 mt-3 max-w-2xl mx-auto">The core institutional capabilities that will determine how effectively LivCCI delivers its 2027–2030 roadmap.</p>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -361,7 +355,7 @@ const goalsHero = props.content.hero || {
                 <div class="text-center bg-gray-50 rounded-xl p-12 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 700ms;">
                     <h2 class="text-3xl font-bold text-[#1D2A68] mb-6">Join Us in Shaping the Future</h2>
                     <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-                        These strategic goals are ambitious, but with your support and participation, we believe we can achieve them and create a thriving business ecosystem in Livingstone.
+                        These strategic pillars are ambitious, but with your support and participation, we believe we can achieve them and create a thriving business ecosystem in Livingstone.
                     </p>
                     <Link :href="isPortal ? route('profile.business.create') : route('register')" class="inline-block bg-[#1876C3] text-white font-bold py-3 px-10 rounded-md hover:bg-[#1460A0] shadow-lg transition-colors text-lg">
                         {{ isPortal ? 'Register Another Business' : 'Become a Member Today' }}

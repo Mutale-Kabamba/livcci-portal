@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -76,39 +77,44 @@ class DirectoryMemberResource extends Resource
             ->columns([
                 Stack::make([
                     Split::make([
-                        TextColumn::make('company_name')
-                            ->searchable()
-                            ->sortable()
-                            ->weight('bold')
-                            ->size('md'),
-                        TextColumn::make('member_type')
-                            ->badge()
-                            ->color('success')
-                            ->grow(false),
+                        ImageColumn::make('logo_url')
+                            ->circular()
+                            ->imageSize(44)
+                            ->grow(false)
+                            ->defaultImageUrl(fn (BusinessProfile $record): string => \App\Support\Initials::avatar($record->company_name)),
+                        Stack::make([
+                            TextColumn::make('company_name')
+                                ->searchable()
+                                ->sortable()
+                                ->weight('bold')
+                                ->size('md'),
+                            TextColumn::make('industry_sector')
+                                ->searchable()
+                                ->color('gray')
+                                ->size('xs'),
+                        ])->space(1),
                     ]),
-                    TextColumn::make('industry_sector')
-                        ->searchable()
-                        ->color('primary')
-                        ->size('xs'),
                     TextColumn::make('short_description')
                         ->limit(110)
                         ->color('gray')
-                        ->size('xs'),
-                    TextColumn::make('contact_email')
-                        ->icon(Heroicon::OutlinedEnvelope)
-                        ->searchable()
-                        ->size('xs')
-                        ->color('gray'),
-                    TextColumn::make('phone')
-                        ->icon(Heroicon::OutlinedPhone)
-                        ->size('xs')
-                        ->color('gray'),
-                    TextColumn::make('address')
-                        ->icon(Heroicon::OutlinedMapPin)
-                        ->limit(50)
-                        ->size('xs')
-                        ->color('gray'),
-                ])->space(2),
+                        ->size('sm'),
+                    Stack::make([
+                        TextColumn::make('contact_email')
+                            ->icon(Heroicon::OutlinedEnvelope)
+                            ->searchable()
+                            ->size('xs')
+                            ->color('gray'),
+                        TextColumn::make('phone')
+                            ->icon(Heroicon::OutlinedPhone)
+                            ->size('xs')
+                            ->color('gray'),
+                        TextColumn::make('address')
+                            ->icon(Heroicon::OutlinedMapPin)
+                            ->limit(50)
+                            ->size('xs')
+                            ->color('gray'),
+                    ])->space(1),
+                ])->space(3),
             ])
             ->filters([
                 SelectFilter::make('industry_sector')

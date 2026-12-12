@@ -15,30 +15,46 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('google_id')
-                    ->searchable(),
-                TextColumn::make('avatar_url')
-                    ->searchable(),
-                TextColumn::make('email_verified_at')
-                    ->dateTime()
+                    ->weight('semibold')
+                    ->description(fn ($record): string => $record->email)
+                    ->searchable(['name', 'email'])
                     ->sortable(),
-                IconColumn::make('is_admin')
-                    ->boolean(),
                 TextColumn::make('role')
-                    ->searchable(),
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => \App\Filament\Resources\Users\Schemas\UserForm::ROLES[$state] ?? ($state ? ucwords(str_replace('_', ' ', $state)) : 'Member'))
+                    ->color(fn (?string $state): string => match ($state) {
+                        'super_admin' => 'danger',
+                        'finance', 'finance_officer' => 'success',
+                        'media', 'media_officer', 'media_communication' => 'info',
+                        'secretariat' => 'warning',
+                        default => 'gray',
+                    })
+                    ->placeholder('Member'),
+                IconColumn::make('is_admin')
+                    ->label('Admin access')
+                    ->boolean()
+                    ->alignCenter(),
+                IconColumn::make('email_verified_at')
+                    ->label('Verified')
+                    ->boolean()
+                    ->getStateUsing(fn ($record): bool => $record->email_verified_at !== null)
+                    ->alignCenter(),
+                TextColumn::make('business_profiles_count')
+                    ->label('Businesses')
+                    ->counts('businessProfiles')
+                    ->alignCenter()
+                    ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
+                    ->label('Joined')
+                    ->date('j M Y')
+                    ->sortable(),
+                TextColumn::make('google_id')
+                    ->label('Google sign-in')
+                    ->formatStateUsing(fn ($state): string => filled($state) ? 'Linked' : '')
+                    ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

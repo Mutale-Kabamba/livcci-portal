@@ -1,62 +1,62 @@
+@php
+    $purchasable = collect($tiers)->where('class', '!=', 'honorary')->values();
+    $accents = ['liv-card-accent-navy', 'liv-card-accent', 'liv-card-accent-gold'];
+@endphp
 <x-filament-panels::page>
     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
         <div class="liv-grid-3">
-            <div class="liv-card liv-card-accent-navy">
-                <div>
-                    <x-filament::badge color="info">Corporate</x-filament::badge>
-                    <p style="margin-top: 0.75rem; font-size: 1.5rem; font-weight: 800;">
-                        ZMW 2,000 – 6,000 <span style="font-size: 0.78rem; font-weight: 500; color: #64748b;">/ year</span>
-                    </p>
-                    <p style="margin-top: 0.45rem; font-size: 0.82rem; color: #64748b; line-height: 1.55;">
-                        Ideal for established companies and large enterprises seeking maximum voting rights, board eligibility, priority event attendance, and directory prominence.
-                    </p>
+            @foreach ($purchasable as $tier)
+                <div class="liv-card {{ $accents[$loop->index % 3] }}">
+                    <div>
+                        <x-filament::badge :color="$tier['class'] === 'chamber' ? 'info' : 'warning'">{{ $tier['name'] }}</x-filament::badge>
+                        <p style="margin-top: 0.75rem; font-size: 1.5rem; font-weight: 800;">
+                            ZMW {{ number_format($tier['annual_fee']) }} <span style="font-size: 0.78rem; font-weight: 500; color: #64748b;">/ year</span>
+                        </p>
+                        <p style="margin-top: 0.2rem; font-size: 0.75rem; font-weight: 600; color: #94a3b8;">
+                            {{ $tier['class_label'] }}@if ($tier['employee_band']) · {{ $tier['employee_band'] }}@endif
+                        </p>
+                        <ul style="margin-top: 0.6rem; font-size: 0.78rem; color: #64748b; line-height: 1.55; list-style: none; padding: 0;">
+                            @foreach ($tier['benefits'] as $benefit)
+                                <li>✓ {{ $benefit }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
-            </div>
-
-            <div class="liv-card liv-card-accent">
-                <div>
-                    <x-filament::badge color="success">Ordinary</x-filament::badge>
-                    <p style="margin-top: 0.75rem; font-size: 1.5rem; font-weight: 800;">
-                        ZMW 1,800 <span style="font-size: 0.78rem; font-weight: 500; color: #64748b;">/ year</span>
-                    </p>
-                    <p style="margin-top: 0.45rem; font-size: 0.82rem; color: #64748b; line-height: 1.55;">
-                        Built for SMEs and established businesses — includes full voting rights, networking events, directory listing, and advocacy representation.
-                    </p>
-                </div>
-            </div>
-
-            <div class="liv-card liv-card-accent-gold">
-                <div>
-                    <x-filament::badge color="warning">Associate / Cooperative</x-filament::badge>
-                    <p style="margin-top: 0.75rem; font-size: 1.5rem; font-weight: 800;">
-                        ZMW 1,800 <span style="font-size: 0.78rem; font-weight: 500; color: #64748b;">/ year</span>
-                    </p>
-                    <p style="margin-top: 0.45rem; font-size: 0.82rem; color: #64748b; line-height: 1.55;">
-                        Designed for startups, cooperatives, and emerging enterprises — event access, mentorship, directory listing, and market updates.
-                    </p>
-                </div>
-            </div>
+            @endforeach
         </div>
 
-        <x-filament::section>
-            <x-slot name="heading">Included Member Benefits</x-slot>
-            <x-slot name="description">Every active LiVCCI member receives access to these core Chamber programs.</x-slot>
+        <p style="font-size: 0.78rem; color: #64748b;">
+            A one-time registration fee of ZMW {{ number_format($registrationFee) }} applies to new members. Members joining on or after 1 July are invoiced 50% for their first year.
+        </p>
 
-            <div class="liv-grid-3">
-                @foreach ([
-                    ['Networking', 'Connect with business leaders, investors, and entrepreneurs across Livingstone.'],
-                    ['Policy Advocacy', 'Representing member business interests with local and national government bodies.'],
-                    ['Training & Development', 'Workshops, seminars, and capacity building tailored for growing enterprises.'],
-                    ['Market Intelligence', 'Access regional business insights, trade updates, and sector reports.'],
-                    ['Verified Directory', 'Public and member-only business directory listing with digital certificate.'],
-                    ['Growth & Mentorship', 'Business Development Services (BDS) and incubation guidance.'],
-                ] as [$title, $desc])
-                    <div class="liv-metric-tile">
-                        <div style="font-size: 0.88rem; font-weight: 700;">{{ $title }}</div>
-                        <p style="margin-top: 0.3rem; font-size: 0.78rem; color: #64748b; line-height: 1.5;">{{ $desc }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </x-filament::section>
+        @if (! empty($classes['items']))
+            <x-filament::section>
+                <x-slot name="heading">{{ $classes['title'] ?? 'Classes of Membership' }}</x-slot>
+                <div class="liv-grid-3">
+                    @foreach ($classes['items'] as $item)
+                        <div class="liv-metric-tile">
+                            <div style="font-size: 0.88rem; font-weight: 700;">{{ $item['title'] }}</div>
+                            <p style="margin-top: 0.3rem; font-size: 0.78rem; color: #64748b; line-height: 1.5;">{{ $item['text'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </x-filament::section>
+        @endif
+
+        @if (! empty($rules['items']))
+            <x-filament::section>
+                <x-slot name="heading">{{ $rules['title'] ?? 'Subscriptions & Good Standing' }}</x-slot>
+                <div class="liv-grid-2">
+                    @foreach ($rules['items'] as $rule)
+                        <div class="liv-metric-tile">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #1876C3;">{{ $rule['title'] }}</div>
+                            <p style="margin-top: 0.3rem; font-size: 0.78rem; color: #64748b; line-height: 1.5;">{{ $rule['text'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </x-filament::section>
+        @endif
+
+        @include('filament.member.pages.partials.governance-documents', ['documents' => $documents])
     </div>
 </x-filament-panels::page>

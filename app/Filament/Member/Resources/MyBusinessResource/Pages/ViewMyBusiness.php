@@ -13,7 +13,10 @@ class ViewMyBusiness extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            ResubmitAction::make(),
+            EditAction::make()
+                ->label(fn (): string => $this->record->verification_status === \App\Models\BusinessProfile::VERIFICATION_CHANGES ? 'Make changes' : 'Edit')
+                ->color(fn (): string => $this->record->verification_status === \App\Models\BusinessProfile::VERIFICATION_CHANGES ? 'warning' : 'gray'),
         ];
     }
 }

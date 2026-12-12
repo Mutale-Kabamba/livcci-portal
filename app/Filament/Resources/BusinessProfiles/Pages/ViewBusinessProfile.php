@@ -13,7 +13,9 @@ class ViewBusinessProfile extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            \App\Filament\Resources\BusinessProfiles\Actions\ApprovalActions::approveDetails(),
+            \App\Filament\Resources\BusinessProfiles\Actions\ApprovalActions::requestChanges(),
+            EditAction::make()->color('gray'),
         ];
     }
 }

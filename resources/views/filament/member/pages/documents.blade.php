@@ -183,7 +183,7 @@
                                     </td>
                                     <td style="text-align: right;">
                                         <a
-                                            href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($doc->file_path) }}"
+                                            href="{{ \App\Support\PublicFile::url($doc->file_path) }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="liv-icon-download-btn"

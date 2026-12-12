@@ -22,4 +22,15 @@ class AboutLivcci extends Page
     protected static string|UnitEnum|null $navigationGroup = 'Chamber Resources';
 
     protected static ?int $navigationSort = 5;
+
+    protected function getViewData(): array
+    {
+        $chamber = app(\App\Services\ChamberContentService::class);
+        $about = $chamber->page('about');
+
+        return [
+            'about' => $about,
+            'documents' => $chamber->governanceDocuments(),
+        ];
+    }
 }

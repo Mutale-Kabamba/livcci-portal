@@ -22,4 +22,10 @@ class EditBusinessProfile extends EditRecord
             RestoreAction::make(),
         ];
     }
+
+    protected function afterSave(): void
+    {
+        // Listing follows the two approvals; a manual hold (suspended/deactivated) is respected.
+        $this->record->syncListing();
+    }
 }

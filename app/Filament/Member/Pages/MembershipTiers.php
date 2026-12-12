@@ -22,4 +22,17 @@ class MembershipTiers extends Page
     protected static string|UnitEnum|null $navigationGroup = 'Chamber Resources';
 
     protected static ?int $navigationSort = 1;
+
+    protected function getViewData(): array
+    {
+        $chamber = app(\App\Services\ChamberContentService::class);
+
+        return [
+            'tiers' => $chamber->tiers(),
+            'registrationFee' => $chamber->registrationFee(),
+            'classes' => $chamber->section('membership', 'classes'),
+            'rules' => $chamber->section('membership', 'rules'),
+            'documents' => $chamber->governanceDocuments(),
+        ];
+    }
 }

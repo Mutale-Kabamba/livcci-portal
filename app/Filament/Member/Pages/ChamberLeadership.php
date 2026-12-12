@@ -22,4 +22,15 @@ class ChamberLeadership extends Page
     protected static string|UnitEnum|null $navigationGroup = 'Chamber Resources';
 
     protected static ?int $navigationSort = 4;
+
+    protected function getViewData(): array
+    {
+        $chamber = app(\App\Services\ChamberContentService::class);
+
+        return [
+            'groups' => $chamber->boardGroups(),
+            'committees' => $chamber->committees(),
+            'terms' => $chamber->section('leadership', 'terms'),
+        ];
+    }
 }

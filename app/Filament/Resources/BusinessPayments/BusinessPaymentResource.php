@@ -44,6 +44,16 @@ class BusinessPaymentResource extends Resource
         return BusinessPaymentsTable::configure($table);
     }
 
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return ! $record->isLocked() && parent::canEdit($record);
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return ! $record->isLocked() && parent::canDelete($record);
+    }
+
     public static function getRelations(): array
     {
         return [

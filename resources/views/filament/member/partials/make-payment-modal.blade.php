@@ -301,6 +301,7 @@ window.livcciStartOnlineCheckout = async function () {
 
         window.closeMakePaymentModal();
 
+        let lencoPaid = false;
         window.LencoPay.getPaid({
             key: data.key,
             reference: data.reference,
@@ -310,6 +311,7 @@ window.livcciStartOnlineCheckout = async function () {
             channels: data.channels || ['card', 'mobile-money'],
             customer: data.customer || {},
             onSuccess: async function (response) {
+                lencoPaid = true;
                 const vRes = await fetch('{{ route('payments.lenco.verify') }}', {
                     method: 'POST',
                     headers: {
@@ -320,13 +322,31 @@ window.livcciStartOnlineCheckout = async function () {
                     body: JSON.stringify({ reference: response?.reference || data.reference }),
                 });
                 const vData = await vRes.json();
-                alert(vData.message || (vData.ok ? 'Payment verified! Receipt generated and membership approved.' : 'Verification pending.'));
+                if (vData.ok && vData.receipt_url) {
+                    alert('Payment confirmed by Lenco. Your official receipt will download now and has been emailed to you.');
+                    // The download keeps this page; reload afterwards to show the updated balance.
+                    window.location.href = vData.receipt_url;
+                    setTimeout(() => window.location.reload(), 2500);
+                    return;
+                }
+                alert(vData.message || 'Your payment is being confirmed with Lenco. Your receipt will appear under My Payments.');
                 window.location.reload();
             },
             onConfirmationPending: function () {
-                alert('Mobile Money confirmation is pending on your phone. Once confirmed, refresh this page to see your receipt and approval.');
+                lencoPaid = true;
+                alert('Approve the payment on your phone. It is confirmed automatically within a few minutes; refresh this page to see your receipt.');
             },
-            onClose: function () {},
+            onClose: function () {
+                if (lencoPaid) return;
+                // Checkout closed without paying: hide it from the payments list. A late success is still
+                // picked up by the scheduled check with Lenco.
+                fetch('{{ route('payments.lenco.abandon') }}', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ reference: data.reference }),
+                }).catch(() => {});
+            },
         });
     } catch (err) {
         window.livcciSetPayAlert('Online checkout error: ' + (err?.message || 'Unexpected error'));

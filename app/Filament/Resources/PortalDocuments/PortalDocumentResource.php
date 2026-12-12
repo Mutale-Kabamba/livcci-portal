@@ -169,7 +169,7 @@ class PortalDocumentResource extends Resource
                     ->button()
                     ->icon(Heroicon::OutlinedDocumentArrowDown)
                     ->color('info')
-                    ->url(fn (PortalDocument $record): string => Storage::disk('public')->url($record->file_path))
+                    ->url(fn (PortalDocument $record): string => \App\Support\PublicFile::url($record->file_path))
                     ->openUrlInNewTab(),
                 EditAction::make()->button()->color('gray'),
                 DeleteAction::make()->button()->color('danger'),

@@ -32,13 +32,16 @@ const sectors = [
     'IT & Creative Media'
 ];
 
+// The portal saves the type in member_type; older records used membership_type.
+const typeOf = (profile) => profile.member_type || profile.membership_type || '';
+
 const filteredProfiles = computed(() => {
     return props.profiles.filter(profile => {
         const matchesSearch = profile.company_name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-                              (profile.membership_type || '').toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+                              typeOf(profile).toLowerCase().includes(searchQuery.value.toLowerCase()) ||
                               (profile.short_description || '').toLowerCase().includes(searchQuery.value.toLowerCase());
 
-        const matchesCategory = selectedCategories.value.length === 0 || selectedCategories.value.includes(profile.membership_type);
+        const matchesCategory = selectedCategories.value.length === 0 || selectedCategories.value.includes(typeOf(profile));
         const matchesSector = selectedSectors.value.length === 0 || selectedSectors.value.includes(profile.industry_sector);
 
         return matchesSearch && matchesCategory && matchesSector;
@@ -47,7 +50,7 @@ const filteredProfiles = computed(() => {
 
 // Get unique membership types sorted alphabetically
 const categories = computed(() => {
-    return [...new Set(props.profiles.map(p => p.membership_type).filter(Boolean))].sort();
+    return [...new Set(props.profiles.map(typeOf).filter(Boolean))].sort();
 });
 
 // Toggle category selection
@@ -84,7 +87,7 @@ const getCompanyLogo = (profile) => {
 
 // Get company description
 const getCompanyDescription = (profile) => {
-    return profile.short_description || 'Professional ' + (profile.membership_type || 'Business') + ' services';
+    return profile.short_description || 'Professional ' + (typeOf(profile) || 'Business') + ' services';
 };
 
 const socialConfig = {
@@ -256,8 +259,8 @@ onUnmounted(() => {
                             <div class="min-w-0">
                                 <h3 class="text-base font-bold text-gray-900 truncate">{{ profile.company_name }}</h3>
                                 <p v-if="profile.industry_sector" class="text-xs font-semibold text-[#1876C3] mt-0.5">{{ profile.industry_sector }}</p>
-                                <span v-if="profile.membership_type || profile.member_type" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D2A68]">
-                                    {{ profile.membership_type || profile.member_type }}
+                                <span v-if="typeOf(profile)" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D2A68]">
+                                    {{ typeOf(profile) }}
                                 </span>
                             </div>
                         </div>
@@ -450,8 +453,8 @@ onUnmounted(() => {
                                 <p class="text-sm text-gray-600 mb-4 line-clamp-3">{{ getCompanyDescription(profile) }}</p>
                                 
                                 <!-- Membership Type Badge -->
-                                <div class="bg-[#F4B223] text-black font-bold py-2 px-3 rounded text-center text-xs">
-                                    MEMBERSHIP TYPE: {{ profile.membership_type || 'N/A' }}
+                                <div v-if="typeOf(profile)" class="bg-[#F4B223] text-black font-bold py-2 px-3 rounded text-center text-xs">
+                                    MEMBERSHIP TYPE: {{ typeOf(profile) }}
                                 </div>
 
                                 <div v-if="getSocialLinks(profile).length" class="mt-3 flex items-center gap-2">

@@ -20,3 +20,9 @@ Schedule::call(function () {
 Schedule::call(function () {
     app(NotificationAutomationService::class)->sendRenewalReminders();
 })->dailyAt('08:00')->name('mail:renewal-reminders')->withoutOverlapping();
+
+// Constitution 16.2 / 7.7.2: open the subscription year on 1 Jan and apply good-standing rules daily.
+Schedule::command('membership:enforce-standing')->dailyAt('06:00')->name('membership:enforce-standing')->withoutOverlapping();
+
+// Online payments: confirm checkouts whose browser never reported back (closed tab, dropped connection).
+Schedule::command('payments:reconcile-lenco')->everyTenMinutes()->name('payments:reconcile-lenco')->withoutOverlapping();

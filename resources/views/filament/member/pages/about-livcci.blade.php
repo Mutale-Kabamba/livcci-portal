@@ -1,51 +1,66 @@
+@php
+    $who = $about['who_we_are'] ?? [];
+    $mission = $about['mission'] ?? [];
+    $vision = $about['vision'] ?? [];
+    $initiatives = $about['key_initiatives'] ?? [];
+    $hq = $about['headquarters'] ?? [];
+@endphp
 <x-filament-panels::page>
     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
         <x-filament::section>
-            <x-slot name="heading">Who We Are</x-slot>
+            <x-slot name="heading">{{ $who['title'] ?? 'Who We Are' }}</x-slot>
             <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.86rem; color: #64748b; line-height: 1.65;">
-                <p>
-                    The Livingstone Chamber of Commerce and Industry (LiVCCI) is a vibrant, member-led organization representing businesses and entrepreneurs across diverse sectors in Livingstone and the Southern Region of Zambia.
-                </p>
-                <p>
-                    With Livingstone's strategic position at the epicenter of tourism, cross-border trade, and agricultural commerce, the Chamber serves as a bridge between government, business, civil society, and international partners — amplifying the voice of business and building an enabling environment for enterprise success.
-                </p>
+                <p>{{ $who['paragraph_one'] ?? '' }}</p>
+                <p>{{ $who['paragraph_two'] ?? '' }}</p>
             </div>
         </x-filament::section>
 
         <div class="liv-grid-2">
             <div class="liv-card liv-card-accent-navy">
                 <div>
-                    <x-filament::badge color="primary">Our Mission</x-filament::badge>
-                    <p style="margin-top: 0.65rem; font-size: 0.85rem; color: #64748b; line-height: 1.6;">
-                        To provide exceptional value to our members through proactive advocacy, strategic partnerships, and innovative business support services that promote economic growth and sustainable development in Livingstone.
-                    </p>
+                    <x-filament::badge color="primary">{{ $mission['title'] ?? 'Our Mission' }}</x-filament::badge>
+                    <p style="margin-top: 0.65rem; font-size: 0.85rem; color: #64748b; line-height: 1.6;">{{ $mission['text'] ?? '' }}</p>
                 </div>
             </div>
-
             <div class="liv-card liv-card-accent">
                 <div>
-                    <x-filament::badge color="info">Our Vision</x-filament::badge>
-                    <p style="margin-top: 0.65rem; font-size: 0.85rem; color: #64748b; line-height: 1.6;">
-                        To be the most influential, sustainable, and member-driven Chamber of Commerce in Zambia, fostering a thriving and globally competitive business environment in Livingstone.
-                    </p>
+                    <x-filament::badge color="info">{{ $vision['title'] ?? 'Our Vision' }}</x-filament::badge>
+                    <p style="margin-top: 0.65rem; font-size: 0.85rem; color: #64748b; line-height: 1.6;">{{ $vision['text'] ?? '' }}</p>
                 </div>
             </div>
         </div>
+
+        @if (! empty($initiatives['items']))
+            <x-filament::section>
+                <x-slot name="heading">{{ $initiatives['title'] ?? 'What We Do' }}</x-slot>
+                <div class="liv-grid-2">
+                    @foreach ($initiatives['items'] as $item)
+                        <div class="liv-metric-tile">
+                            <div style="font-size: 0.88rem; font-weight: 700;">{{ $item['title'] }}</div>
+                            <p style="margin-top: 0.3rem; font-size: 0.78rem; color: #64748b; line-height: 1.5;">{{ $item['text'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </x-filament::section>
+        @endif
+
+        @include('filament.member.pages.partials.governance-documents', ['documents' => $documents])
 
         <x-filament::section>
             <x-slot name="heading">Chamber Secretariat Contact</x-slot>
             <div class="liv-grid-3">
                 <div class="liv-metric-tile">
-                    <div class="liv-inline-stat-label">Address</div>
-                    <div class="liv-inline-stat-val">PO Box 4037, Livingstone</div>
+                    <div class="liv-inline-stat-label">Office</div>
+                    <div class="liv-inline-stat-val">{{ $hq['address'] ?? '' }}</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">{{ $hq['postal'] ?? '' }}</div>
                 </div>
                 <div class="liv-metric-tile">
                     <div class="liv-inline-stat-label">Email</div>
-                    <div class="liv-inline-stat-val">livcci@yahoo.com</div>
+                    <div class="liv-inline-stat-val">{{ $hq['email'] ?? '' }}</div>
                 </div>
                 <div class="liv-metric-tile">
                     <div class="liv-inline-stat-label">Telephone</div>
-                    <div class="liv-inline-stat-val">+260 977 105068 / 885959</div>
+                    <div class="liv-inline-stat-val">{{ $hq['phone'] ?? '' }}</div>
                 </div>
             </div>
         </x-filament::section>

@@ -7,8 +7,20 @@ const props = defineProps({
     content: {
         type: Object,
         default: () => ({})
+    },
+    boardGroups: {
+        type: Array,
+        default: () => []
+    },
+    committees: {
+        type: Array,
+        default: () => []
     }
 });
+
+const governanceItems = computed(() => props.content.governance?.items || []);
+const termItems = computed(() => props.content.terms?.items || []);
+const positionLabel = (member) => (member.portfolio ? `${member.position} · ${member.portfolio}` : member.position);
 
 const page = usePage();
 const isLoggedIn = computed(() => Boolean(page.props?.auth?.user));
@@ -51,24 +63,11 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
-const defaultBoardMembers = [
-    { position: 'President', name: 'Banwell Mwila', gender: 'male' },
-    { position: 'Vice President', name: 'Anthony Ranjan', gender: 'male' },
-    { position: 'Vice President', name: 'Peggy M. Hamukoma', gender: 'female' },
-    { position: 'Secretary', name: 'Peter Katebe', gender: 'male' },
-    { position: 'Vice Secretary', name: 'Steven Mwiinga', gender: 'male' },
-    { position: 'Treasurer', name: 'Kennedy Chaile', gender: 'male' },
-    { position: 'Marketing Officer', name: 'Petronella Mbesha', gender: 'female' },
-    { position: 'Membership Officer', name: 'Isaac Kapya', gender: 'male' },
-    { position: 'Research Officer', name: 'Diana Chipasha', gender: 'female' },
-    { position: 'Trustee', name: 'Nyambe Mwangala', gender: 'male' },
-    { position: 'Trustee', name: 'Dickson Mwika', gender: 'male' },
-    { position: 'Trustee', name: 'Ruth Hansen', gender: 'female' },
-];
-
-const boardMembers = Array.isArray(props.content.board_members) && props.content.board_members.length > 0
-    ? props.content.board_members
-    : defaultBoardMembers;
+// Board grouped per Constitution 8.1 / 10.1 (Office Bearers, Members at Large, Trustees, Secretariat).
+const groups = props.boardGroups.length
+    ? props.boardGroups
+    : [{ title: 'Board', members: Array.isArray(props.content.board_members) ? props.content.board_members : [] }];
+const boardMembers = groups.flatMap((g) => g.members);
 const defaultContactLinks = {
     phone: '+260977105068',
     whatsapp: '260977105068',
@@ -117,10 +116,12 @@ const leadershipHero = props.content.hero || {
             </div>
 
             <!-- Board Members Grid -->
+            <div v-for="group in groups" :key="group.title" class="space-y-3">
+            <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide">{{ group.title }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div
-                    v-for="(member, index) in boardMembers"
-                    :key="index"
+                    v-for="(member, index) in group.members"
+                    :key="member.id || index"
                     class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-center justify-between gap-4 hover:shadow-md transition"
                 >
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -130,7 +131,7 @@ const leadershipHero = props.content.hero || {
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-gray-900 truncate">{{ member.name }}</p>
                             <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1876C3]">
-                                {{ member.position }}
+                                {{ positionLabel(member) }}
                             </span>
                         </div>
                     </div>
@@ -141,6 +142,33 @@ const leadershipHero = props.content.hero || {
                         <a :href="getContactLink(member, 'whatsapp')" target="_blank" rel="noopener noreferrer" title="WhatsApp" class="h-8 w-8 rounded-lg bg-green-50 hover:bg-green-600 hover:text-white text-green-700 flex items-center justify-center text-xs font-bold transition">
                             WA
                         </a>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Governance & terms -->
+            <div v-if="governanceItems.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">{{ content.governance?.title || 'How the Chamber is Governed' }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div v-for="item in governanceItems" :key="item.title" class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <h3 class="text-sm font-bold text-[#1D2A68]">{{ item.title }}</h3>
+                        <p class="mt-1 text-sm text-gray-600">{{ item.text }}</p>
+                    </div>
+                </div>
+                <ul v-if="termItems.length" class="mt-4 list-disc pl-5 space-y-1 text-sm text-gray-600">
+                    <li v-for="(term, i) in termItems" :key="i">{{ term }}</li>
+                </ul>
+            </div>
+
+            <!-- Committees -->
+            <div v-if="committees.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">Board Sub-Committees</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div v-for="committee in committees" :key="committee.slug" class="p-4 rounded-lg border border-gray-100">
+                        <h3 class="text-sm font-bold text-[#1D2A68]">{{ committee.name }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Chairperson: {{ committee.chairperson || 'To be appointed' }}</p>
+                        <p class="mt-2 text-sm text-gray-600">{{ committee.terms_of_reference }}</p>
                     </div>
                 </div>
             </div>
@@ -222,17 +250,19 @@ const leadershipHero = props.content.hero || {
                 <!-- Board Members Grid -->
                 <div class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in">
                     <h2 class="text-3xl font-bold text-[#1D2A68] mb-12 text-center">Elected Leadership</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div v-for="group in groups" :key="group.title" class="mb-14">
+                    <h3 class="text-xl font-bold text-[#1876C3] mb-8 text-center uppercase tracking-widest">{{ group.title }}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center">
                         <div 
-                            v-for="(member, index) in boardMembers" 
-                            :key="index"
+                            v-for="(member, index) in group.members" 
+                            :key="member.id || index"
                             :style="{ transitionDelay: `${index * 50}ms` }"
                             class="opacity-0 translate-y-10 transition-all duration-700 animate-in px-2"
                         >
                             <!-- Photo -->
                             <div class="w-56 h-56 mb-5 mx-auto flex items-center justify-center overflow-hidden rounded-full group">
                                 <img 
-                                    :src="member.image_url || `/images/leader/${member.gender === 'male' ? 'man.png' : 'woman.png'}`"
+                                    :src="member.photo_url || member.image_url || `/images/leader/${member.gender === 'male' ? 'man.png' : 'woman.png'}`"
                                     :alt="member.name"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 >
@@ -241,7 +271,7 @@ const leadershipHero = props.content.hero || {
                             <!-- Member Info -->
                             <div class="text-center">
                                 <h3 class="text-lg font-bold text-orange-600 mb-1 uppercase tracking-wide">{{ member.name }}</h3>
-                                <p class="text-gray-600 text-sm font-medium">{{ member.position }}</p>
+                                <p class="text-gray-600 text-sm font-medium">{{ positionLabel(member) }}</p>
                                 <div class="mt-6 flex items-center justify-center gap-4 text-[#d11a1a]">
                                     <a :href="getContactLink(member, 'phone')" class="hover:text-[#1876C3] transition-colors" title="Call">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -267,42 +297,37 @@ const leadershipHero = props.content.hero || {
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
 
-                <!-- Leadership Structure Section -->
-                <div class="bg-gradient-to-r from-[#1D2A68] to-[#1460A0] text-white rounded-xl p-12 mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 100ms;">
-                    <h2 class="text-3xl font-bold mb-8 text-center">Board Structure</h2>
+                <!-- Governance Section (Constitution) -->
+                <div v-if="governanceItems.length" class="bg-gradient-to-r from-[#1D2A68] to-[#1460A0] text-white rounded-xl p-12 mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 100ms;">
+                    <h2 class="text-3xl font-bold mb-8 text-center">{{ content.governance?.title || 'How the Chamber is Governed' }}</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-8 h-8 bg-[#F4B223] rounded-full flex items-center justify-center font-bold">1</div>
+                        <div v-for="(item, i) in governanceItems" :key="item.title" class="flex gap-4">
+                            <div class="flex-shrink-0 w-8 h-8 bg-[#F4B223] rounded-full flex items-center justify-center font-bold">{{ i + 1 }}</div>
                             <div>
-                                <h3 class="font-bold mb-2">Executive Committee</h3>
-                                <p class="text-blue-100">President, Vice Presidents, Secretary, Treasurer</p>
+                                <h3 class="font-bold mb-2">{{ item.title }}</h3>
+                                <p class="text-blue-100">{{ item.text }}</p>
                             </div>
                         </div>
+                    </div>
+                    <div v-if="termItems.length" class="mt-10 bg-white/10 rounded-lg p-6">
+                        <h3 class="font-bold mb-3">{{ content.terms?.title || 'Terms of Office' }}</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-blue-100">
+                            <li v-for="(term, i) in termItems" :key="i">{{ term }}</li>
+                        </ul>
+                    </div>
+                </div>
 
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-8 h-8 bg-[#F4B223] rounded-full flex items-center justify-center font-bold">2</div>
-                            <div>
-                                <h3 class="font-bold mb-2">Officers</h3>
-                                <p class="text-blue-100">Marketing, Membership, Research, and Support Officers</p>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-8 h-8 bg-[#F4B223] rounded-full flex items-center justify-center font-bold">3</div>
-                            <div>
-                                <h3 class="font-bold mb-2">Trustees</h3>
-                                <p class="text-blue-100">Providing oversight and fiduciary responsibility</p>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-8 h-8 bg-[#F4B223] rounded-full flex items-center justify-center font-bold">4</div>
-                            <div>
-                                <h3 class="font-bold mb-2">Mission-Driven</h3>
-                                <p class="text-blue-100">Committed to advancing LiVCCI's vision and strategic goals</p>
-                            </div>
+                <!-- Committees -->
+                <div v-if="committees.length" class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in">
+                    <h2 class="text-3xl font-bold text-[#1D2A68] mb-10 text-center">Board Sub-Committees</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div v-for="committee in committees" :key="committee.slug" class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-[#1D2A68]">{{ committee.name }}</h3>
+                            <p class="text-xs text-gray-500 mt-1">Chairperson: {{ committee.chairperson || 'To be appointed' }}</p>
+                            <p class="text-sm text-gray-600 mt-3">{{ committee.terms_of_reference }}</p>
                         </div>
                     </div>
                 </div>

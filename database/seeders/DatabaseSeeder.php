@@ -30,5 +30,7 @@ class DatabaseSeeder extends Seeder
             'is_admin' => true,
             'role' => 'super_admin',
         ]);
+
+        $this->call(ChamberContentSeeder::class);
     }
 }

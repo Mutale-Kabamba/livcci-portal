@@ -58,19 +58,34 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php $registrationFee = (float) ($registrationFee ?? 0); @endphp
                     <tr>
                         <td>Annual Membership Fee</td>
                         <td class="amount">ZMW {{ number_format((float)$annualFee, 2) }}</td>
                     </tr>
+                    @if ($registrationFee > 0)
+                        <tr>
+                            <td>Registration Fee (one-time)</td>
+                            <td class="amount">ZMW {{ number_format($registrationFee, 2) }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Due</strong></td>
+                            <td class="amount"><strong>ZMW {{ number_format((float)$annualFee + $registrationFee, 2) }}</strong></td>
+                        </tr>
+                    @endif
                     <tr>
-                        <td>Minimum to Activate (50%)</td>
+                        <td>Minimum to Activate{{ $registrationFee > 0 ? ' (registration fee + 50%)' : ' (50%)' }}</td>
                         <td class="amount">ZMW {{ number_format((float)$minimumToActivate, 2) }}</td>
                     </tr>
                 </tbody>
             </table>
 
             <div class="note">
-                Your profile becomes publicly visible in the member directory once minimum activation payment (50%) is reached.
+                @if ($registrationFee > 0)
+                    Your profile becomes publicly visible in the member directory once the registration fee and at least 50% of the annual fee are paid.
+                @else
+                    Your profile becomes publicly visible in the member directory once minimum activation payment (50%) is reached.
+                @endif
             </div>
 
             <div class="bank">

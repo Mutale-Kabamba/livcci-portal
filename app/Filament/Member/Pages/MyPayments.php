@@ -109,7 +109,7 @@ class MyPayments extends Page
                     );
 
                     Notification::make()
-                        ->title('Proof of payment submitted! Secretariat will verify and issue your official receipt.')
+                        ->title('Proof of payment submitted. The Secretariat will approve it and issue your receipt.')
                         ->success()
                         ->send();
                 }),
@@ -119,6 +119,15 @@ class MyPayments extends Page
     protected function getProfileIds(): Collection
     {
         return BusinessProfile::where('user_id', auth()->id())->pluck('id');
+    }
+
+    public function getBusinesses(): Collection
+    {
+        return BusinessProfile::where('user_id', auth()->id())
+            ->with(['membershipTier', 'subscriptions'])
+            ->withExists(['payments as has_pending_payment' => fn ($q) => $q->where('status', 'pending_verification')])
+            ->orderBy('company_name')
+            ->get();
     }
 
     public function getInvoices(): Collection
@@ -133,9 +142,25 @@ class MyPayments extends Page
     {
         return BusinessPayment::with('profile')
             ->whereIn('profile_id', $this->getProfileIds())
-            ->where('status', '!=', 'initiated')
+            ->where('status', '!=', 'failed')
             ->latest('payment_date')
             ->latest('id')
             ->get();
+    }
+
+    /** Ask Lenco about an online payment that has not been confirmed yet. */
+    public function checkLencoPayment(int $paymentId): void
+    {
+        $payment = BusinessPayment::whereIn('profile_id', $this->getProfileIds())
+            ->where('gateway', 'lenco')
+            ->findOrFail($paymentId);
+
+        $outcome = app(\App\Services\LencoReconciliationService::class)->confirm($payment);
+
+        \Filament\Notifications\Notification::make()
+            ->title($outcome['ok'] ? 'Payment confirmed' : 'Not confirmed yet')
+            ->body($outcome['ok'] ? $outcome['message'] : 'Lenco has not confirmed this payment yet. If money left your account, it is confirmed automatically within a few minutes.')
+            ->{$outcome['ok'] ? 'success' : 'warning'}()
+            ->send();
     }
 }

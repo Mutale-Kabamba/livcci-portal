@@ -7,8 +7,25 @@ const props = defineProps({
     content: {
         type: Object,
         default: () => ({})
+    },
+    pillars: {
+        type: Array,
+        default: () => []
+    },
+    documents: {
+        type: Array,
+        default: () => []
     }
 });
+
+const keyInitiatives = computed(() => props.content.key_initiatives?.items || []);
+const headquarters = computed(() => props.content.headquarters || {
+    address: 'Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone',
+    postal: 'PO Box 4037, Livingstone',
+    email: 'livcci@yahoo.com',
+    phone: '+260 977 105068 / +260 977 885959',
+});
+const initiativeBorders = ['border-[#1876C3]', 'border-[#F4B223]', 'border-[#4CAF50]', 'border-[#9C27B0]', 'border-[#FF6B6B]'];
 
 const aboutHero = computed(() => props.content.hero || {
     badge: 'Our Story',
@@ -18,12 +35,12 @@ const aboutHero = computed(() => props.content.hero || {
 
 const aboutMission = computed(() => props.content.mission || {
     title: 'Our Mission',
-    text: 'To provide exceptional value to our members through proactive advocacy, strategic partnerships, and innovative business support services that promote economic growth and sustainable development in Livingstone.'
+    text: 'To facilitate business through lobbying, advocacy and networking for social and economic development in Livingstone.'
 });
 
 const aboutVision = computed(() => props.content.vision || {
     title: 'Our Vision',
-    text: 'To be the most influential, sustainable, and member-driven Chamber of Commerce in Zambia, fostering a thriving and globally competitive business environment in Livingstone.'
+    text: 'To attain a thriving business community and contribute to the Grow Zambia Agenda.'
 });
 
 const aboutWhoWeAre = computed(() => props.content.who_we_are || {
@@ -105,13 +122,47 @@ onUnmounted(() => {
                 </div>
             </div>
 
+            <!-- What We Do -->
+            <div v-if="keyInitiatives.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">{{ content.key_initiatives?.title || 'What We Do' }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div v-for="item in keyInitiatives" :key="item.title" class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <h3 class="text-sm font-bold text-[#1D2A68]">{{ item.title }}</h3>
+                        <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ item.text }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategic Pillars -->
+            <div v-if="pillars.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">Strategic Plan 2027 – 2030</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <Link v-for="pillar in pillars" :key="pillar.slug" :href="route('strategic-goals.detail', { slug: pillar.slug, portal: 1 })" class="p-4 rounded-lg border border-gray-100 hover:border-[#1876C3] transition">
+                        <p class="text-[11px] uppercase tracking-wide font-bold text-[#1876C3]">{{ pillar.is_cross_cutting ? 'Cross-cutting' : `Pillar ${pillar.number}` }}</p>
+                        <p class="text-sm font-bold text-[#1D2A68]">{{ pillar.title }}</p>
+                        <p class="text-xs text-gray-500 mt-1">{{ pillar.objective }}</p>
+                    </Link>
+                </div>
+            </div>
+
+            <!-- Governance documents -->
+            <div v-if="documents.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Governance Documents</h2>
+                <ul class="space-y-2 text-sm">
+                    <li v-for="doc in documents" :key="doc.url">
+                        <a :href="doc.url" target="_blank" class="font-semibold text-[#1876C3] hover:text-[#1D2A68]">{{ doc.title }} (PDF)</a>
+                        <span class="text-gray-500">: {{ doc.description }}</span>
+                    </li>
+                </ul>
+            </div>
+
             <!-- Chamber Secretariat Contact -->
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
                 <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Chamber Secretariat</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-gray-700">
-                    <div><span class="font-semibold text-[#1D2A68]">Address:</span> PO Box 4037, Livingstone</div>
-                    <div><span class="font-semibold text-[#1D2A68]">Email:</span> livcci@yahoo.com</div>
-                    <div><span class="font-semibold text-[#1D2A68]">Phone:</span> +260 977 105068 / +260 977 885959</div>
+                    <div><span class="font-semibold text-[#1D2A68]">Office:</span> {{ headquarters.address }} ({{ headquarters.postal }})</div>
+                    <div><span class="font-semibold text-[#1D2A68]">Email:</span> {{ headquarters.email }}</div>
+                    <div><span class="font-semibold text-[#1D2A68]">Phone:</span> {{ headquarters.phone }}</div>
                 </div>
             </div>
         </div>
@@ -309,42 +360,32 @@ onUnmounted(() => {
 
                 <!-- What We Do Section -->
                 <div class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 400ms;">
-                    <h2 class="text-3xl font-bold text-[#1D2A68] mb-12 text-center">What We Do</h2>
+                    <h2 class="text-3xl font-bold text-[#1D2A68] mb-12 text-center">{{ content.key_initiatives?.title || 'What We Do' }}</h2>
                     <div class="space-y-8">
-                        <div class="border-l-4 border-[#1876C3] pl-8">
-                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">Policy Advocacy & Government Engagement</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                We monitor policy developments, engage with government at all levels, and advocate for a favorable business environment. Our advocacy efforts focus on trade facilitation, tax reform, labor standards, and sectoral support for tourism, agriculture, logistics, and technology.
-                            </p>
+                        <div v-for="(item, index) in keyInitiatives" :key="item.title" :class="['border-l-4 pl-8', initiativeBorders[index % initiativeBorders.length]]">
+                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">{{ item.title }}</h3>
+                            <p class="text-gray-600 leading-relaxed">{{ item.text }}</p>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="border-l-4 border-[#F4B223] pl-8">
-                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">Business Networking & Market Linkage</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                We organize business breakfasts, annual awards ceremonies, trade missions, and B2B matchmaking events. These platforms connect entrepreneurs with suppliers, customers, and investors—opening doors to new markets and growth opportunities.
-                            </p>
-                        </div>
-
-                        <div class="border-l-4 border-[#4CAF50] pl-8">
-                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">Capacity Building & Business Development</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                We partner with experts to deliver training in business management, digital marketing, export procedures, and specialized sector knowledge. Our Business Development Services (BDS) support entrepreneurs in improving operations, accessing finance, and scaling their enterprises.
-                            </p>
-                        </div>
-
-                        <div class="border-l-4 border-[#9C27B0] pl-8">
-                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">Business Incubation & Startup Support</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                We are establishing a comprehensive Business Incubation Center to nurture startups and MSMEs through shared infrastructure, specialist mentorship, finance linkage, and networking—accelerating the growth of Livingstone's entrepreneurial ecosystem.
-                            </p>
-                        </div>
-
-                        <div class="border-l-4 border-[#FF6B6B] pl-8">
-                            <h3 class="text-2xl font-bold text-[#1D2A68] mb-3">Information & Intelligence Services</h3>
-                            <p class="text-gray-600 leading-relaxed">
-                                We provide timely business intelligence, market information, regulatory updates, and sector analysis to help our members make informed decisions and stay competitive.
-                            </p>
-                        </div>
+                <!-- Strategic Plan Section -->
+                <div v-if="pillars.length" class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in" style="transition-delay: 450ms;">
+                    <div class="text-center mb-10">
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1876C3]">Strategic Plan 2027 – 2030</p>
+                        <h2 class="text-3xl font-bold text-[#1D2A68] mt-3">Our Strategic Pillars</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                        <Link v-for="pillar in pillars" :key="pillar.slug" :href="route('strategic-goals.detail', pillar.slug)" class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-lg hover:border-[#1876C3]/40 transition-all">
+                            <p class="text-xs uppercase tracking-wide font-bold text-[#F4B223]">{{ pillar.is_cross_cutting ? 'Cross-cutting' : `Pillar ${pillar.number}` }}</p>
+                            <h3 class="text-lg font-bold text-[#1D2A68] mt-2 leading-snug">{{ pillar.title }}</h3>
+                            <p class="text-sm text-gray-600 mt-2">{{ pillar.objective }}</p>
+                        </Link>
+                    </div>
+                    <div v-if="documents.length" class="mt-8 flex flex-wrap justify-center gap-4">
+                        <a v-for="doc in documents" :key="doc.url" :href="doc.url" target="_blank" class="inline-flex items-center border-2 border-[#1876C3] text-[#1876C3] font-bold text-sm py-2.5 px-5 rounded-md hover:bg-[#1876C3] hover:text-white transition-colors">
+                            Download {{ doc.title }}
+                        </a>
                     </div>
                 </div>
 
@@ -454,8 +495,9 @@ onUnmounted(() => {
                     <div>
                         <h4 class="text-[#F4B223] font-bold mb-4">Contact</h4>
                         <ul class="space-y-2 text-blue-200 text-sm">
-                            <li><strong>Address:</strong> PO Box 4037, Livingstone</li>
-                            <li><strong>Email:</strong> livcci@yahoo.com</li>
+                            <li><strong>Office:</strong> {{ headquarters.address }}</li>
+                            <li><strong>Postal:</strong> {{ headquarters.postal }}</li>
+                            <li><strong>Email:</strong> {{ headquarters.email }}</li>
                             <li><strong>Tel:</strong> +260 977 105068</li>
                             <li><strong>Tel:</strong> +260 977 885959</li>
                         </ul>

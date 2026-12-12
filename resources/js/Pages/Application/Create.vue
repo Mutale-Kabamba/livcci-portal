@@ -443,26 +443,20 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50">
-              <input v-model="form.member_category" type="radio" value="Category A: Up to 10 employees" class="mr-3" />
-              <span>Category A: Up to 10 employees - <strong>K1,800</strong></span>
-            </label>
-
-            <label class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50">
-              <input v-model="form.member_category" type="radio" value="Category B: 11-30 Employees" class="mr-3" />
-              <span>Category B: 11-30 Employees - <strong>K3,000</strong></span>
-            </label>
-
-            <label class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50">
-              <input v-model="form.member_category" type="radio" value="Category C: 31-50 Employees" class="mr-3" />
-              <span>Category C: 31-50 Employees - <strong>K3,600</strong></span>
-            </label>
-
-            <label class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50">
-              <input v-model="form.member_category" type="radio" value="Category D: Above 50 Employees" class="mr-3" />
-              <span>Category D: Above 50 Employees - <strong>K6,000</strong></span>
+            <label
+              v-for="tier in chamberTiers"
+              :key="tier.id"
+              class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50"
+              :class="{ 'border-[#1876C3] bg-blue-50': form.member_category === tier.label }"
+            >
+              <input v-model="form.member_category" type="radio" :value="tier.label" class="mr-3" />
+              <span>{{ tier.label }} - <strong>K{{ formatFee(tier.annual_fee) }}</strong> / year</span>
             </label>
           </div>
+
+          <p v-if="isSecondHalfOfYear" class="text-sm text-gray-600 mt-3">
+            You are joining after 1 July, so your first-year invoice will be 50% of the annual fee.
+          </p>
 
           <p v-if="errors.member_category" class="text-[#DC2626] text-sm mt-2">{{ errors.member_category }}</p>
 
@@ -640,6 +634,15 @@
 import { ref, computed, watch } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
+const props = defineProps({
+  tiers: { type: Array, default: () => [] },
+  registrationFee: { type: Number, default: 0 },
+})
+
+const chamberTiers = computed(() => props.tiers.filter((t) => t.class === 'chamber'))
+const isSecondHalfOfYear = new Date().getMonth() >= 6
+const formatFee = (value) => Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })
+
 const page = usePage()
 const flash = computed(() => page.props.flash ?? {})
 import { INDUSTRY_ACTIVITIES } from '@/constants/industryActivities'
@@ -759,10 +762,10 @@ watch(
   (count) => {
     const n = parseInt(count)
     if (!n || n < 1) return
-    if (n <= 10) form.member_category = 'Category A: Up to 10 employees'
-    else if (n <= 30) form.member_category = 'Category B: 11-30 Employees'
-    else if (n <= 50) form.member_category = 'Category C: 31-50 Employees'
-    else form.member_category = 'Category D: Above 50 Employees'
+    const match = chamberTiers.value.find((t) =>
+      (t.min_employees === null || n >= t.min_employees) && (t.max_employees === null || n <= t.max_employees)
+    )
+    if (match) form.member_category = match.label
   }
 )
 

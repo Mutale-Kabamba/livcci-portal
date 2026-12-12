@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,12 +53,18 @@ class ChamberEventResource extends Resource
             ])
             ->columns([
                 Stack::make([
+                    ImageColumn::make('image_url')
+                        ->disk('public')
+                        ->imageHeight(140)
+                        ->width('100%')
+                        ->extraImgAttributes(['class' => 'w-full object-cover rounded-xl']),
                     Split::make([
                         TextColumn::make('event_date')
-                            ->date()
-                            ->badge()
-                            ->color('primary')
-                            ->grow(false),
+                            ->date('D, j M Y')
+                            ->icon(Heroicon::OutlinedCalendarDays)
+                            ->size('xs')
+                            ->weight('semibold')
+                            ->color('primary'),
                         TextColumn::make('type')
                             ->badge()
                             ->color('info')
@@ -68,14 +75,9 @@ class ChamberEventResource extends Resource
                         ->weight('bold')
                         ->size('md')
                         ->wrap(),
-                    TextColumn::make('location')
-                        ->icon(Heroicon::OutlinedMapPin)
-                        ->size('xs')
-                        ->color('gray')
-                        ->searchable(),
                     TextColumn::make('description')
                         ->limit(110)
-                        ->size('xs')
+                        ->size('sm')
                         ->color('gray')
                         ->wrap(),
                 ])->space(2),

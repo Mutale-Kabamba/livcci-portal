@@ -7,8 +7,24 @@ const props = defineProps({
     content: {
         type: Object,
         default: () => ({})
+    },
+    tiers: {
+        type: Array,
+        default: () => []
+    },
+    registrationFee: {
+        type: Number,
+        default: 0
+    },
+    documents: {
+        type: Array,
+        default: () => []
     }
 });
+
+const membershipClasses = computed(() => props.content.classes?.items || []);
+const membershipRules = computed(() => props.content.rules?.items || []);
+const formatAmount = (value) => Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 const page = usePage();
 const isLoggedIn = computed(() => Boolean(page.props?.auth?.user));
@@ -51,48 +67,6 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
-const defaultMembershipTiers = [
-    {
-        category: 'Corporate',
-        amount: 2000.00,
-        currency: 'ZMW',
-        description: 'Ideal for established companies and large enterprises',
-        features: [
-            'Maximum voting rights',
-            'Priority event attendance',
-            'Board eligibility',
-            'Prominence in directory',
-            'Dedicated support contact'
-        ]
-    },
-    {
-        category: 'Ordinary',
-        amount: 1000.00,
-        currency: 'ZMW',
-        description: 'Perfect for established businesses and professionals',
-        features: [
-            'Full voting rights',
-            'Event attendance',
-            'Networking opportunities',
-            'Business directory listing',
-            'Email updates'
-        ]
-    },
-    {
-        category: 'Associate | Cooperative',
-        amount: 500.00,
-        currency: 'ZMW',
-        description: 'For startups, cooperatives, and emerging businesses',
-        features: [
-            'Limited voting rights',
-            'Event access',
-            'Networking opportunities',
-            'Directory listing',
-            'Monthly newsletter'
-        ]
-    },
-];
-
 const defaultMembershipBenefits = [
     {
         image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
@@ -126,7 +100,17 @@ const defaultMembershipBenefits = [
     },
 ];
 
-const membershipTiers = props.content.tiers || defaultMembershipTiers;
+// Value-based tiers from the admin-managed membership_tiers table (Honorary is conferred, not purchased).
+const membershipTiers = props.tiers
+    .filter((tier) => tier.class !== 'honorary')
+    .map((tier, i) => ({
+        category: tier.name,
+        description: tier.employee_band ? `${tier.class_label} · ${tier.employee_band}` : tier.class_label,
+        amount: Number(tier.annual_fee),
+        currency: 'ZMW',
+        features: tier.benefits || [],
+        tone: i % 3,
+    }));
 const membershipBenefits = props.content.benefits || defaultMembershipBenefits;
 const membershipHero = props.content.hero || {
     badge: 'Join LiVCCI',
@@ -135,7 +119,7 @@ const membershipHero = props.content.hero || {
 };
 const registrationFee = props.content.registration_fee || {
     label: 'One-Time Fee',
-    amount: '100.00 ZMW',
+    amount: `${formatAmount(props.registrationFee)} ZMW`,
     subtitle: 'Registration Fee for All New Members',
     description: 'A one-time registration fee applies to all new members upon joining LiVCCI. This fee is separate from your annual membership subscription.'
 };
@@ -172,12 +156,12 @@ const onRegistrationImageError = () => {
             <!-- Membership Tiers -->
             <div>
                 <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Annual Subscription Tiers</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <div
                         v-for="(tier, index) in membershipTiers"
                         :key="index"
                         class="bg-white rounded-xl border border-gray-200 border-t-4 shadow-sm p-6 flex flex-col justify-between"
-                        :class="index === 0 ? 'border-t-[#1D2A68]' : index === 1 ? 'border-t-[#1876C3]' : 'border-t-[#F4B223]'"
+                        :class="tier.tone === 0 ? 'border-t-[#1D2A68]' : tier.tone === 1 ? 'border-t-[#1876C3]' : 'border-t-[#F4B223]'"
                     >
                         <div>
                             <h3 class="text-lg font-bold text-[#1D2A68]">{{ tier.category }}</h3>
@@ -195,6 +179,30 @@ const onRegistrationImageError = () => {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Classes & Rules (Constitution 7, 16) -->
+            <div v-if="membershipClasses.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">{{ content.classes?.title || 'Classes of Membership' }}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div v-for="item in membershipClasses" :key="item.title" class="p-4 rounded-lg bg-gray-50 border border-gray-100">
+                        <h3 class="text-sm font-bold text-[#1D2A68]">{{ item.title }}</h3>
+                        <p class="mt-1 text-xs text-gray-600 leading-relaxed">{{ item.text }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="membershipRules.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 class="text-base font-bold text-[#1D2A68] mb-4">{{ content.rules?.title || 'Subscriptions & Good Standing' }}</h2>
+                <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div v-for="rule in membershipRules" :key="rule.title">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-[#1876C3]">{{ rule.title }}</dt>
+                        <dd class="mt-1 text-sm text-gray-600">{{ rule.text }}</dd>
+                    </div>
+                </dl>
+                <p v-if="documents.length" class="mt-4 text-xs text-gray-500">
+                    Full rules: <a v-for="doc in documents.slice(0, 1)" :key="doc.url" :href="doc.url" target="_blank" class="font-semibold text-[#1876C3]">{{ doc.title }}</a>
+                </p>
             </div>
 
             <!-- Registration Fee Note -->
@@ -295,16 +303,16 @@ const onRegistrationImageError = () => {
                 <div class="mb-20">
                     <h2 class="text-3xl font-bold text-[#1D2A68] mb-12 text-center opacity-0 translate-y-10 transition-all duration-700 animate-in">Membership Categories & Pricing</h2>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         <div 
                             v-for="(tier, index) in membershipTiers" 
                             :key="index"
                             :style="{ transitionDelay: `${index * 100}ms` }"
                             :class="[
                                 'rounded-xl shadow-lg hover:shadow-2xl transition-all border-2 overflow-hidden opacity-0 translate-y-10 animate-in',
-                                index === 0
+                                tier.tone === 0
                                     ? 'bg-gradient-to-br from-[#f7f9ff] to-[#e8f0ff] border-[#1D2A68] hover:shadow-[#1D2A68]/20'
-                                    : index === 1
+                                    : tier.tone === 1
                                         ? 'bg-gradient-to-br from-[#f6fbff] to-[#e8f4ff] border-[#1876C3] hover:shadow-[#1876C3]/20'
                                         : 'bg-gradient-to-br from-[#fffdf6] to-[#fff3d6] border-[#F4B223] hover:shadow-[#F4B223]/25'
                             ]"
@@ -312,28 +320,28 @@ const onRegistrationImageError = () => {
                             <div
                                 :class="[
                                     'text-white p-8 text-center',
-                                    index === 0
+                                    tier.tone === 0
                                         ? 'bg-gradient-to-r from-[#1D2A68] to-[#243b8e]'
-                                        : index === 1
+                                        : tier.tone === 1
                                             ? 'bg-gradient-to-r from-[#1876C3] to-[#1460A0]'
                                             : 'bg-gradient-to-r from-[#D79A12] to-[#F4B223]'
                                 ]"
                             >
                                 <h3 class="text-2xl font-bold mb-2">{{ tier.category }}</h3>
-                                <p :class="['text-sm', index === 2 ? 'text-[#1D2A68]/85 font-medium' : 'text-blue-100']">{{ tier.description }}</p>
+                                <p :class="['text-sm', tier.tone === 2 ? 'text-[#1D2A68]/85 font-medium' : 'text-blue-100']">{{ tier.description }}</p>
                             </div>
                             
                             <div class="p-8">
                                 <div class="text-center mb-8">
-                                    <p :class="['text-5xl font-bold', index === 2 ? 'text-[#A66E00]' : 'text-[#1D2A68]']">{{ tier.amount.toLocaleString() }}</p>
+                                    <p :class="['text-5xl font-bold', tier.tone === 2 ? 'text-[#A66E00]' : 'text-[#1D2A68]']">{{ formatAmount(tier.amount) }}</p>
                                     <p class="text-gray-600 mt-2">{{ tier.currency }} per year</p>
                                 </div>
 
                                 <div class="mb-8 space-y-4">
-                                    <h4 :class="['font-bold mb-4', index === 2 ? 'text-[#A66E00]' : 'text-[#1D2A68]']">Membership Benefits:</h4>
+                                    <h4 :class="['font-bold mb-4', tier.tone === 2 ? 'text-[#A66E00]' : 'text-[#1D2A68]']">Membership Benefits:</h4>
                                     <ul class="space-y-3">
                                         <li v-for="(feature, fIndex) in tier.features" :key="fIndex" class="flex items-start gap-3">
-                                            <svg :class="['w-5 h-5 flex-shrink-0 mt-0.5', index === 0 ? 'text-[#1D2A68]' : index === 1 ? 'text-[#1876C3]' : 'text-[#D79A12]']" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg :class="['w-5 h-5 flex-shrink-0 mt-0.5', tier.tone === 0 ? 'text-[#1D2A68]' : tier.tone === 1 ? 'text-[#1876C3]' : 'text-[#D79A12]']" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                                             </svg>
                                             <span class="text-gray-600">{{ feature }}</span>
@@ -345,9 +353,9 @@ const onRegistrationImageError = () => {
                                     :href="isPortal ? route('profile.business.create') : route('application.create')"
                                     :class="[
                                         'w-full block text-center text-white font-bold py-3 rounded-md transition-colors',
-                                        index === 0
+                                        tier.tone === 0
                                             ? 'bg-[#1D2A68] hover:bg-[#15204f]'
-                                            : index === 1
+                                            : tier.tone === 1
                                                 ? 'bg-[#1876C3] hover:bg-[#1460A0]'
                                                 : 'bg-[#F4B223] hover:bg-[#E0A11B] text-[#1D2A68]'
                                     ]"
@@ -356,6 +364,33 @@ const onRegistrationImageError = () => {
                                 </Link>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Classes of Membership (Constitution 7.1) -->
+                <div v-if="membershipClasses.length" class="mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in">
+                    <h2 class="text-3xl font-bold text-[#1D2A68] mb-10 text-center">{{ content.classes?.title || 'Classes of Membership' }}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div v-for="item in membershipClasses" :key="item.title" class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-xl font-bold text-[#1D2A68]">{{ item.title }}</h3>
+                            <p class="text-gray-600 mt-3">{{ item.text }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscriptions & Good Standing (Constitution 7.7, 16.2) -->
+                <div v-if="membershipRules.length" class="bg-gray-50 border border-gray-200 rounded-xl p-10 mb-20 opacity-0 translate-y-10 transition-all duration-700 animate-in">
+                    <h2 class="text-3xl font-bold text-[#1D2A68] mb-8 text-center">{{ content.rules?.title || 'Subscriptions & Good Standing' }}</h2>
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div v-for="rule in membershipRules" :key="rule.title" class="border-l-4 border-[#1876C3] pl-5">
+                            <dt class="font-bold text-[#1D2A68]">{{ rule.title }}</dt>
+                            <dd class="mt-1 text-gray-600">{{ rule.text }}</dd>
+                        </div>
+                    </dl>
+                    <div v-if="documents.length" class="mt-8 text-center">
+                        <a v-for="doc in documents.slice(0, 1)" :key="doc.url" :href="doc.url" target="_blank" class="inline-flex items-center border-2 border-[#1876C3] text-[#1876C3] font-bold text-sm py-2.5 px-5 rounded-md hover:bg-[#1876C3] hover:text-white transition-colors">
+                            Read the {{ doc.title }}
+                        </a>
                     </div>
                 </div>
 

@@ -5,7 +5,6 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\BusinessProfiles\BusinessProfileResource;
 use App\Models\BusinessProfile;
 use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
@@ -15,7 +14,7 @@ use Filament\Widgets\TableWidget;
 
 class PendingMembersTable extends TableWidget
 {
-    protected static ?string $heading = 'Recent Member Applications';
+    protected static ?string $heading = 'Awaiting review';
 
     protected int|string|array $columnSpan = 'full';
 
@@ -26,9 +25,15 @@ class PendingMembersTable extends TableWidget
         return $table
             ->query(
                 BusinessProfile::query()
-                    ->latest('created_at')
-                    ->limit(10)
+                    ->where(fn ($q) => $q
+                        ->whereIn('verification_status', [BusinessProfile::VERIFICATION_PENDING, BusinessProfile::VERIFICATION_RESUBMITTED])
+                        ->orWhereHas('payments', fn ($p) => $p->where('status', 'pending_verification')))
+                    ->withExists(['payments as has_pending_payment' => fn ($p) => $p->where('status', 'pending_verification')])
+                    ->orderByRaw("CASE WHEN verification_status = 'resubmitted' THEN 0 ELSE 1 END")
+                    ->latest('updated_at')
             )
+            ->emptyStateHeading('Nothing awaiting review')
+            ->emptyStateDescription('New registrations, resubmissions and proofs of payment appear here.')
             ->contentGrid([
                 'md' => 2,
                 'xl' => 3,
@@ -40,24 +45,32 @@ class PendingMembersTable extends TableWidget
                             ->searchable()
                             ->weight('bold')
                             ->size('md'),
-                        TextColumn::make('status')
+                        TextColumn::make('verification_status')
                             ->badge()
                             ->grow(false)
+                            ->formatStateUsing(fn (?string $state): string => BusinessProfile::VERIFICATIONS[$state] ?? 'Under review')
                             ->color(fn (?string $state): string => match ($state) {
-                                'approved' => 'success',
-                                'pending' => 'warning',
-                                'suspended', 'deactivated' => 'danger',
-                                default => 'gray',
+                                BusinessProfile::VERIFICATION_APPROVED => 'success',
+                                BusinessProfile::VERIFICATION_RESUBMITTED => 'info',
+                                BusinessProfile::VERIFICATION_CHANGES => 'danger',
+                                default => 'warning',
                             }),
                     ]),
                     Split::make([
                         TextColumn::make('industry_sector')
                             ->color('primary')
                             ->size('xs'),
-                        TextColumn::make('member_type')
+                        TextColumn::make('payment_state')
                             ->badge()
-                            ->color('info')
-                            ->grow(false),
+                            ->grow(false)
+                            ->getStateUsing(fn (BusinessProfile $record): string => $record->paymentApprovalState())
+                            ->formatStateUsing(fn (string $state): string => BusinessProfile::PAYMENT_STATES[$state] ?? $state)
+                            ->color(fn (string $state): string => match ($state) {
+                                BusinessProfile::PAYMENT_PAID => 'success',
+                                BusinessProfile::PAYMENT_PARTIAL => 'info',
+                                BusinessProfile::PAYMENT_AWAITING => 'warning',
+                                default => 'gray',
+                            }),
                     ]),
                     Split::make([
                         TextColumn::make('annual_fee')
@@ -72,25 +85,18 @@ class PendingMembersTable extends TableWidget
                 ])->space(2),
             ])
             ->recordActions([
-                Action::make('approve')
-                    ->label('Approve')
-                    ->icon(Heroicon::OutlinedCheckCircle)
-                    ->color('success')
-                    ->visible(fn (BusinessProfile $record): bool => $record->status !== 'approved')
-                    ->requiresConfirmation()
-                    ->action(function (BusinessProfile $record): void {
-                        $record->update([
-                            'status' => 'approved',
-                            'is_active' => true,
-                        ]);
-
-                        Notification::make()
-                            ->title("{$record->company_name} approved.")
-                            ->success()
-                            ->send();
-                    }),
+                \App\Filament\Resources\BusinessProfiles\Actions\ApprovalActions::approveDetails(),
+                Action::make('reviewPayment')
+                    ->label('Payment')
+                    ->icon(Heroicon::OutlinedBanknotes)
+                    ->color('warning')
+                    ->visible(fn (BusinessProfile $record): bool => $record->hasPaymentAwaitingApproval())
+                    ->url(fn (BusinessProfile $record): string => \App\Filament\Resources\BusinessPayments\BusinessPaymentResource::getUrl('index', [
+                        'tableFilters' => ['status' => ['value' => 'pending_verification']],
+                        'tableSearch' => $record->company_name,
+                    ])),
                 Action::make('view')
-                    ->label('View')
+                    ->label('Review')
                     ->icon(Heroicon::OutlinedEye)
                     ->url(fn (BusinessProfile $record): string => BusinessProfileResource::getUrl('view', ['record' => $record])),
             ]);

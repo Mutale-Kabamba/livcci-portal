@@ -48,12 +48,13 @@ class PaymentReceiptMail extends Mailable
 
     public function attachments(): array
     {
-        if (!$this->receiptPdfPath) {
+        $disk = collect(['local', 'public'])->first(fn (string $d): bool => filled($this->receiptPdfPath) && \Illuminate\Support\Facades\Storage::disk($d)->exists($this->receiptPdfPath));
+        if (! $disk) {
             return [];
         }
 
         return [
-            \Illuminate\Mail\Mailables\Attachment::fromStorageDisk('public', $this->receiptPdfPath)
+            \Illuminate\Mail\Mailables\Attachment::fromStorageDisk($disk, $this->receiptPdfPath)
                 ->as('payment-receipt.pdf')
                 ->withMime('application/pdf'),
         ];

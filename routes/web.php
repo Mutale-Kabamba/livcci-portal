@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\LencoPaymentController;
+use App\Http\Controllers\RoleSwitchController;
 use Illuminate\Support\Facades\Route;
 
 // Public Website Routes
@@ -19,6 +20,7 @@ Route::get('/directory', [BusinessProfileController::class, 'index'])->name('dir
 // Named route aliases pointing straight to the Filament Member (/dashboard) and Admin (/admin) panels
 Route::get('/portal', fn () => redirect('/dashboard'))->middleware(['auth'])->name('dashboard');
 Route::get('/admin-portal', fn () => redirect('/admin'))->middleware(['auth'])->name('admin.dashboard');
+Route::post('/switch-role', RoleSwitchController::class)->middleware(['auth'])->name('role.switch');
 
 // Lenco by Broadpay Webhook (CSRF-exempt in bootstrap/app.php)
 Route::post('/webhooks/lenco', [LencoPaymentController::class, 'webhook'])->name('webhooks.lenco');
@@ -35,6 +37,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/dashboard/payments/lenco/initiate', [LencoPaymentController::class, 'initiate'])->name('payments.lenco.initiate');
     Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');
+    Route::post('/dashboard/payments/lenco/abandon', [LencoPaymentController::class, 'abandon'])->name('payments.lenco.abandon');
     Route::post('/dashboard/payments/bank-deposit', [LencoPaymentController::class, 'submitBankDeposit'])->name('payments.bank-deposit');
 });
 

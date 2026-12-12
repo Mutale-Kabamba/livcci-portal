@@ -30,8 +30,6 @@
 .fi-section,
 .fi-ta-ctn,
 .fi-ta-record,
-.fi-btn,
-.fi-input-wrp,
 .fi-dropdown-panel {
     box-shadow: none !important;
 }
@@ -574,3 +572,1050 @@
     color: #ffffff;
 }
 
+
+
+/* ─────────────────────────────────────────────────────────────
+   Form controls: flat 1px borders (Filament draws borders with box-shadow rings,
+   so they are restated here without the drop shadow)
+   ───────────────────────────────────────────────────────────── */
+.fi-input-wrp {
+    background: var(--livcci-surface) !important;
+    border-radius: 0.65rem !important;
+    box-shadow: 0 0 0 1px #cbd5e1 !important;
+    transition: box-shadow 0.15s ease !important;
+}
+
+.fi-input-wrp:not(.fi-disabled):hover {
+    box-shadow: 0 0 0 1px #94a3b8 !important;
+}
+
+.fi-input-wrp:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 2px var(--livcci-blue) !important;
+}
+
+.fi-input-wrp.fi-invalid,
+.fi-input-wrp.fi-invalid:hover {
+    box-shadow: 0 0 0 1px #dc2626 !important;
+}
+
+.fi-input-wrp.fi-invalid:focus-within {
+    box-shadow: 0 0 0 2px #dc2626 !important;
+}
+
+.fi-input-wrp.fi-disabled {
+    background: var(--livcci-subtle) !important;
+}
+
+.dark .fi-input-wrp {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+.dark .fi-input-wrp:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 2px #60a5fa !important;
+}
+
+.fi-input-wrp .fi-input-wrp-prefix .fi-icon,
+.fi-input-wrp .fi-input-wrp-suffix .fi-icon {
+    color: #94a3b8;
+}
+
+.fi-fo-field-label-content {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.dark .fi-fo-field-label-content {
+    color: #e2e8f0;
+}
+
+/* Flat buttons: keep outlines, drop the drop-shadow */
+.fi-btn {
+    border-radius: 0.65rem !important;
+}
+
+.fi-btn.fi-outlined,
+.fi-btn:not(.fi-color) {
+    box-shadow: 0 0 0 1px #cbd5e1 !important;
+}
+
+.fi-btn.fi-color:not(.fi-outlined) {
+    box-shadow: none !important;
+}
+
+/* File uploads */
+.fi-fo-file-upload .filepond--panel-root {
+    background: var(--livcci-subtle) !important;
+    border: 1.5px dashed #cbd5e1 !important;
+    border-radius: 0.75rem !important;
+}
+
+.fi-fo-file-upload .filepond--root:hover .filepond--panel-root {
+    border-color: var(--livcci-blue) !important;
+}
+
+.fi-fo-file-upload .filepond--drop-label {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+/* Radio cards (e.g. membership category) */
+.fi-fo-radio.fi-grid-direction-row > .fi-fo-radio-label {
+    align-self: stretch;
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--livcci-surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.fi-fo-radio.fi-grid-direction-row > .fi-fo-radio-label:hover {
+    border-color: var(--livcci-border-hover);
+}
+
+.fi-fo-radio.fi-grid-direction-row > .fi-fo-radio-label:has(input:checked) {
+    border-color: var(--livcci-blue);
+    background: rgba(24, 118, 195, 0.06);
+    box-shadow: inset 0 0 0 1px var(--livcci-blue);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Wizards inside modals: fit the steps, no horizontal scrollbar
+   ───────────────────────────────────────────────────────────── */
+.fi-modal .fi-sc-wizard {
+    gap: 1.25rem;
+}
+
+.fi-modal .fi-sc-wizard-header {
+    overflow: visible !important;
+    grid-auto-columns: minmax(0, 1fr);
+    background: var(--livcci-subtle);
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.9rem;
+    box-shadow: none !important;
+}
+
+.fi-modal .fi-sc-wizard-header-step-btn {
+    padding: 0.75rem 1rem !important;
+    gap: 0.75rem !important;
+    width: 100%;
+}
+
+.fi-modal .fi-sc-wizard-header-step-icon-ctn {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+}
+
+.fi-modal .fi-sc-wizard-header-step-text {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+}
+
+.fi-modal .fi-sc-wizard-header-step-label {
+    font-weight: 600 !important;
+}
+
+.fi-modal .fi-sc-wizard-header-step-description {
+    font-size: 0.75rem !important;
+    line-height: 1.1rem;
+}
+
+.fi-modal .fi-sc-wizard-header-step.fi-active {
+    box-shadow: inset 0 -3px 0 var(--livcci-blue);
+}
+
+.fi-modal .fi-sc-wizard-header-step:first-child.fi-active {
+    border-bottom-left-radius: 0.9rem;
+}
+
+.fi-modal .fi-sc-wizard-header-step-separator {
+    color: var(--livcci-border) !important;
+}
+
+/* Sections inside modals: lighter cards */
+.fi-modal .fi-sc-wizard-step .fi-section {
+    border-radius: 0.9rem !important;
+}
+
+.fi-modal .fi-sc-wizard-step > .fi-sc > * + *,
+.fi-modal .fi-sc-wizard-step .fi-section + .fi-section {
+    margin-top: 0;
+}
+
+.fi-modal .fi-sc-wizard-footer {
+    border-top: 1px solid var(--livcci-border);
+    padding-top: 1rem;
+}
+
+/* ═════════════════════════════════════════════════════════════
+   MODERN UI LAYER: pages, cards, tables, badges, modals (both panels)
+   Uses the panel's primary colour (--primary-*) so admin (navy) and
+   member (blue) each keep their own accent.
+   ═════════════════════════════════════════════════════════════ */
+:root {
+    --liv-radius: 0.9rem;
+    --liv-radius-sm: 0.6rem;
+    --liv-text: #0f172a;
+    --liv-muted: #64748b;
+    --liv-head-bg: #f8fafc;
+    --liv-row-hover: #f8fafc;
+}
+
+.dark {
+    --liv-text: #f1f5f9;
+    --liv-muted: #94a3b8;
+    --liv-head-bg: rgba(255, 255, 255, 0.03);
+    --liv-row-hover: rgba(255, 255, 255, 0.03);
+}
+
+/* Page header */
+.fi-header-heading {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    color: var(--liv-text);
+}
+
+.fi-header-subheading {
+    color: var(--liv-muted) !important;
+}
+
+.fi-breadcrumbs-item-label {
+    font-size: 0.78rem;
+    color: var(--liv-muted);
+}
+
+/* ── Cards / sections ─────────────────────────────────────── */
+.fi-section {
+    border-radius: var(--liv-radius) !important;
+}
+
+.fi-section.fi-section-not-contained,
+.fi-section.fi-secondary {
+    background: transparent !important;
+    border: none !important;
+}
+
+.fi-section-header {
+    padding-block: 0.95rem !important;
+}
+
+.fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-header {
+    border-bottom: 1px solid var(--livcci-border);
+}
+
+.fi-section-header-heading {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: var(--liv-text);
+}
+
+.fi-section-header-description {
+    font-size: 0.8rem !important;
+    color: var(--liv-muted) !important;
+}
+
+.fi-section-header .fi-icon {
+    color: var(--primary-600);
+}
+
+.fi-section-content-ctn {
+    border-top: none !important;
+}
+
+.fi-section-footer {
+    background: var(--liv-head-bg);
+    border-top: 1px solid var(--livcci-border) !important;
+    border-radius: 0 0 var(--liv-radius) var(--liv-radius);
+}
+
+/* Stats cards: label small caps, value bold */
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--liv-muted) !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    font-size: 0.78rem !important;
+}
+
+/* ── Tables ───────────────────────────────────────────────── */
+.fi-ta-ctn {
+    border-radius: var(--liv-radius) !important;
+    overflow: hidden;
+}
+
+.fi-ta-header-toolbar {
+    padding: 0.75rem 1rem !important;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--livcci-border) !important;
+}
+
+.fi-ta-header {
+    padding: 1rem 1.1rem 0.25rem !important;
+}
+
+.fi-ta-header-heading {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+}
+
+.fi-ta-search-field .fi-input-wrp {
+    min-width: 15rem;
+}
+
+.fi-ta-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.fi-ta-table > thead > tr {
+    background: var(--liv-head-bg) !important;
+}
+
+.fi-ta-header-cell {
+    padding-block: 0.7rem !important;
+    border-bottom: 1px solid var(--livcci-border);
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell-sort-btn,
+.fi-ta-header-cell-sort-btn > span {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--liv-muted) !important;
+}
+
+.fi-ta-header-cell-sorted,
+.fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn > span {
+    color: var(--liv-text) !important;
+}
+
+.fi-ta-table > tbody > .fi-ta-row {
+    transition: background-color 0.12s ease;
+}
+
+.fi-ta-table > tbody > .fi-ta-row:hover {
+    background: var(--liv-row-hover) !important;
+}
+
+.fi-ta-table > tbody > .fi-ta-row > td {
+    border-top: 1px solid var(--livcci-border);
+}
+
+.fi-ta-table > tbody > .fi-ta-row:first-child > td {
+    border-top: none;
+}
+
+.fi-ta-cell {
+    font-size: 0.875rem;
+}
+
+.fi-ta-text-description {
+    font-size: 0.75rem !important;
+    color: var(--liv-muted) !important;
+}
+
+.fi-ta-placeholder,
+.fi-ta-state-placeholder {
+    color: #cbd5e1 !important;
+}
+
+/* Row actions: icon-only feel, subtle until hover */
+.fi-ta-actions .fi-link,
+.fi-ta-actions .fi-icon-btn {
+    opacity: 0.8;
+    transition: opacity 0.12s ease;
+}
+
+.fi-ta-row:hover .fi-ta-actions .fi-link,
+.fi-ta-row:hover .fi-ta-actions .fi-icon-btn {
+    opacity: 1;
+}
+
+/* Selection bar */
+.fi-ta-selection-indicator {
+    background: color-mix(in oklab, var(--primary-600) 6%, transparent) !important;
+    border-bottom: 1px solid var(--livcci-border);
+}
+
+/* Filter chips */
+.fi-ta-filter-indicators {
+    padding: 0.6rem 1rem !important;
+    background: var(--liv-head-bg);
+    border-bottom: 1px solid var(--livcci-border);
+}
+
+/* Empty state */
+.fi-ta-empty-state {
+    padding-block: 3.5rem !important;
+}
+
+.fi-ta-empty-state-icon-bg {
+    background: color-mix(in oklab, var(--primary-600) 10%, transparent) !important;
+}
+
+.fi-ta-empty-state-icon-bg .fi-icon {
+    color: var(--primary-600) !important;
+}
+
+.fi-ta-empty-state-heading {
+    font-weight: 700 !important;
+}
+
+/* Pagination */
+.fi-pagination {
+    padding: 0.7rem 1rem !important;
+    border-top: 1px solid var(--livcci-border);
+}
+
+.fi-pagination-overview {
+    font-size: 0.8rem;
+    color: var(--liv-muted);
+}
+
+.fi-pagination-items {
+    box-shadow: none !important;
+    border: 1px solid var(--livcci-border);
+    border-radius: var(--liv-radius-sm) !important;
+    overflow: hidden;
+}
+
+.fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background: var(--primary-600) !important;
+}
+
+.fi-pagination-item.fi-active .fi-pagination-item-label {
+    color: #fff !important;
+}
+
+/* ── Badges: soft pills ───────────────────────────────────── */
+.fi-badge {
+    border-radius: 9999px !important;
+    padding-inline: 0.6rem !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+}
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+.fi-tabs {
+    box-shadow: none !important;
+    border: 1px solid var(--livcci-border);
+    border-radius: var(--liv-radius) !important;
+    background: var(--livcci-surface);
+    padding: 0.3rem !important;
+}
+
+.fi-tabs-item {
+    border-radius: var(--liv-radius-sm) !important;
+    font-weight: 600;
+}
+
+.fi-tabs-item.fi-active {
+    background: color-mix(in oklab, var(--primary-600) 10%, transparent) !important;
+}
+
+/* ── Modals & dropdowns ───────────────────────────────────── */
+.fi-modal-window {
+    border-radius: 1.1rem !important;
+    box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.35) !important;
+}
+
+.fi-modal-header {
+    padding-bottom: 1rem !important;
+}
+
+.fi-modal-window-has-content .fi-modal-header {
+    border-bottom: 1px solid var(--livcci-border);
+}
+
+.fi-modal-heading {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+}
+
+.fi-modal-description {
+    font-size: 0.85rem !important;
+    color: var(--liv-muted) !important;
+}
+
+.fi-modal-icon-bg {
+    background: color-mix(in oklab, var(--primary-600) 10%, transparent) !important;
+}
+
+.fi-modal-content {
+    padding-top: 1.25rem !important;
+}
+
+.fi-modal-window-has-footer .fi-modal-footer {
+    border-top: 1px solid var(--livcci-border);
+    padding-top: 1rem !important;
+}
+
+.fi-dropdown-panel {
+    border: 1px solid var(--livcci-border) !important;
+    border-radius: var(--liv-radius) !important;
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.2) !important;
+    overflow: hidden;
+}
+
+.fi-dropdown-list-item {
+    border-radius: var(--liv-radius-sm);
+}
+
+/* ── Forms: spacing, labels, toggles, repeaters ───────────── */
+.fi-fo-field-label-required-mark {
+    color: #dc2626 !important;
+}
+
+.fi-fo-field-wrp-error-message {
+    font-size: 0.78rem !important;
+}
+
+.fi-input {
+    font-size: 0.9rem;
+}
+
+.fi-input::placeholder {
+    color: #94a3b8 !important;
+}
+
+.fi-fo-repeater-item,
+.fi-fo-builder-item {
+    border-radius: var(--liv-radius) !important;
+    box-shadow: 0 0 0 1px var(--livcci-border) !important;
+}
+
+.fi-fo-repeater-item-header,
+.fi-fo-builder-item-header {
+    background: var(--liv-head-bg);
+    border-radius: var(--liv-radius) var(--liv-radius) 0 0;
+}
+
+.fi-fo-key-value-table-ctn,
+.fi-fo-checkbox-list-option-ctn {
+    border-radius: var(--liv-radius-sm) !important;
+}
+
+.fi-checkbox-input,
+.fi-radio-input {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.fi-checkbox-input:checked,
+.fi-radio-input:checked {
+    border-color: transparent !important;
+}
+
+/* Form action bar on create/edit pages */
+.fi-sc-actions,
+.fi-form-actions {
+    padding-top: 0.5rem;
+}
+
+/* ── Infolists (view pages) ───────────────────────────────── */
+.fi-in-entry-label {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--liv-muted) !important;
+}
+
+.fi-in-text-item {
+    font-size: 0.9rem;
+}
+
+.fi-in-placeholder {
+    color: #cbd5e1 !important;
+}
+
+/* ── Sidebar & topbar polish ──────────────────────────────── */
+.fi-sidebar-group-label {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--liv-muted) !important;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: var(--liv-radius-sm) !important;
+}
+
+.fi-sidebar-item-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: color-mix(in oklab, var(--primary-600) 10%, transparent) !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--primary-600) !important;
+    font-weight: 700;
+}
+
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--primary-400) !important;
+}
+
+/* Focus ring follows the panel colour */
+.fi-input-wrp:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 2px var(--primary-600) !important;
+}
+
+.fi-input-wrp.fi-invalid:focus-within {
+    box-shadow: 0 0 0 2px #dc2626 !important;
+}
+
+.fi-fo-radio.fi-grid-direction-row > .fi-fo-radio-label:has(input:checked) {
+    border-color: var(--primary-600);
+    background: color-mix(in oklab, var(--primary-600) 6%, transparent);
+    box-shadow: inset 0 0 0 1px var(--primary-600);
+}
+
+/* Document links on profile pages */
+.liv-doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0.5rem 0.5rem 0;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary-600);
+    background: var(--livcci-surface);
+    text-decoration: none;
+}
+
+.liv-doc-link:hover {
+    border-color: var(--primary-600);
+    background: color-mix(in oklab, var(--primary-600) 6%, transparent);
+}
+
+/* ===================================================================
+   Approval steps · fee summary · documents (shared admin + member)
+   =================================================================== */
+.liv-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+@media (max-width: 768px) {
+    .liv-steps { grid-template-columns: 1fr; }
+}
+.liv-step {
+    --step: #94a3b8;
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.9rem;
+    background: var(--livcci-surface);
+}
+.liv-step::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    border-radius: 0.9rem 0 0 0.9rem;
+    background: var(--step);
+}
+.liv-step--done { --step: #10b981; }
+.liv-step--active { --step: #f59e0b; }
+.liv-step--error { --step: #ef4444; }
+.liv-step-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--step);
+    background: color-mix(in oklab, var(--step) 14%, transparent);
+}
+.liv-step-icon svg { width: 1.05rem; height: 1.05rem; }
+.liv-step-body { min-width: 0; }
+.liv-step-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+.liv-step-label {
+    margin-top: 0.1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--step);
+}
+.liv-step--todo .liv-step-label { color: inherit; }
+.liv-step-meta {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #64748b;
+}
+.dark .liv-step-title,
+.dark .liv-step-meta { color: #94a3b8; }
+
+.liv-feedback {
+    margin-top: 0.9rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in oklab, #ef4444 30%, transparent);
+    border-radius: 0.9rem;
+    background: color-mix(in oklab, #ef4444 6%, transparent);
+}
+.liv-feedback-title { font-size: 0.82rem; font-weight: 700; color: #b91c1c; }
+.dark .liv-feedback-title { color: #fca5a5; }
+.liv-feedback-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.liv-feedback-tags span {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #b91c1c;
+    background: color-mix(in oklab, #ef4444 12%, transparent);
+}
+.dark .liv-feedback-tags span { color: #fecaca; }
+.liv-feedback-text { margin-top: 0.55rem; font-size: 0.85rem; line-height: 1.55; white-space: pre-line; }
+
+/* Fee summary */
+.liv-fees-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.liv-fees-label { font-size: 0.72rem; font-weight: 600; color: #64748b; }
+.liv-fees-paid { margin-top: 0.1rem; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.liv-fees-paid span { font-size: 0.85rem; font-weight: 500; color: #64748b; }
+.liv-fees-pct { font-size: 0.85rem; font-weight: 700; color: var(--primary-600); }
+.liv-fees-bar {
+    position: relative;
+    height: 0.5rem;
+    margin-top: 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, #94a3b8 22%, transparent);
+}
+.liv-fees-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary-600), #10b981);
+}
+.liv-fees-mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    border-radius: 2px;
+    background: #f59e0b;
+}
+.liv-fees-hint { margin-top: 0.4rem; font-size: 0.74rem; color: #b45309; }
+.dark .liv-fees-hint { color: #fcd34d; }
+.liv-fees-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--livcci-border);
+}
+.liv-fees-grid dt { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+.liv-fees-grid dd { margin-top: 0.15rem; font-size: 0.9rem; font-weight: 700; }
+.liv-fees-grid dd small { margin-left: 0.25rem; font-size: 0.7rem; font-weight: 700; }
+.liv-fees-grid .is-due { color: #dc2626; }
+.liv-fees-grid .is-ok { color: #059669; }
+.dark .liv-fees-grid .is-due { color: #f87171; }
+.dark .liv-fees-grid .is-ok { color: #34d399; }
+.liv-fees-note {
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.6rem;
+    font-size: 0.76rem;
+    color: #92400e;
+    background: color-mix(in oklab, #f59e0b 12%, transparent);
+}
+.dark .liv-fees-note { color: #fde68a; }
+
+/* Documents */
+.liv-docs-warning {
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #b45309;
+}
+.dark .liv-docs-warning { color: #fcd34d; }
+.liv-docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.liv-doc-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    height: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--livcci-border);
+    border-radius: 0.8rem;
+    background: var(--livcci-surface);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+a.liv-doc-tile:hover {
+    border-color: var(--primary-600);
+    box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--primary-600) 45%, transparent);
+}
+.liv-doc-tile.is-missing { border-style: dashed; opacity: 0.75; }
+.liv-doc-ext {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.55rem;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #475569;
+    background: color-mix(in oklab, #94a3b8 18%, transparent);
+}
+.liv-doc-ext--pdf { color: #dc2626; background: color-mix(in oklab, #ef4444 12%, transparent); }
+.liv-doc-ext--img { color: #0369a1; background: color-mix(in oklab, #0ea5e9 14%, transparent); }
+.liv-doc-ext--doc { color: #1d4ed8; background: color-mix(in oklab, #3b82f6 14%, transparent); }
+.dark .liv-doc-ext { color: #cbd5e1; }
+.dark .liv-doc-ext--pdf { color: #fca5a5; }
+.dark .liv-doc-ext--img { color: #7dd3fc; }
+.dark .liv-doc-ext--doc { color: #93c5fd; }
+.liv-doc-name { flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
+.liv-doc-open {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--primary-600);
+}
+.liv-doc-tile.is-missing .liv-doc-open { color: #94a3b8; }
+.liv-doc-open svg { width: 0.85rem; height: 0.85rem; }
+
+/* Member business card money block */
+.liv-card-money { display: grid; gap: 0.45rem; width: 100%; }
+.liv-card-money-row { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; color: #64748b; }
+.liv-card-money-row strong { color: inherit; font-weight: 700; }
+.liv-card-money-row strong { color: var(--livcci-navy); }
+.dark .liv-card-money-row strong { color: #e2e8f0; }
+.liv-card-money-row .is-due, .liv-card-money .is-due { color: #dc2626; font-weight: 700; }
+.liv-card-money-row .is-ok { color: #059669; font-weight: 700; }
+.dark .liv-card-money .is-due { color: #f87171; }
+.dark .liv-card-money-row .is-ok { color: #34d399; }
+.liv-card-money .liv-fees-bar { margin-top: 0; height: 0.4rem; }
+.liv-card-money-dates { font-size: 0.74rem; }
+.liv-card-money-next {
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #92400e;
+    background: color-mix(in oklab, #f59e0b 12%, transparent);
+}
+.dark .liv-card-money-next { color: #fde68a; }
+
+/* Member dashboard business card */
+.liv-hero-pay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background: var(--livcci-gold);
+    color: var(--livcci-navy);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.liv-hero-pay svg { width: 1rem; height: 1rem; }
+.liv-biz {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--livcci-border);
+    border-radius: 1rem;
+    background: var(--livcci-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.liv-biz:hover {
+    border-color: var(--livcci-border-hover);
+    box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.35);
+}
+.liv-biz-head { display: flex; align-items: center; gap: 0.8rem; }
+.liv-biz-logo {
+    flex: none;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid var(--livcci-border);
+}
+.liv-biz-id { flex: 1; min-width: 0; }
+.liv-biz-id h3 {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.liv-biz-id p { margin-top: 0.1rem; font-size: 0.76rem; color: #64748b; }
+.liv-biz-listed {
+    flex: none;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    background: color-mix(in oklab, #94a3b8 18%, transparent);
+}
+.liv-biz-listed.is-listed { color: #047857; background: color-mix(in oklab, #10b981 15%, transparent); }
+.dark .liv-biz-listed { color: #cbd5e1; }
+.dark .liv-biz-listed.is-listed { color: #6ee7b7; }
+.liv-biz-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.liv-chip {
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+.liv-chip--ok { color: #047857; background: color-mix(in oklab, #10b981 13%, transparent); }
+.liv-chip--wait { color: #b45309; background: color-mix(in oklab, #f59e0b 14%, transparent); }
+.liv-chip--bad { color: #b91c1c; background: color-mix(in oklab, #ef4444 12%, transparent); }
+.dark .liv-chip--ok { color: #6ee7b7; }
+.dark .liv-chip--wait { color: #fcd34d; }
+.dark .liv-chip--bad { color: #fca5a5; }
+.liv-biz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--livcci-border);
+}
+.liv-biz-actions .liv-btn-primary,
+.liv-biz-actions .liv-btn-secondary { padding: 0.42rem 0.85rem; font-size: 0.78rem; }
+.liv-btn-success { color: #15803d !important; border-color: rgba(34, 197, 94, 0.35) !important; }
+.liv-biz-actions .liv-btn-primary,
+.liv-biz-actions .liv-btn-secondary { flex: 0 0 auto; }
+
+/* ── Business activity chips: compact, wrapping, minimal ──
+   Filament puts extraAttributes classes on the options container itself, so the
+   container selector must be compound (.liv-activity-chips.fi-fo-checkbox-list-options). */
+.liv-activity-chips.fi-fo-checkbox-list-options,
+.liv-activity-chips .fi-fo-checkbox-list-options {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: .375rem;
+    grid-template-columns: none !important;
+    columns: auto !important;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option-ctn { break-inside: auto; margin: 0 !important; }
+.liv-activity-chips .fi-fo-checkbox-list-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: .2rem .65rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    background: #fff;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option-label {
+    font-size: .8125rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    color: #4b5563;
+    white-space: nowrap;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option:hover { border-color: #9ca3af; }
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:checked) {
+    background: color-mix(in srgb, var(--primary-600, #0284c7) 8%, #fff);
+    border-color: var(--primary-500, #0ea5e9);
+}
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:checked) .fi-fo-checkbox-list-option-label {
+    color: var(--primary-700, #0369a1);
+    font-weight: 500;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:checked) .fi-fo-checkbox-list-option-label::before {
+    content: "\2713";
+    margin-right: .3rem;
+    font-size: .75rem;
+}
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:focus-visible) { outline: 2px solid var(--primary-500, #0ea5e9); outline-offset: 2px; }
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.liv-activity-chips .fi-fo-checkbox-list-option:has(input:disabled):hover { border-color: #e5e7eb; }
+.dark .liv-activity-chips .fi-fo-checkbox-list-option { background: transparent; border-color: rgba(255,255,255,.15); }
+.dark .liv-activity-chips .fi-fo-checkbox-list-option-label { color: #d1d5db; }
+.dark .liv-activity-chips .fi-fo-checkbox-list-option:has(input:checked) {
+    background: color-mix(in srgb, var(--primary-500, #0ea5e9) 15%, transparent);
+    border-color: var(--primary-400, #38bdf8);
+}
+.dark .liv-activity-chips .fi-fo-checkbox-list-option:has(input:checked) .fi-fo-checkbox-list-option-label { color: var(--primary-300, #7dd3fc); }
+
+/* ── Test account role switcher (topbar) ── */
+.liv-role-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-inline-end: .75rem;
+    padding: .2rem .25rem .2rem .5rem;
+    border: 1px dashed #f59e0b;
+    border-radius: .6rem;
+    background: #fffbeb;
+}
+.liv-role-switch-tag {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #b45309;
+}
+.liv-role-switch select {
+    border: 0;
+    background-color: transparent;
+    padding: .2rem 1.75rem .2rem .25rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: #78350f;
+    cursor: pointer;
+}
+.liv-role-switch select:focus { outline: 2px solid #f59e0b; outline-offset: 1px; box-shadow: none; }
+.dark .liv-role-switch { background: rgba(245, 158, 11, .1); }
+.dark .liv-role-switch select { color: #fcd34d; }

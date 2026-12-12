@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Events\PaymentThresholdReached;
 use App\Mail\PaymentReceiptMail;
 use App\Models\BusinessPayment;
 use App\Models\BusinessProfile;
@@ -89,7 +88,8 @@ class PaymentSettlementService
      * - Idempotent: will never double-settle an already verified payment.
      * - Generates & stores official Receipt PDF.
      * - Updates Invoice status & BusinessProfile financial totals + expiry.
-     * - Auto-approves & activates membership when $autoApprove is true and >=50% paid.
+     * - Approves the payment only. The business is listed once its details are also approved
+     *   (BusinessProfile::syncListing). $autoApprove is kept for backwards compatibility and has no effect.
      * - Emails the official receipt PDF.
      */
     public function settleVerifiedPayment(
@@ -108,7 +108,6 @@ class PaymentSettlementService
             }
 
             $profile = BusinessProfile::query()->lockForUpdate()->findOrFail($locked->profile_id);
-            $wasActive = (bool) $profile->is_active;
 
             $locked->update([
                 'status' => 'verified',
@@ -125,38 +124,32 @@ class PaymentSettlementService
                 $annualFee = (float) $locked->invoice->amount;
             }
 
-            $newTotalPaid = (float) ($profile->total_paid ?? 0) + (float) $locked->amount;
+            // The one-time registration fee is settled first; only the rest counts toward the subscription.
+            $registrationTake = min((float) $locked->amount, $profile->registration_outstanding);
+            $subscriptionAmount = round((float) $locked->amount - $registrationTake, 2);
+            $newTotalPaid = (float) ($profile->total_paid ?? 0) + $subscriptionAmount;
 
             $profileUpdates = [
                 'annual_fee' => $annualFee,
+                'registration_fee_paid' => round((float) $profile->registration_fee_paid + $registrationTake, 2),
                 'total_paid' => $newTotalPaid,
                 'last_payment_date' => now()->toDateString(),
-                'subscription_expiry' => now()->addYear()->toDateString(),
+                // subscription_expiry is set by MembershipStandingService::applyPayment (31 Dec of the latest paid year).
             ];
 
-            // Auto-approve verified online payments once >=50% threshold is met
-            $meetsThreshold = $annualFee <= 0 || ($newTotalPaid >= ($annualFee * 0.5));
-            if ($autoApprove && $meetsThreshold) {
-                $profileUpdates['status'] = 'approved';
-                $profileUpdates['is_active'] = true;
-            }
-
+            // Payment approval (level 2) only updates the money. Listing also needs the business's details
+            // approved (level 1); BusinessProfile::syncListing() applies the combined rule below.
             $profile->update($profileUpdates);
             $profile->refresh();
 
-            if (method_exists($profile, 'reevaluateFinancialHealth')) {
-                $profile->reevaluateFinancialHealth();
-                $profile->refresh();
+            // Constitution rules: allocate to subscription years (oldest arrears first), then
+            // re-evaluate standing so suspension/termination override the auto-approval above.
+            $standing = app(MembershipStandingService::class);
+            if ($subscriptionAmount > 0) {
+                $standing->applyPayment($profile, $subscriptionAmount);
             }
-
-            // Re-enforce approved status for verified online payments meeting threshold
-            if ($autoApprove && $meetsThreshold && $profile->status !== 'approved') {
-                $profile->update([
-                    'status' => 'approved',
-                    'is_active' => true,
-                ]);
-                $profile->refresh();
-            }
+            $profile = $standing->refresh($profile);
+            $profile->syncListing();
 
             // Settle linked invoice or oldest unpaid invoice(s) for this profile
             $invoice = $locked->invoice;
@@ -168,7 +161,8 @@ class PaymentSettlementService
             }
 
             if ($invoice) {
-                $invoiceStatus = ((float) $locked->amount >= (float) $invoice->amount || $newTotalPaid >= $annualFee)
+                $invoiceStatus = ((float) $locked->amount >= (float) $invoice->amount
+                        || ($newTotalPaid >= $annualFee && $profile->registration_outstanding <= 0))
                     ? 'Paid'
                     : 'Partially Paid';
 
@@ -183,14 +177,6 @@ class PaymentSettlementService
             $receiptPdfPath = $this->storePaymentReceiptPdf($profile, $locked->fresh());
             $locked->update(['receipt_pdf_path' => $receiptPdfPath]);
 
-            if (! $wasActive && $profile->is_active) {
-                event(new PaymentThresholdReached(
-                    $profile,
-                    (float) ($profile->payment_percentage ?? 100),
-                    (float) ($profile->total_paid ?? 0),
-                    (float) ($profile->annual_fee ?? 0),
-                ));
-            }
 
             return $locked->fresh();
         });
@@ -251,7 +237,7 @@ class PaymentSettlementService
      */
     public function rejectPayment(BusinessPayment $payment, string $reason, ?int $adminUserId = null): BusinessPayment
     {
-        return DB::transaction(function () use ($payment, $reason, $adminUserId) {
+        $rejected = DB::transaction(function () use ($payment, $reason, $adminUserId) {
             $payment->update([
                 'status' => 'rejected',
                 'rejection_reason' => $reason,
@@ -260,11 +246,24 @@ class PaymentSettlementService
             ]);
 
             if ($payment->invoice && $payment->invoice->status === 'Pending Verification') {
-                $payment->invoice->update(['status' => 'Unpaid']);
+                $payment->invoice->update([
+                    'status' => ((float) ($payment->profile?->total_paid ?? 0) + (float) ($payment->profile?->registration_fee_paid ?? 0)) > 0 ? 'Partially Paid' : 'Unpaid',
+                ]);
             }
 
             return $payment->fresh();
         });
+
+        $profile = $rejected->profile;
+        if ($profile && filled($profile->contact_email)) {
+            try {
+                Mail::to($profile->contact_email)->send(new \App\Mail\PaymentRejectedMail($profile, $rejected));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send payment rejection email', ['payment_id' => $rejected->id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        return $rejected;
     }
 
     public function storePaymentReceiptPdf(BusinessProfile $profile, BusinessPayment $payment): string
@@ -274,8 +273,10 @@ class PaymentSettlementService
             'payment' => $payment,
         ])->setPaper('a4', 'portrait');
 
+        // Private disk: receipts carry payer details, so they are served only through the
+        // authorised download route, never as a guessable public /storage URL.
         $relativePath = 'receipts/profile-' . $profile->id . '-payment-' . $payment->id . '.pdf';
-        Storage::disk('public')->put($relativePath, $pdf->output());
+        Storage::disk('local')->put($relativePath, $pdf->output());
 
         return $relativePath;
     }

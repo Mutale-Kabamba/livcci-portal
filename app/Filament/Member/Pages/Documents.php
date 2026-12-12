@@ -76,6 +76,7 @@ class Documents extends Page
         // 2. Payment Receipts
         $payments = BusinessPayment::with('profile')
             ->whereIn('profile_id', $profileIds)
+            ->where('status', 'verified')
             ->latest('payment_date')
             ->get();
 
@@ -121,7 +122,7 @@ class Documents extends Page
                     'business' => $profile->company_name,
                     'meta' => 'Submitted registration document',
                     'date' => $profile->created_at?->format('d M Y'),
-                    'url' => str_starts_with($path, 'http') || str_starts_with($path, '/') ? $path : Storage::disk('public')->url($path),
+                    'url' => \App\Support\PublicFile::url($path),
                     'badge_color' => 'gray',
                 ];
             }
@@ -142,7 +143,7 @@ class Documents extends Page
                 'business' => $doc->businessProfile?->company_name ?? 'Business',
                 'meta' => $doc->description ?: $doc->category,
                 'date' => ($doc->document_date ?? $doc->created_at)?->format('d M Y'),
-                'url' => Storage::disk('public')->url($doc->file_path),
+                'url' => \App\Support\PublicFile::url($doc->file_path),
                 'badge_color' => match ($doc->category) {
                     'Invoice' => 'info',
                     'Receipt' => 'success',
