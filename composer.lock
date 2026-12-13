@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "348167add755ec695f984be066d1fd33",
+    "content-hash": "9ebd21d5f7f692bd1b52ac2bdef3a537",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -9006,6 +9006,75 @@
                 }
             ],
             "time": "2026-11-12T10:19:45+00:00"
+        },
+        {
+            "name": "thinker/laravel-job-module",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Mutale-Kabamba/laravel-job-module",
+                "reference": "dff2ee161ac4eea5ab92b92b3884ef546cf870a7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Mutale-Kabamba/laravel-job-module/zipball/dff2ee161ac4eea5ab92b92b3884ef546cf870a7",
+                "reference": "dff2ee161ac4eea5ab92b92b3884ef546cf870a7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-zip": "*",
+                "illuminate/database": "^11.0|^12.0",
+                "illuminate/http": "^11.0|^12.0",
+                "illuminate/mail": "^11.0|^12.0",
+                "illuminate/notifications": "^11.0|^12.0",
+                "illuminate/support": "^11.0|^12.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "livewire/livewire": "^3.6|^4.0",
+                "orchestra/testbench": "^9.0|^10.0",
+                "phpunit/phpunit": "^10.5|^11.0"
+            },
+            "suggest": {
+                "filament/filament": "Required for the optional Filament plugin (admin and employer panels).",
+                "livewire/livewire": "Required for the optional apply form and tracker components (^3.0|^4.0)."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Thinker\\JobModule\\JobModuleServiceProvider"
+                    ],
+                    "aliases": {
+                        "JobModule": "Thinker\\JobModule\\Facades\\JobModule"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Thinker\\JobModule\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Thinker\\JobModule\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "A reusable opportunities and job board for Laravel: listings with admin approval, custom application forms with document uploads, an applicant inbox, multi-round interviews, reference-code tracking and notifications.",
+            "homepage": "https://github.com/Mutale-Kabamba/laravel-job-module",
+            "keywords": [
+                "applications",
+                "filament",
+                "job-board",
+                "jobs",
+                "laravel",
+                "livewire",
+                "recruitment"
+            ],
+            "time": "2026-12-13T19:20:01+00:00"
         },
         {
             "name": "tightenco/ziggy",

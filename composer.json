@@ -14,6 +14,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.25",
         "laravel/tinker": "^2.10.1",
+        "thinker/laravel-job-module": "^1.0",
         "tightenco/ziggy": "^2.0"
     },
     "require-dev": {
@@ -90,5 +91,12 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": {
+        "job-module": {
+            "type": "vcs",
+            "url": "https://github.com/Mutale-Kabamba/laravel-job-module",
+            "no-api": true
+        }
+    }
 }
