@@ -28,7 +28,13 @@ const nav = [
         ],
     },
     { key: 'membership', label: 'Membership', route: 'membership' },
-    { key: 'news', label: 'News & Events', route: 'news' },
+    {
+        key: 'news', label: 'News & Events', route: 'news',
+        children: [
+            { key: 'news', label: 'News', route: 'news', hint: 'Updates and the calendar' },
+            { key: 'events', label: 'Events & tickets', route: 'events.index', hint: 'Register for chamber events' },
+        ],
+    },
     {
         key: 'publications', label: 'Publications', route: 'publications',
         children: [
@@ -39,7 +45,7 @@ const nav = [
     { key: 'contact', label: 'Contact', route: 'contact' },
 ];
 // Which top-level item a page belongs to (for the underline).
-const sectionOf = { leadership: 'about', sectors: 'about', 'strategic-goals': 'about', opportunities: 'publications' };
+const sectionOf = { leadership: 'about', sectors: 'about', 'strategic-goals': 'about', opportunities: 'publications', events: 'news' };
 const current = computed(() => sectionOf[props.active] ?? props.active);
 
 const scrolled = ref(false);

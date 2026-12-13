@@ -8,8 +8,13 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
-    public function show(ChamberEvent $event): Response
+    public function show(ChamberEvent $event): Response|\Illuminate\Http\RedirectResponse
     {
+        // Chamber and partner events have their own page (agenda, tickets, registration).
+        if ($event->isEvent()) {
+            return redirect()->route('events.show', $event->slug);
+        }
+
         $related = ChamberEvent::query()
             ->whereKeyNot($event->id)
             ->orderByRaw('CASE WHEN type = ? THEN 0 ELSE 1 END', [$event->type])

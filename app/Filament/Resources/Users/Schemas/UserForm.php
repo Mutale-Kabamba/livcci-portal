@@ -18,6 +18,9 @@ class UserForm
         'finance_officer' => 'Finance Officer',
         'media_officer' => 'Media & Communication',
         'secretariat' => 'Secretariat',
+        'events_manager' => 'Events Manager',
+        // Sees only the events they are assigned to (front desk / check-in).
+        'event_staff' => 'Event Staff',
     ];
 
     public static function configure(Schema $schema): Schema

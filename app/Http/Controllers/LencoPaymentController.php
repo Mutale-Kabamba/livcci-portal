@@ -238,6 +238,17 @@ class LencoPaymentController extends Controller
             return response()->json(['status' => 'ignored']);
         }
 
+        // Event tickets (references EVT-…) are settled by the events module, not as membership payments.
+        if (str_starts_with($reference, 'EVT-')) {
+            $order = \App\Models\EventOrder::where('gateway_reference', $reference)->first();
+            if (! $order) {
+                return response()->json(['status' => 'not_found']);
+            }
+            $result = app(\App\Services\Events\EventPaymentService::class)->confirmOnline($order, $payload);
+
+            return response()->json(['status' => $result['ok'] ? 'ok' : 'pending']);
+        }
+
         $payment = BusinessPayment::where('gateway_reference', $reference)->first();
         if (! $payment) {
             $intent = Cache::get('lenco_intent:' . $reference);

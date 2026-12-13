@@ -84,11 +84,12 @@ class ChamberEventResource extends Resource
             ])
             ->recordActions([
                 Action::make('openLink')
-                    ->label('Event Details')
+                    ->label(fn (ChamberEvent $record): string => $record->isRsvpOpen() ? 'Get tickets' : 'Event Details')
                     ->button()
-                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                    ->visible(fn (ChamberEvent $record): bool => ! blank($record->external_link))
-                    ->url(fn (ChamberEvent $record): string => (string) $record->external_link)
+                    ->color(fn (ChamberEvent $record): string => $record->isRsvpOpen() ? 'primary' : 'gray')
+                    ->icon(fn (ChamberEvent $record) => $record->isRsvpOpen() ? Heroicon::OutlinedTicket : Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->visible(fn (ChamberEvent $record): bool => $record->isEvent() || ! blank($record->external_link))
+                    ->url(fn (ChamberEvent $record): string => $record->isEvent() ? $record->publicUrl() : (string) $record->external_link)
                     ->openUrlInNewTab(),
             ]);
     }

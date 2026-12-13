@@ -98,6 +98,8 @@ class AppServiceProvider extends ServiceProvider
             return $user->isSuperAdmin();
         });
 
+        $this->defineEventGates();
+
         Event::listen(
             PaymentThresholdReached::class,
             ActivateBusinessProfileAndNotifyMember::class,
@@ -142,6 +144,34 @@ class AppServiceProvider extends ServiceProvider
      * Opportunities (jobs, internships, scholarships...) run on thinker/laravel-job-module.
      * Members with a business post listings; admins approve them in the admin panel.
      */
+    /**
+     * Events: the global "Events manager" role (and super admins) run every event; anyone else works only
+     * on the events they are assigned to, as event manager, front desk (payments + check-in) or check-in.
+     */
+    private function defineEventGates(): void
+    {
+        $staffRole = function (User $user, \App\Models\ChamberEvent $event): ?string {
+            return \App\Models\EventStaff::where('chamber_event_id', $event->id)->where('user_id', $user->id)->value('role');
+        };
+
+        Gate::define('manage_events', fn (User $user): bool => $user->is_admin
+            && ($user->isSuperAdmin() || $user->hasAnyRole(['events', 'events_manager'])));
+
+        Gate::define('manage_event', fn (User $user, \App\Models\ChamberEvent $event): bool => Gate::forUser($user)->allows('manage_events')
+            || ($user->is_admin && $staffRole($user, $event) === \App\Models\EventStaff::MANAGER));
+
+        Gate::define('take_event_payments', fn (User $user, \App\Models\ChamberEvent $event): bool => Gate::forUser($user)->allows('manage_event', $event)
+            || ($user->is_admin && $user->hasAnyRole(['finance', 'finance_officer']))
+            || ($user->is_admin && $staffRole($user, $event) === \App\Models\EventStaff::FRONT_DESK));
+
+        Gate::define('check_in_event', fn (User $user, \App\Models\ChamberEvent $event): bool => Gate::forUser($user)->allows('take_event_payments', $event)
+            || ($user->is_admin && $staffRole($user, $event) === \App\Models\EventStaff::CHECK_IN));
+
+        // Posting news and events (the content side) stays with media and events staff.
+        Gate::define('edit_events', fn (User $user): bool => Gate::forUser($user)->allows('manage_events')
+            || Gate::forUser($user)->allows('manage_content'));
+    }
+
     private function configureJobModule(): void
     {
         $jobs = app(\Thinker\JobModule\JobModule::class);

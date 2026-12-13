@@ -38,6 +38,7 @@ const quickLinks = [
     { label: 'Member Directory', route: 'directory.index' },
     { label: 'Membership', route: 'membership' },
     { label: 'Publications', route: 'publications' },
+    { label: 'Events', route: 'events.index' },
     { label: 'Opportunities', route: 'opportunities.index' },
     { label: 'Contact Us', route: 'contact' },
     { label: 'Join the Chamber', route: 'application.create' },

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\LencoPaymentController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OpportunityController;
@@ -25,6 +26,22 @@ Route::get('/opportunities', [OpportunityController::class, 'index'])->name('opp
 Route::get('/opportunities/track', [OpportunityController::class, 'track'])->middleware('throttle:20,1')->name('opportunities.track');
 Route::get('/opportunities/{slug}', [OpportunityController::class, 'show'])->name('opportunities.show');
 Route::post('/opportunities/{slug}/apply', [OpportunityController::class, 'apply'])->middleware('throttle:10,1')->name('opportunities.apply');
+// Events: RSVP, tickets and the door check. Order pages are reached through signed links (no account needed).
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/t/{token}', [EventController::class, 'verify'])->middleware('throttle:60,1')->name('events.ticket.verify');
+Route::post('/events/t/{token}/check-in', [EventController::class, 'checkIn'])->middleware(['auth', 'throttle:120,1'])->name('events.ticket.check-in');
+Route::middleware('signed')->group(function () {
+    Route::get('/events/orders/{order}', [EventController::class, 'order'])->name('events.order');
+    Route::get('/events/orders/{order}/tickets.pdf', [EventController::class, 'ticketsPdf'])->name('events.order.tickets');
+    Route::get('/events/orders/{order}/receipt.pdf', [EventController::class, 'receiptPdf'])->name('events.order.receipt');
+    Route::post('/events/orders/{order}/resend', [EventController::class, 'resend'])->middleware('throttle:5,10')->name('events.order.resend');
+    Route::post('/events/orders/{order}/pay', [EventController::class, 'payInitiate'])->middleware('throttle:20,1')->name('events.order.pay');
+    Route::post('/events/orders/{order}/pay/verify', [EventController::class, 'payVerify'])->middleware('throttle:30,1')->name('events.order.pay.verify');
+});
+Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.show');
+Route::get('/events/{slug}/calendar.ics', [EventController::class, 'calendar'])->name('events.calendar');
+Route::post('/events/{slug}/register', [EventController::class, 'register'])->middleware('throttle:10,1')->name('events.register');
+Route::post('/events/{slug}/interest', [EventController::class, 'interest'])->middleware('throttle:10,1')->name('events.interest');
 Route::get('/directory', [BusinessProfileController::class, 'index'])->name('directory.index');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,10')->name('contact.store');
@@ -51,6 +68,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');
     Route::post('/dashboard/payments/lenco/abandon', [LencoPaymentController::class, 'abandon'])->name('payments.lenco.abandon');
     Route::post('/dashboard/payments/bank-deposit', [LencoPaymentController::class, 'submitBankDeposit'])->name('payments.bank-deposit');
+
+    Route::get('/event-desk/tickets/{ticket}/print', [EventController::class, 'adminTicketPdf'])->name('events.admin.ticket-pdf');
+    Route::get('/my-tickets/{order}', [EventController::class, 'memberOrder'])->name('events.member.order');
 });
 
 Route::get('/directory/{profile:slug}', [BusinessProfileController::class, 'show'])->name('directory.show');

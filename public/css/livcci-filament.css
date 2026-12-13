@@ -1691,3 +1691,30 @@ a.liv-doc-tile:hover {
 .jm-details p, .jm-details h3, .jm-details dl, .jm-details dd, .jm-details ul, .jm-details ol { margin: 0; }
 .jm-files, .jm-rounds { list-style: none; padding-left: 0; }
 .jm-chip-link, .jm-btn { text-decoration: none; }
+
+/* ── Event check-in screen ─────────────────────────────── */
+.livcci-checkin { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.livcci-checkin__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--livcci-navy, #1D2A68); color: #fff; }
+.livcci-checkin__count { font-size: 28px; line-height: 1; margin: 0; }
+.livcci-checkin__count strong { font-size: 40px; }
+.livcci-checkin__bar .livcci-checkin__muted { color: rgba(255,255,255,.75); }
+.livcci-checkin__muted { font-size: 13px; color: #6b7280; margin: 0; }
+.livcci-checkin__form { display: flex; gap: 8px; }
+.livcci-checkin__input { flex: 1; height: 56px; padding: 0 16px; font-size: 20px; font-family: ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; border: 2px solid #d1d5db; border-radius: 12px; background: #fff; color: #111827; }
+.livcci-checkin__input:focus { outline: none; border-color: #1876c3; box-shadow: 0 0 0 3px rgba(24,118,195,.2); }
+.livcci-checkin__go { height: 56px; padding: 0 22px; border-radius: 12px; background: #059669; color: #fff; font-weight: 700; font-size: 16px; border: 0; cursor: pointer; }
+.livcci-checkin__go:hover { background: #047857; }
+.livcci-checkin__camera { display: flex; flex-direction: column; gap: 10px; }
+.livcci-checkin__cam-btn { height: 48px; border-radius: 12px; border: 2px dashed #1876c3; color: #1876c3; background: #fff; font-weight: 700; cursor: pointer; }
+.livcci-checkin__video { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 4 / 3; object-fit: cover; }
+.livcci-checkin__hint { text-align: center; }
+.livcci-checkin__result { border-radius: 16px; padding: 22px; text-align: center; color: #fff; animation: livcci-pop .25s ease-out; }
+.livcci-checkin__result p { margin: 0; }
+.livcci-checkin__result--ok { background: #059669; }
+.livcci-checkin__result--warn { background: #d97706; }
+.livcci-checkin__result--bad { background: #dc2626; }
+.livcci-checkin__state { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.livcci-checkin__name { font-size: 30px; font-weight: 800; margin: 6px 0 4px !important; line-height: 1.15; }
+.livcci-checkin__msg { margin-top: 8px !important; opacity: .9; }
+@keyframes livcci-pop { from { transform: scale(.96); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.dark .livcci-checkin__input, .dark .livcci-checkin__cam-btn { background: #111827; color: #f9fafb; border-color: #374151; }

@@ -160,7 +160,99 @@ class LiveDemoSeeder extends Seeder
             ChamberEvent::firstOrCreate(['title' => $event['title']], $event);
         }
 
-        $this->command?->info('News, workshop, expo and meeting ready.');
+        $this->seedRsvp();
+
+        $this->command?->info('News, workshop, expo, meeting and a partner forum ready (with RSVP and tickets).');
+    }
+
+    /**
+     * Turn the sample events into RSVP events once: a paid public expo with free member seats,
+     * a members-only workshop with a waitlist, a paid-up members meeting, and a partner forum.
+     */
+    private function seedRsvp(): void
+    {
+        $at = fn (?\Carbon\CarbonInterface $day, string $time) => $day
+            ? \Illuminate\Support\Carbon::parse($day->toDateString() . ' ' . $time, ChamberEvent::TZ)->utc()
+            : null;
+
+        $upgrade = function (string $title, array $attrs, array $types, array $agenda = []) use ($at): void {
+            $event = ChamberEvent::where('title', $title)->first();
+            if (! $event || $event->kind !== ChamberEvent::KIND_NEWS) {
+                return; // already set up (or removed by the chamber)
+            }
+
+            [$start, $end] = [$attrs['_start'] ?? '09:00', $attrs['_end'] ?? '13:00'];
+            unset($attrs['_start'], $attrs['_end']);
+            $day = $event->event_date;
+
+            $event->fill($attrs + [
+                'kind' => ChamberEvent::KIND_CHAMBER,
+                'starts_at' => $at($day, $start),
+                'ends_at' => $at($event->event_end_date ?? $day, $end),
+                'rsvp_status' => ChamberEvent::RSVP_OPEN,
+            ])->save();
+
+            foreach ($types as $i => $type) {
+                $event->ticketTypes()->create($type + ['sort' => $i]);
+            }
+            foreach ($agenda as $i => [$time, $item, $speaker]) {
+                $event->sessions()->create(['starts_at' => $at($day, $time), 'title' => $item, 'speaker' => $speaker, 'sort' => $i]);
+            }
+        };
+
+        $upgrade('Livingstone Business Expo ' . now()->addMonths(2)->year, [
+            '_start' => '09:00', '_end' => '17:00',
+            'venue' => 'Livingstone Civic Centre Grounds',
+            'audience' => ChamberEvent::AUDIENCE_PUBLIC,
+            'capacity' => 500,
+            'per_business_limit' => 2,
+        ], [
+            ['name' => 'Visitor pass', 'price' => 50, 'description' => 'Entry for all three days'],
+            ['name' => 'Member delegate', 'price' => 0, 'audience_restriction' => 'members', 'description' => 'Two free passes per member business'],
+            ['name' => 'Exhibitor stand (3 x 3 m)', 'price' => 1500, 'quantity' => 40],
+        ], [
+            ['09:00', 'Official opening', 'LiVCCI President'],
+            ['10:30', 'B2B matchmaking sessions', null],
+            ['14:00', 'Tourism investment panel', 'Zambia Tourism Agency'],
+        ]);
+
+        $upgrade('MSME Financial Management Workshop', [
+            '_start' => '08:30', '_end' => '12:30',
+            'venue' => 'LiVCCI Boardroom, Old Civic Centre',
+            'audience' => ChamberEvent::AUDIENCE_MEMBERS,
+            'capacity' => 40,
+            'waitlist_enabled' => true,
+            'per_business_limit' => 3,
+        ], [
+            ['name' => 'Member seat', 'price' => 0],
+        ], [
+            ['08:30', 'Bookkeeping basics', null],
+            ['10:00', 'Cash flow for small businesses', null],
+            ['11:30', 'Getting ready for business finance', null],
+        ]);
+
+        $upgrade('Quarterly General Members Meeting', [
+            '_start' => '14:00', '_end' => '16:30',
+            'venue' => 'LiVCCI Boardroom, Old Civic Centre',
+            'audience' => ChamberEvent::AUDIENCE_SELECTED,
+            'require_good_standing' => true,
+        ], [
+            ['name' => 'Member representative', 'price' => 0],
+        ]);
+
+        $forumDay = now()->addWeeks(6)->startOfWeek()->addDays(1);
+        ChamberEvent::firstOrCreate(['title' => 'Southern Province Tourism Investment Forum'], [
+            'type' => 'Forum',
+            'kind' => ChamberEvent::KIND_PARTNER,
+            'starts_at' => $at($forumDay, '08:30'),
+            'ends_at' => $at($forumDay, '16:00'),
+            'venue' => 'Avani Victoria Falls Resort',
+            'description' => "Investors, operators and government meet to discuss tourism projects in the Southern Province.\n\nOrganised by the Zambia Development Agency. LiVCCI members are encouraged to attend.",
+            'image_url' => 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1600&q=80',
+            'partner_name' => 'Zambia Development Agency',
+            'partner_registration_url' => 'https://www.zda.org.zm/',
+            'partner_contact' => 'info@zda.org.zm',
+        ]);
     }
 
     /**

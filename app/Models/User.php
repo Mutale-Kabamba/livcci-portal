@@ -63,6 +63,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'secretariat' => 'Secretariat',
         'finance' => 'Finance officer',
         'media' => 'Media & communications',
+        'events' => 'Events manager',
         'member' => 'Member',
     ];
 

@@ -30,6 +30,7 @@ class UsersTable
                         'finance', 'finance_officer' => 'success',
                         'media', 'media_officer', 'media_communication' => 'info',
                         'secretariat' => 'warning',
+                        'events', 'events_manager', 'event_staff' => 'primary',
                         default => 'gray',
                     })
                     ->placeholder('Member'),

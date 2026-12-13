@@ -26,3 +26,12 @@ Schedule::command('membership:enforce-standing')->dailyAt('06:00')->name('member
 
 // Online payments: confirm checkouts whose browser never reported back (closed tab, dropped connection).
 Schedule::command('payments:reconcile-lenco')->everyTenMinutes()->name('payments:reconcile-lenco')->withoutOverlapping();
+
+// Events: free seats held by unpaid bookings, and send day-before reminders.
+Schedule::call(function () {
+    app(\App\Services\Events\EventPaymentService::class)->expireStale();
+})->everyFiveMinutes()->name('events:expire-holds')->withoutOverlapping();
+
+Schedule::call(function () {
+    app(\App\Services\Events\EventReminderService::class)->sendDayBefore();
+})->dailyAt('09:00')->name('events:reminders')->withoutOverlapping();

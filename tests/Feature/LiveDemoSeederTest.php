@@ -38,7 +38,15 @@ class LiveDemoSeederTest extends TestCase
         $this->assertSame(count($sectors), BusinessProfile::count());
         $this->assertEqualsCanonicalizing($sectors, BusinessProfile::pluck('industry_sector')->all());
 
-        $this->assertEqualsCanonicalizing(['Expo', 'Workshop', 'Meeting', 'News'], ChamberEvent::pluck('type')->all());
+        $this->assertEqualsCanonicalizing(['Expo', 'Workshop', 'Meeting', 'News', 'Forum'], ChamberEvent::pluck('type')->all());
+        $this->assertSame(3, ChamberEvent::where('kind', ChamberEvent::KIND_CHAMBER)->count());
+        $this->assertSame(1, ChamberEvent::where('kind', ChamberEvent::KIND_PARTNER)->count());
+        $this->assertSame(5, \App\Models\EventTicketType::count(), 'ticket types are created once');
+        $this->get('/events')->assertOk();
+        foreach (ChamberEvent::events()->get() as $event) {
+            $this->get('/events/' . $event->slug)->assertOk();
+        }
+        $this->assertTrue(ChamberEvent::where('type', 'Expo')->first()->isRsvpOpen());
         $jobs = JobListing::published()->get();
         $this->assertEqualsCanonicalizing(['Front Office Supervisor', 'Licensed Tour Guide (Seasonal)'], $jobs->pluck('title')->all());
         foreach ($jobs as $job) {
