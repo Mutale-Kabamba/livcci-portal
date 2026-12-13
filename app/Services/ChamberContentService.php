@@ -9,6 +9,7 @@ use App\Models\PortalDocument;
 use App\Models\Setting;
 use App\Models\SiteContent;
 use App\Models\StrategicPillar;
+use App\Support\StrategicPlanDefaults;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -48,9 +49,17 @@ class ChamberContentService
 
     public function pillars(): array
     {
-        return Cache::rememberForever('chamber.pillars', fn () => StrategicPillar::active()->get()
-            ->map(fn (StrategicPillar $p) => $this->presentPillar($p))
-            ->all());
+        return Cache::rememberForever('chamber.pillars', function () {
+            // Until an admin has added any pillars (e.g. a fresh, unseeded database),
+            // show the plan's own pillars so the Strategic Plan pages are never empty.
+            $pillars = StrategicPillar::exists()
+                ? StrategicPillar::active()->get()
+                : collect(StrategicPlanDefaults::pillars())
+                    ->map(fn (array $attributes) => new StrategicPillar($attributes))
+                    ->sortBy([['is_cross_cutting', 'asc'], ['sort', 'asc'], ['number', 'asc']]);
+
+            return $pillars->map(fn (StrategicPillar $p) => $this->presentPillar($p))->values()->all();
+        });
     }
 
     public function pillar(string $slug): ?array
