@@ -24,7 +24,7 @@ class BoardMember extends Model
     ];
 
     protected $fillable = [
-        'name', 'position', 'portfolio', 'gender', 'contact', 'photo_url',
+        'name', 'position', 'portfolio', 'bio', 'gender', 'contact', 'photo_url',
         'term_start', 'term_end', 'user_id', 'sort', 'is_active',
     ];
 

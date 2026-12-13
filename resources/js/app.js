@@ -1,12 +1,22 @@
 import '../css/app.css';
 import './bootstrap';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+// A link that lands on a non-Inertia page (e.g. the Filament portal after a redirect) would
+// otherwise open inside a modal. Load that page normally instead.
+router.on('invalid', (event) => {
+    const url = event.detail.response?.request?.responseURL;
+    if (url) {
+        event.preventDefault();
+        window.location.href = url;
+    }
+});
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

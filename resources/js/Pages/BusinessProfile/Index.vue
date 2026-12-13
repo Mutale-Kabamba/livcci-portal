@@ -1,4 +1,8 @@
 <script setup>
+import SiteHeader from '@/Components/Site/SiteHeader.vue';
+import SiteFooter from '@/Components/Site/SiteFooter.vue';
+import JoinBand from '@/Components/Site/JoinBand.vue';
+import PageHeader from '@/Components/Site/PageHeader.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
@@ -305,258 +309,106 @@ onUnmounted(() => {
         </div>
     </div>
 
-    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
-        <!-- Navigation -->
-        <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-20 items-center">
-                    <div class="flex-shrink-0 flex items-center gap-3">
-                        <Link href="/">
-                            <img src="/images/logo.png" alt="LiVCCI Logo" class="h-16 w-auto object-contain">
-                        </Link>
-                    </div>
+    <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
+        <SiteHeader active="directory" />
 
-                    <div class="hidden md:flex space-x-8 items-center">
-                        <Link href="/" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Home</Link>
-                        <Link :href="route('about')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">About Us</Link>
-                        <Link :href="route('sectors')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Sectors</Link>
-                        <Link :href="route('news')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">News & Events</Link>
-                        <Link :href="route('directory.index')" class="text-sm font-bold text-[#1876C3] border-b-2 border-[#1876C3] pb-1">Member Directory</Link>
-                        
-                        <!-- More Dropdown -->
-                        <div class="relative group">
-                            <button class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors flex items-center gap-1">
-                                More
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-                                </svg>
-                            </button>
-                            <div class="absolute left-0 mt-0 w-48 bg-white shadow-lg rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-100">
-                                <Link :href="route('leadership')" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1876C3] transition-colors">Leadership</Link>
-                                <Link :href="route('membership')" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1876C3] transition-colors border-t border-gray-100">Membership</Link>
-                                <Link :href="route('strategic-goals')" class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#1876C3] transition-colors border-t border-gray-100">Strategic Goals</Link>
-                            </div>
+        <PageHeader eyebrow="Connect & Collaborate" title="Member Directory"
+                    description="Browse and connect with our chamber members across various sectors. Find the businesses and services you need to grow.">
+            <div class="mt-8 flex max-w-2xl items-center gap-3 rounded-lg border border-site-line bg-site-canvas px-4 focus-within:border-site-blue">
+                <svg class="h-5 w-5 shrink-0 text-site-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                <input v-model="searchQuery" type="search" placeholder="Search by company name or keyword..."
+                       class="h-12 w-full border-0 bg-transparent p-0 text-site-ink placeholder:text-site-muted focus:ring-0">
+            </div>
+        </PageHeader>
+
+        <section class="py-10 md:py-14">
+            <div class="site-container grid gap-8 lg:grid-cols-[15rem_1fr]">
+                <!-- FILTERS -->
+                <aside class="lg:sticky lg:top-24 lg:self-start">
+                    <div class="rounded-lg border border-site-line bg-white p-5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display text-base font-semibold">Filter members</h2>
+                            <button v-if="selectedCategories.length || selectedSectors.length" type="button"
+                                    class="text-xs font-semibold text-site-blue hover:underline"
+                                    @click="selectedCategories = []; selectedSectors = []">Clear</button>
                         </div>
-                    </div>
 
-                    <div class="flex items-center space-x-4">
-                        <Link :href="route('login')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] hidden sm:block">Member Login</Link>
-                        <Link :href="route('application.create')" class="bg-[#1876C3] text-white text-sm font-bold py-2.5 px-5 rounded-md hover:bg-[#1460A0] shadow-md transition-colors">
-                            Join Chamber
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <!-- HERO SECTION -->
-        <div class="relative bg-[#1D2A68] overflow-hidden h-96 sm:h-[500px]" data-scroll>
-            <div class="absolute inset-0">
-                <img 
-                    src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80" 
-                    class="w-full h-full object-cover opacity-25 mix-blend-overlay" 
-                    alt="Member Directory"
-                >
-                <div class="absolute inset-0 bg-gradient-to-r from-[#1D2A68] to-[#1D2A68]/70 mix-blend-multiply"></div>
-            </div>
-            
-            <div class="relative max-w-7xl mx-auto py-16 px-4 sm:py-24 sm:px-6 lg:px-8 flex flex-col justify-center h-full opacity-0 translate-y-10 transition-all duration-700 animate-in">
-                <span class="px-3 py-1 rounded-full bg-[#1876C3]/40 text-[#F6EED8] text-sm font-semibold tracking-wide border border-[#1876C3] mb-4 inline-block w-fit">
-                    Connect & Collaborate
-                </span>
-                <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl max-w-3xl leading-tight">
-                    Member Directory
-                </h1>
-                <p class="mt-6 text-xl text-blue-100 max-w-2xl">
-                    Browse and connect with our chamber members across various sectors. Find the businesses and services you need to grow.
-                </p>
-            </div>
-        </div>
-
-        <div class="max-w-7xl mx-auto py-10 px-4">
-            <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Left Sidebar - Filter Panel -->
-                <div class="lg:w-64 flex-shrink-0">
-                    <div class="sticky top-24 bg-[#F5E6D3] p-6 rounded-lg shadow-md">
-                        <h3 class="text-lg font-bold text-[#1D2A68] mb-4">Filter Members</h3>
-                        
-                        <div>
-                            <h4 class="font-semibold text-[#1D2A68] mb-3 text-sm">Filter by Membership Type</h4>
-                            <div class="space-y-2 max-h-96 overflow-y-auto">
-                                <label v-for="category in categories" :key="category" class="flex items-center gap-2 cursor-pointer">
-                                    <input 
-                                        type="checkbox" 
-                                        :checked="selectedCategories.includes(category)"
-                                        @change="toggleCategory(category)"
-                                        class="w-4 h-4 text-[#1876C3] rounded focus:ring-[#1876C3]"
-                                    >
-                                    <span class="text-sm text-[#1D2A68]">{{ category }}</span>
+                        <div v-if="categories.length" class="mt-5">
+                            <p class="eyebrow text-site-muted">Membership type</p>
+                            <div class="mt-3 space-y-2">
+                                <label v-for="category in categories" :key="category" class="flex cursor-pointer items-center gap-2.5 text-sm">
+                                    <input type="checkbox" :checked="selectedCategories.includes(category)" @change="toggleCategory(category)"
+                                           class="h-4 w-4 rounded border-site-line text-site-blue focus:ring-site-blue">
+                                    {{ category }}
                                 </label>
                             </div>
                         </div>
 
-                        <div class="mt-6">
-                            <h4 class="font-semibold text-[#1D2A68] mb-3 text-sm">Filter by Sector</h4>
-                            <div class="space-y-2 max-h-80 overflow-y-auto">
-                                <label v-for="sector in sectors" :key="sector" class="flex items-center gap-2 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        :checked="selectedSectors.includes(sector)"
-                                        @change="toggleSector(sector)"
-                                        class="w-4 h-4 text-[#1876C3] rounded focus:ring-[#1876C3]"
-                                    >
-                                    <span class="text-sm text-[#1D2A68]">{{ sector }}</span>
+                        <div class="mt-6 border-t border-site-line pt-5">
+                            <p class="eyebrow text-site-muted">Sector</p>
+                            <div class="mt-3 space-y-2">
+                                <label v-for="sector in sectors" :key="sector" class="flex cursor-pointer items-center gap-2.5 text-sm">
+                                    <input type="checkbox" :checked="selectedSectors.includes(sector)" @change="toggleSector(sector)"
+                                           class="h-4 w-4 rounded border-site-line text-site-blue focus:ring-site-blue">
+                                    {{ sector }}
                                 </label>
                             </div>
                         </div>
                     </div>
-                </div>
+                </aside>
 
-                <!-- Main Content - Grid of Cards -->
-                <div class="flex-1">
-                    <!-- Search Bar -->
-                    <div class="mb-8">
-                        <input 
-                            v-model="searchQuery" 
-                            type="text" 
-                            placeholder="Search by company name or keyword..." 
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:border-[#1876C3] focus:ring-2 focus:ring-[#1876C3] outline-none"
-                        >
+                <!-- RESULTS -->
+                <div>
+                    <p class="text-sm text-site-muted">
+                        Showing <span class="font-semibold text-site-ink">{{ filteredProfiles.length }}</span>
+                        of {{ profiles.length }} {{ profiles.length === 1 ? 'member' : 'members' }}
+                    </p>
+
+                    <div v-if="filteredProfiles.length === 0" class="mt-6 rounded-lg border border-dashed border-site-line bg-white px-6 py-16 text-center">
+                        <p class="font-display text-lg font-semibold">No matching businesses found.</p>
+                        <p class="mt-2 text-sm text-site-muted">Try adjusting your filters or search terms.</p>
                     </div>
 
-                    <!-- No Results Message -->
-                    <div v-if="filteredProfiles.length === 0" class="text-center py-12">
-                        <p class="text-lg text-gray-500">No matching businesses found.</p>
-                        <p class="text-sm text-gray-400 mt-2">Try adjusting your filters or search terms.</p>
-                    </div>
-
-                    <!-- Grid of Member Cards -->
-                    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <div 
-                            v-for="profile in filteredProfiles" 
-                            :key="profile.id"
-                            class="bg-white rounded-lg border-2 border-gray-300 overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                        >
-                            <!-- Company Logo -->
-                            <div class="h-40 bg-gray-100 flex items-center justify-center overflow-hidden">
-                                <img 
-                                    :src="getCompanyLogo(profile)" 
-                                    :alt="profile.company_name"
-                                    @error="onLogoError"
-                                    class="w-full h-full object-contain p-4"
-                                >
-                            </div>
-
-                            <!-- Card Content -->
-                            <div class="p-5">
-                                <h3 class="text-lg font-bold text-[#1D2A68] mb-2">{{ profile.company_name }}</h3>
-                                <p class="text-sm text-gray-600 mb-4 line-clamp-3">{{ getCompanyDescription(profile) }}</p>
-                                
-                                <!-- Membership Type Badge -->
-                                <div v-if="typeOf(profile)" class="bg-[#F4B223] text-black font-bold py-2 px-3 rounded text-center text-xs">
-                                    MEMBERSHIP TYPE: {{ typeOf(profile) }}
+                    <div v-else class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <article v-for="profile in filteredProfiles" :key="profile.id"
+                                 class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
+                            <Link :href="route('directory.show', profile.slug || profile.id)" class="flex h-36 items-center justify-center border-b border-site-line bg-site-canvas">
+                                <img :src="getCompanyLogo(profile)" :alt="profile.company_name" @error="onLogoError"
+                                     class="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-105">
+                            </Link>
+                            <div class="flex flex-1 flex-col p-5">
+                                <div class="flex flex-wrap gap-2">
+                                    <span v-if="typeOf(profile)" class="rounded-base bg-site-cream px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-site-navy">{{ typeOf(profile) }}</span>
+                                    <span v-if="profile.industry_sector" class="rounded-base bg-site-canvas px-2 py-0.5 text-[11px] font-semibold text-site-muted">{{ profile.industry_sector }}</span>
                                 </div>
+                                <h3 class="mt-3 font-display text-lg font-semibold leading-snug">
+                                    <Link :href="route('directory.show', profile.slug || profile.id)" class="hover:text-site-blue">{{ profile.company_name }}</Link>
+                                </h3>
+                                <p class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-site-muted">{{ getCompanyDescription(profile) }}</p>
 
-                                <div v-if="getSocialLinks(profile).length" class="mt-3 flex items-center gap-2">
-                                    <a
-                                        v-for="social in getSocialLinks(profile)"
-                                        :key="social.platform"
-                                        :href="social.url"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        :title="social.label"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 bg-gray-50 text-[#1D2A68] transition-all duration-300"
-                                        :class="social.hoverClass"
-                                    >
-                                        <FontAwesomeIcon :icon="social.icon" class="h-4 w-4" />
+                                <div v-if="getSocialLinks(profile).length" class="mt-4 flex items-center gap-2">
+                                    <a v-for="social in getSocialLinks(profile)" :key="social.platform" :href="social.url"
+                                       target="_blank" rel="noopener noreferrer" :title="social.label"
+                                       class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-site-line text-site-navy transition-all duration-300"
+                                       :class="social.hoverClass">
+                                        <FontAwesomeIcon :icon="social.icon" class="h-3.5 w-3.5" />
                                     </a>
                                 </div>
 
-                                <!-- Contact Button -->
-                                <a 
-                                    v-if="profile.contact_email"
-                                    :href="'mailto:' + profile.contact_email" 
-                                    class="mt-4 w-full inline-block bg-[#1876C3] hover:bg-[#1460A0] text-white font-semibold py-2 rounded text-center text-sm transition-colors"
-                                >
-                                    Contact
-                                </a>
+                                <div class="mt-5 flex gap-2 border-t border-site-line pt-4">
+                                    <Link :href="route('directory.show', profile.slug || profile.id)" class="site-btn-primary !h-10 flex-1 normal-case tracking-normal">View profile</Link>
+                                    <a v-if="profile.contact_email" :href="'mailto:' + profile.contact_email" class="site-btn-outline !h-10 normal-case tracking-normal">Contact</a>
+                                </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- FOOTER -->
-        <footer v-if="!isPortal" class="bg-[#121A42] pt-16 pb-8 mt-auto">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 border-b border-[#1D2A68] pb-12">
-                    <div class="col-span-1 md:col-span-2">
-                        <div class="flex items-center gap-3 mb-6 text-white">
-                            <img src="/images/logo-white.png" alt="LiVCCI Logo" class="h-12 w-auto">
-                            <span class="text-xl font-black tracking-tight text-[#F6EED8]">LiVCCI</span>
-                        </div>
-                        <p class="text-blue-200 max-w-sm mb-6">The Livingstone Chamber of Commerce and Industry is committed to promoting an enabling multi-sectoral business environment.</p>
-                        <Link :href="route('admin.dashboard')" class="text-[#F4B223] hover:text-[#E8A01A] font-semibold transition-colors">Admin Login</Link>
-                    </div>
-                    
-                    <div>
-                        <h4 class="text-[#F4B223] font-bold mb-4">Quick Links</h4>
-                        <ul class="space-y-2 text-blue-200">
-                            <li><Link href="/" class="hover:text-white transition-colors">Home</Link></li>
-                            <li><Link :href="route('about')" class="hover:text-white transition-colors">About Us</Link></li>
-                            <li><Link :href="route('sectors')" class="hover:text-white transition-colors">Sectors</Link></li>
-                            <li><Link :href="route('news')" class="hover:text-white transition-colors">News & Events</Link></li>
-                            <li><Link :href="route('application.create')" class="hover:text-white transition-colors">Join the Chamber</Link></li>
-                        </ul>
-                    </div>
+        <JoinBand title="Grow your business with the Chamber" text="Join LiVCCI to be listed in the directory and connect with businesses across Livingstone." cta="Join the Chamber" />
 
-                    <div>
-                        <h4 class="text-[#F4B223] font-bold mb-4">Important Links</h4>
-                        <ul class="space-y-2 text-blue-200 text-sm">
-                            <li><a href="https://www.pacra.org.zm/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">PACRA</a></li>
-                            <li><a href="https://www.zra.org.zm/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">ZRA</a></li>
-                            <li><a href="https://www.ceec.org.zm/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">CEEC</a></li>
-                            <li><a href="https://zambiachamber.org/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">ZACCI</a></li>
-                            <li><a href="https://www.boz.zm/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">BOZ</a></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 class="text-[#F4B223] font-bold mb-4">Contact</h4>
-                        <ul class="space-y-2 text-blue-200 text-sm">
-                            <li><strong>Address:</strong> PO Box 4037, Livingstone</li>
-                            <li><strong>Email:</strong> livcci@yahoo.com</li>
-                            <li><strong>Tel:</strong> +260 977 105068</li>
-                            <li><strong>Tel:</strong> +260 977 885959</li>
-                        </ul>
-                        <!-- Social Media Icons -->
-                        <div class="flex gap-4 mt-6">
-                            <a href="https://www.facebook.com/livcci" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-[#F4B223] transition-colors" title="Follow us on Facebook">
-                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                                </svg>
-                            </a>
-                            <a href="https://www.linkedin.com/company/livcci" target="_blank" rel="noopener noreferrer" class="text-blue-200 hover:text-[#F4B223] transition-colors" title="Follow us on LinkedIn">
-                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.047-8.733 0-9.652h3.554v1.366c.43-.664 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.38v5.516zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.953.77-1.715 1.958-1.715 1.188 0 1.915.762 1.915 1.715 0 .953-.726 1.715-1.958 1.715zm1.608 11.597H3.73V9.097h3.215v11.355zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="flex flex-col md:flex-row justify-between items-center mt-8 text-sm text-blue-300">
-                    <p>&copy; 2026 Livingstone Chamber of Commerce & Industry. All rights reserved.</p>
-                    <p class="mt-4 md:mt-0">
-                        Designed & Developed by
-                        <a href="https://oristudiozm.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#F4B223] hover:text-[#f9cb63] transition-colors">
-                            Ori Studio Limited
-                        </a>
-                    </p>
-                </div>
-            </div>
-        </footer>
+        <SiteFooter v-if="!isPortal" />
     </div>
     </PortalOrPublicLayout>
 </template>

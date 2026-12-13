@@ -13,9 +13,11 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+// Open to everyone: signed-in members are sent to the portal to add another business.
+Route::get('apply', [ApplicationController::class, 'create'])
+    ->name('application.create');
+
 Route::middleware('guest')->group(function () {
-    Route::get('apply', [ApplicationController::class, 'create'])
-        ->name('application.create');
 
     Route::post('apply', [ApplicationController::class, 'store'])
         ->name('application.store');

@@ -163,4 +163,24 @@ class RegistrationFeeTest extends TestCase
         $this->assertFalse($profile->is_active);
         $this->assertSame(BusinessProfile::PAYMENT_PARTIAL, $profile->paymentApprovalState());
     }
+
+    public function test_businesses_created_by_an_admin_are_charged_the_registration_fee(): void
+    {
+        $page = new \App\Filament\Resources\BusinessProfiles\Pages\CreateBusinessProfile();
+        $mutate = new \ReflectionMethod($page, 'mutateFormDataBeforeCreate');
+
+        $data = $mutate->invoke($page, ['company_name' => 'Admin Added Ltd']);
+        $this->assertSame(100.0, (float) $data['registration_fee']);
+        $this->assertSame(0, (int) $data['registration_fee_paid']);
+
+        // An admin can still enter a different amount on the form.
+        $this->assertSame(50, (int) $mutate->invoke($page, ['registration_fee' => 50])['registration_fee']);
+
+        $profile = BusinessProfile::factory()->create([
+            'annual_fee' => 1800, 'total_paid' => 1800,
+            'registration_fee' => $data['registration_fee'], 'registration_fee_paid' => 0,
+            'verification_status' => BusinessProfile::VERIFICATION_APPROVED,
+        ]);
+        $this->assertFalse($profile->isPaymentApproved(), 'Unpaid registration fee must block listing.');
+    }
 }

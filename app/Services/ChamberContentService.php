@@ -67,9 +67,11 @@ class ChamberContentService
                 'position_key' => $m->position,
                 'position' => $m->position_label,
                 'portfolio' => $m->portfolio,
+                'bio' => $m->bio,
                 'group' => $m->group,
                 'gender' => $m->gender,
-                'contact' => $m->contact ?? [],
+                // Normalised {platform: value}, e.g. a legacy "Facebook" key becomes "facebook".
+                'contact' => (object) \App\Support\SocialPlatforms::fromRows(\App\Support\SocialPlatforms::toRows($m->contact)),
                 'photo_url' => $m->photo_url ? $this->publicUrl($m->photo_url) : null,
                 'term_start' => $m->term_start?->toDateString(),
                 'term_end' => $m->term_end?->toDateString(),

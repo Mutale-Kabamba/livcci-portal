@@ -3,6 +3,8 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\LencoPaymentController;
+use App\Http\Controllers\OpportunityController;
+use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RoleSwitchController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,9 @@ Route::get('/membership', [AdminController::class, 'showMembership'])->name('mem
 Route::get('/strategic-goals', [AdminController::class, 'showStrategicGoals'])->name('strategic-goals');
 Route::get('/strategic-goals/{slug}', [AdminController::class, 'showStrategicGoalDetail'])->name('strategic-goals.detail');
 Route::get('/news', [AdminController::class, 'showNews'])->name('news');
+Route::get('/publications', [PublicationController::class, 'index'])->name('publications');
+Route::get('/opportunities', [OpportunityController::class, 'index'])->name('opportunities.index');
+Route::get('/opportunities/{opportunity:slug}', [OpportunityController::class, 'show'])->name('opportunities.show');
 Route::get('/directory', [BusinessProfileController::class, 'index'])->name('directory.index');
 
 // Named route aliases pointing straight to the Filament Member (/dashboard) and Admin (/admin) panels

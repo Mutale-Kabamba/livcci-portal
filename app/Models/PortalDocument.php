@@ -31,6 +31,7 @@ class PortalDocument extends Model
         'description',
         'document_date',
         'is_public',
+        'show_on_website',
     ];
 
     protected function casts(): array
@@ -38,6 +39,7 @@ class PortalDocument extends Model
         return [
             'document_date' => 'date',
             'is_public' => 'boolean',
+            'show_on_website' => 'boolean',
         ];
     }
 

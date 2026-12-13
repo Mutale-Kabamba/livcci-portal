@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\BoardMembers;
 
 use App\Models\BoardMember;
+use App\Support\SocialPlatforms;
+use Filament\Schemas\Components\Utilities\Get;
 use App\Filament\Resources\BoardMembers\Pages\CreateBoardMember;
 use App\Filament\Resources\BoardMembers\Pages\EditBoardMember;
 use App\Filament\Resources\BoardMembers\Pages\ListBoardMembers;
@@ -69,9 +71,43 @@ class BoardMemberResource extends Resource
                         ->image()
                         ->disk('public')
                         ->directory('board'),
-                    KeyValue::make('contact')
-                        ->keyLabel('Channel (phone, whatsapp, facebook, linkedin)')
-                        ->valueLabel('Value'),
+                    Repeater::make('contact')
+                        ->label('Social & contact links')
+                        ->helperText('Shown as icons on the member\'s card on the Leadership page. Pick a platform, then paste the link.')
+                        ->columnSpanFull()
+                        ->columns(['default' => 1, 'md' => 5])
+                        ->defaultItems(0)
+                        ->addActionLabel('Add link')
+                        ->reorderable()
+                        ->maxItems(count(SocialPlatforms::ALL))
+                        ->itemLabel(fn (array $state): ?string => SocialPlatforms::ALL[$state['platform'] ?? '']['label'] ?? null)
+                        ->schema([
+                            Select::make('platform')
+                                ->options(SocialPlatforms::options())
+                                ->allowHtml()
+                                ->native(false)
+                                ->required()
+                                ->live()
+                                ->disableOptionsWhenSelectedInSiblingRepeaterItems()
+                                ->columnSpan(['md' => 2]),
+                            TextInput::make('value')
+                                ->label(fn (Get $get): string => match (SocialPlatforms::ALL[$get('platform')]['type'] ?? 'url') {
+                                    'email' => 'Email address',
+                                    'phone' => 'Phone number',
+                                    default => 'Link',
+                                })
+                                ->placeholder(fn (Get $get): ?string => SocialPlatforms::ALL[$get('platform')]['placeholder'] ?? null)
+                                ->email(fn (Get $get): bool => (SocialPlatforms::ALL[$get('platform')]['type'] ?? null) === 'email')
+                                ->url(fn (Get $get): bool => (SocialPlatforms::ALL[$get('platform')]['type'] ?? 'url') === 'url')
+                                ->tel(fn (Get $get): bool => (SocialPlatforms::ALL[$get('platform')]['type'] ?? null) === 'phone')
+                                ->required()
+                                ->columnSpan(['md' => 3]),
+                        ]),
+                    Textarea::make('bio')
+                        ->label('Biography')
+                        ->rows(8)
+                        ->columnSpanFull()
+                        ->helperText('Shown on the public Leadership page. The first lines appear on the card; "Read more" shows it all. Leave a blank line between paragraphs.'),
                     TextInput::make('sort')->numeric()->default(0),
                     Toggle::make('is_active')->label('Currently serving')->default(true),
                 ]),

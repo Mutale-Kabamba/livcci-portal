@@ -32,8 +32,14 @@ class ApplicationController extends Controller
     /**
      * Show the unified application form.
      */
-    public function create(ChamberContentService $chamber): Response
+    public function create(ChamberContentService $chamber): Response|\Symfony\Component\HttpFoundation\Response
     {
+        // Members already have an account: they add businesses from the portal. Inertia::location
+        // forces a full page load, since the Filament portal is not an Inertia page.
+        if (auth()->check()) {
+            return Inertia::location('/dashboard/my-businesses');
+        }
+
         return Inertia::render('Application/Create', [
             'tiers' => $chamber->applicationTiers(),
             'registrationFee' => $chamber->registrationFee(),

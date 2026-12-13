@@ -1,4 +1,6 @@
 <script setup>
+import SiteHeader from '@/Components/Site/SiteHeader.vue';
+import SiteFooter from '@/Components/Site/SiteFooter.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
@@ -27,33 +29,8 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll));
 <template>
     <Head :title="`${profile.company_name} - Member Directory - LiVCCI`" />
 
-    <div class="min-h-screen flex flex-col bg-gray-50 font-sans text-gray-900">
-        <!-- Navigation -->
-        <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-20 items-center">
-                    <Link href="/" class="flex-shrink-0">
-                        <img src="/images/logo.png" alt="LiVCCI Logo" class="h-16 w-auto object-contain">
-                    </Link>
-
-                    <div class="hidden md:flex space-x-8 items-center">
-                        <Link href="/" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Home</Link>
-                        <Link :href="route('about')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">About Us</Link>
-                        <Link :href="route('sectors')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Sectors</Link>
-                        <Link :href="route('news')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">News & Events</Link>
-                        <Link :href="route('directory.index')" class="text-sm font-bold text-[#1876C3] border-b-2 border-[#1876C3] pb-1">Member Directory</Link>
-                    </div>
-
-                    <div class="flex items-center space-x-4">
-                        <a v-if="isSignedIn" href="/dashboard" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] hidden sm:block">My Portal</a>
-                        <Link v-else :href="route('login')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] hidden sm:block">Member Login</Link>
-                        <Link :href="route('application.create')" class="bg-[#1876C3] text-white text-sm font-bold py-2.5 px-5 rounded-md hover:bg-[#1460A0] shadow-md transition-colors">
-                            Join Chamber
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </nav>
+    <div class="site-public min-h-screen flex flex-col bg-site-canvas font-sans text-site-ink antialiased">
+        <SiteHeader active="directory" />
 
         <main class="flex-1">
             <!-- Header band -->
@@ -162,44 +139,6 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll));
             </div>
         </main>
 
-        <!-- Footer -->
-        <footer class="bg-[#121A42] pt-12 pb-8">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 border-b border-[#1D2A68] pb-10">
-                    <div class="md:col-span-2">
-                        <div class="flex items-center gap-3 mb-4">
-                            <img src="/images/logo-white.png" alt="LiVCCI Logo" class="h-12 w-auto">
-                            <span class="text-xl font-black tracking-tight text-[#F6EED8]">LiVCCI</span>
-                        </div>
-                        <p class="text-blue-200 max-w-sm">The Livingstone Chamber of Commerce and Industry is committed to promoting an enabling multi-sectoral business environment.</p>
-                    </div>
-                    <div>
-                        <h4 class="text-[#F4B223] font-bold mb-4">Quick Links</h4>
-                        <ul class="space-y-2 text-blue-200">
-                            <li><Link href="/" class="hover:text-white transition-colors">Home</Link></li>
-                            <li><Link :href="route('about')" class="hover:text-white transition-colors">About Us</Link></li>
-                            <li><Link :href="route('directory.index')" class="hover:text-white transition-colors">Member Directory</Link></li>
-                            <li><Link :href="route('application.create')" class="hover:text-white transition-colors">Join the Chamber</Link></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="text-[#F4B223] font-bold mb-4">Contact</h4>
-                        <ul class="space-y-2 text-blue-200 text-sm">
-                            <li><strong>Address:</strong> PO Box 4037, Livingstone</li>
-                            <li><strong>Email:</strong> livcci@yahoo.com</li>
-                            <li><strong>Tel:</strong> +260 977 105068</li>
-                            <li><strong>Tel:</strong> +260 977 885959</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex flex-col md:flex-row justify-between items-center mt-8 text-sm text-blue-300">
-                    <p>&copy; 2026 Livingstone Chamber of Commerce & Industry. All rights reserved.</p>
-                    <p class="mt-4 md:mt-0">
-                        Designed & Developed by
-                        <a href="https://oristudiozm.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#F4B223] hover:text-[#f9cb63] transition-colors">Ori Studio Limited</a>
-                    </p>
-                </div>
-            </div>
-        </footer>
+        <SiteFooter />
     </div>
 </template>

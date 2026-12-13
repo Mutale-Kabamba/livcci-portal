@@ -1,4 +1,7 @@
 <script setup>
+import SiteHeader from '@/Components/Site/SiteHeader.vue';
+import SiteFooter from '@/Components/Site/SiteFooter.vue';
+import JoinBand from '@/Components/Site/JoinBand.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
@@ -112,118 +115,89 @@ const otherGoals = computed(() => {
         </div>
     </div>
 
-    <div v-else class="min-h-screen bg-gray-50 font-sans text-gray-900">
-        <nav :class="['bg-white border-b border-gray-100 sticky top-0 z-50 transition-all duration-300', scrollY > 10 ? 'shadow-lg' : 'shadow-sm']">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-20 items-center">
-                    <div class="flex-shrink-0 flex items-center gap-3">
-                        <Link href="/">
-                            <img src="/images/logo.png" alt="LivCCI Logo" class="h-16 w-auto object-contain">
-                        </Link>
-                    </div>
+    <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
+        <SiteHeader active="strategic-goals" />
 
-                    <div class="hidden md:flex space-x-8 items-center">
-                        <Link href="/" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Home</Link>
-                        <Link :href="route('about')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">About Us</Link>
-                        <Link :href="route('sectors')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Sectors</Link>
-                        <Link :href="route('news')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">News & Events</Link>
-                        <Link :href="route('directory.index')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3] transition-colors">Member Directory</Link>
-                    </div>
-
-                    <div class="flex items-center space-x-4">
-                        <Link :href="route('strategic-goals')" class="text-sm font-semibold text-[#1D2A68] hover:text-[#1876C3]">Back to Strategic Plan</Link>
-                        <Link :href="route('application.create')" class="bg-[#1876C3] text-white text-sm font-bold py-2.5 px-5 rounded-md hover:bg-[#1460A0] shadow-md transition-colors">
-                            Join Chamber
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <section class="relative bg-[#0f1f5a] text-white overflow-hidden">
-            <img :src="goal.heroImage" :alt="goal.title" class="absolute inset-0 w-full h-full object-cover opacity-30">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#0f1f5a] via-[#173a7a]/90 to-[#1876C3]/70"></div>
-
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                <p class="text-xs uppercase tracking-[0.22em] text-[#F4B223] font-bold">{{ goalLabel }}</p>
-                <h1 class="mt-3 text-4xl sm:text-5xl font-black max-w-4xl leading-tight">{{ goal.title }}</h1>
-                <p class="mt-3 text-sm uppercase tracking-wide font-bold text-blue-200">Objective: {{ goal.objective }}</p>
-                <p class="mt-6 text-lg text-blue-100 max-w-3xl">{{ goal.tagline }}</p>
-                <Link :href="isPortal ? route('strategic-goals', { portal: 1 }) : route('strategic-goals')" class="inline-flex mt-8 bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-md font-bold transition">
-                    View the Full Strategic Plan
-                </Link>
+        <section class="relative overflow-hidden bg-site-deep text-white">
+            <img v-if="goal.heroImage" :src="goal.heroImage" :alt="goal.title" class="absolute inset-0 h-full w-full object-cover opacity-25">
+            <div class="absolute inset-0 bg-gradient-to-r from-site-deep via-site-deep/90 to-site-navy/60"></div>
+            <div class="site-container relative py-16 md:py-24">
+                <Link :href="route('strategic-goals')" class="text-sm font-semibold text-white/70 hover:text-white">← Strategic Goals</Link>
+                <p class="eyebrow mt-6 text-site-gold">{{ goalLabel }}</p>
+                <h1 class="mt-3 max-w-4xl font-display text-4xl font-bold leading-tight md:text-5xl">{{ goal.title }}</h1>
+                <p v-if="goal.objective" class="mt-4 text-sm font-semibold uppercase tracking-wide text-white/70">Objective: {{ goal.objective }}</p>
+                <p v-if="goal.tagline" class="mt-5 max-w-3xl text-lg leading-relaxed text-white/80">{{ goal.tagline }}</p>
             </div>
         </section>
 
-        <section class="py-14 bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-8">
-                        <h2 class="text-2xl font-extrabold text-[#1D2A68] mb-4">Strategic Overview</h2>
-                        <p class="text-gray-700 leading-8 text-[1.05rem]">{{ goal.overview }}</p>
-                    </div>
+        <!-- OVERVIEW + METRICS -->
+        <section class="py-14 md:py-16">
+            <div class="site-container grid gap-8 lg:grid-cols-3">
+                <div class="lg:col-span-2">
+                    <p class="eyebrow text-site-blue">Strategic Overview</p>
+                    <p class="mt-4 text-[1.05rem] leading-8">{{ goal.overview }}</p>
+                </div>
+                <aside v-if="(goal.kpis || []).length" class="rounded-lg bg-site-navy p-6 text-white">
+                    <h2 class="font-display text-lg font-semibold">Success Metrics</h2>
+                    <dl class="mt-4 divide-y divide-white/10">
+                        <div v-for="(kpi, index) in goal.kpis" :key="index" class="py-3">
+                            <dt class="text-xs uppercase tracking-wider text-white/60">{{ kpi.label }}</dt>
+                            <dd class="mt-1 font-display text-xl font-bold text-site-gold">{{ kpi.target }}</dd>
+                        </div>
+                    </dl>
+                </aside>
+            </div>
+        </section>
 
-                    <div class="bg-gradient-to-br from-[#1D2A68] to-[#1876C3] rounded-xl p-6 text-white shadow-lg">
-                        <h3 class="text-lg font-bold mb-4">Success Metrics</h3>
-                        <div class="space-y-4">
-                            <div v-for="(kpi, index) in goal.kpis || []" :key="index" class="bg-white/10 rounded-lg p-3">
-                                <p class="text-xs uppercase tracking-wide text-blue-100">{{ kpi.label }}</p>
-                                <p class="text-xl font-black mt-1">{{ kpi.target }}</p>
-                            </div>
+        <!-- OUTCOMES -->
+        <section v-if="(goal.outcomes || []).length" class="border-y border-site-line bg-white py-14 md:py-16">
+            <div class="site-container">
+                <h2 class="font-display text-3xl font-bold tracking-tight">Expected Outcomes</h2>
+                <div class="mt-8 grid gap-6 md:grid-cols-3">
+                    <div v-for="(outcome, index) in goal.outcomes" :key="index" class="border-t-2 border-site-gold pt-5">
+                        <span class="font-display text-sm font-bold text-site-blue">{{ String(index + 1).padStart(2, '0') }}</span>
+                        <p class="mt-2 leading-relaxed">{{ outcome }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACTIVITIES -->
+        <section v-if="(goal.initiatives || []).length" class="py-14 md:py-16">
+            <div class="site-container">
+                <h2 class="font-display text-3xl font-bold tracking-tight">Key Activities &amp; Focus Areas</h2>
+                <div class="mt-8 grid gap-4 md:grid-cols-2">
+                    <div v-for="(initiative, index) in goal.initiatives" :key="index" class="flex gap-4 rounded-lg border border-site-line bg-white p-6 shadow-card">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-site-blue font-bold text-white">{{ index + 1 }}</span>
+                        <div>
+                            <h3 class="font-display text-lg font-semibold">{{ initiative.title }}</h3>
+                            <p class="mt-1 text-sm leading-relaxed text-site-muted">{{ initiative.description }}</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="py-14 bg-gray-50 border-y border-gray-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1D2A68] mb-8">Expected Outcomes</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div v-for="(outcome, index) in goal.outcomes || []" :key="index" class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                        <div class="w-10 h-10 rounded-full bg-[#e8f1fb] text-[#1876C3] flex items-center justify-center font-black mb-4">{{ index + 1 }}</div>
-                        <p class="text-gray-700 leading-7">{{ outcome }}</p>
-                    </div>
+        <!-- OTHER PILLARS -->
+        <section v-if="otherGoals.length" class="border-t border-site-line bg-white py-14">
+            <div class="site-container">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <h2 class="font-display text-2xl font-bold tracking-tight">Explore Other Pillars</h2>
+                    <Link :href="route('strategic-goals')" class="text-sm font-semibold text-site-blue hover:underline">All pillars →</Link>
                 </div>
-            </div>
-        </section>
-
-        <section class="py-14 bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1D2A68] mb-8">Key Activities &amp; Focus Areas</h2>
-                <div class="space-y-4">
-                    <div v-for="(initiative, index) in goal.initiatives || []" :key="index" class="bg-[#f8fbff] border border-[#d8e7fb] rounded-xl p-6">
-                        <div class="flex items-start gap-4">
-                            <div class="w-8 h-8 rounded-full bg-[#1876C3] text-white font-bold flex items-center justify-center flex-shrink-0">{{ index + 1 }}</div>
-                            <div>
-                                <h3 class="text-lg font-bold text-[#1D2A68]">{{ initiative.title }}</h3>
-                                <p class="mt-2 text-gray-700 leading-7">{{ initiative.description }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="py-14 bg-gray-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-                    <h2 class="text-2xl font-extrabold text-[#1D2A68]">Explore Other Pillars</h2>
-                    <Link :href="isPortal ? route('strategic-goals', { portal: 1 }) : route('strategic-goals')" class="text-[#1876C3] font-bold hover:underline">Back to All Pillars</Link>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Link
-                        v-for="item in otherGoals"
-                        :key="item.slug"
-                        :href="isPortal ? route('strategic-goals.detail', { slug: item.slug, portal: 1 }) : route('strategic-goals.detail', item.slug)"
-                        class="bg-white rounded-lg border border-gray-200 p-4 hover:border-[#1876C3] hover:shadow-md transition"
-                    >
-                        <p class="text-xs uppercase tracking-wide text-[#1876C3] font-bold">{{ pillarLabel(item) }}</p>
-                        <p class="text-sm font-bold text-[#1D2A68] mt-2 leading-snug">{{ item.title }}</p>
+                <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <Link v-for="item in otherGoals" :key="item.slug" :href="route('strategic-goals.detail', item.slug)"
+                          class="group rounded-lg border border-site-line bg-site-canvas p-5 transition hover:border-site-blue hover:bg-white">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-site-blue">{{ pillarLabel(item) }}</p>
+                        <p class="mt-2 text-sm font-semibold leading-snug group-hover:text-site-blue">{{ item.title }}</p>
                     </Link>
                 </div>
             </div>
         </section>
+
+        <JoinBand />
+
+        <SiteFooter />
     </div>
     </PortalOrPublicLayout>
 </template>

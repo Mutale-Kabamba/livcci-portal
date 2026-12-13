@@ -206,6 +206,22 @@ class BusinessProfileForm
                                     ->prefix('ZMW')
                                     ->default(0)
                                     ->required(),
+                                TextInput::make('registration_fee')
+                                    ->label('Registration fee (one-time)')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->prefix('ZMW')
+                                    ->default(fn (): float => app(\App\Services\ChamberContentService::class)->registrationFee())
+                                    ->required()
+                                    ->helperText('Charged to every new member. The business is not listed until it is paid.'),
+                                TextInput::make('registration_fee_paid')
+                                    ->label('Registration fee paid')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->prefix('ZMW')
+                                    ->default(0)
+                                    ->required()
+                                    ->helperText('Normally set by verified payments; payments go to this fee first.'),
                                 DatePicker::make('last_payment_date')
                                     ->label('Last payment')
                                     ->native(false),

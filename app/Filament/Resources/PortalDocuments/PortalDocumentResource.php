@@ -108,6 +108,12 @@ class PortalDocumentResource extends Resource
             Toggle::make('is_public')
                 ->label('Visible to Members')
                 ->default(true),
+
+            Toggle::make('show_on_website')
+                ->label('Show on public website')
+                ->helperText('Lists this document on the public Publications page, where anyone can download it. Switch off for minutes or anything members-only.')
+                ->default(true)
+                ->visible(fn (Get $get): bool => $get('scope') === 'chamber'),
         ]);
     }
 

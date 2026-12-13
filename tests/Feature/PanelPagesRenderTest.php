@@ -64,7 +64,7 @@ class PanelPagesRenderTest extends TestCase
 
         $this->get('/admin/business-payments/' . BusinessPayment::where('status', 'verified')->value('id') . '/edit')->assertForbidden();
 
-        foreach (['membership-tiers', 'board-members', 'committees', 'strategic-pillars'] as $slug) {
+        foreach (['membership-tiers', 'board-members', 'committees', 'strategic-pillars', 'opportunities'] as $slug) {
             $this->get("/admin/$slug")->assertOk();
             $this->get("/admin/$slug/create")->assertOk();
         }
@@ -79,7 +79,10 @@ class PanelPagesRenderTest extends TestCase
         $own = BusinessProfile::where('user_id', $member->id)->first();
         ChamberEvent::create(['title' => 'Expo', 'type' => 'Expo', 'event_date' => now()->addWeek(), 'description' => 'An expo.']);
 
-        foreach (['/dashboard', '/dashboard/my-businesses', "/dashboard/my-businesses/{$own->id}", "/dashboard/my-businesses/{$own->id}/edit",
+        $mine = \App\Models\Opportunity::create(['title' => 'Sales Assistant', 'type' => 'job', 'business_profile_id' => $own->id,
+            'organisation' => $own->company_name, 'description' => 'Details.', 'apply_email' => 'jobs@example.com', 'submitted_by' => $member->id]);
+
+        foreach (['/dashboard/my-opportunities', '/dashboard/my-opportunities/create', "/dashboard/my-opportunities/{$mine->id}/edit", '/dashboard', '/dashboard/my-businesses', "/dashboard/my-businesses/{$own->id}", "/dashboard/my-businesses/{$own->id}/edit",
             '/dashboard/member-directory', "/dashboard/member-directory/{$own->id}", '/dashboard/chamber-events', '/dashboard/my-payments',
             '/dashboard/membership-tiers', '/dashboard/strategic-goals', '/dashboard/chamber-leadership', '/dashboard/about-livcci'] as $url) {
             $response = $this->get($url);

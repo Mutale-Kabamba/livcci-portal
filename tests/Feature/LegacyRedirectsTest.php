@@ -28,4 +28,24 @@ class LegacyRedirectsTest extends TestCase
     {
         $this->get('/profile')->assertRedirect(route('login'));
     }
+
+    public function test_apply_page_is_open_to_guests(): void
+    {
+        $this->get('/apply')->assertOk();
+    }
+
+    public function test_signed_in_members_are_sent_from_apply_to_their_businesses(): void
+    {
+        $user = User::factory()->create();
+
+        // Plain request: an ordinary redirect.
+        $this->actingAs($user)->get('/apply')->assertRedirect('/dashboard/my-businesses');
+
+        // Inertia link click: 409 + X-Inertia-Location, so the browser does a full page load
+        // instead of showing the Filament portal inside a modal.
+        $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+        $this->actingAs($user)->get('/apply', ['X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', '/dashboard/my-businesses');
+    }
 }
