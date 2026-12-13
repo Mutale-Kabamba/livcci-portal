@@ -46,7 +46,7 @@ const field = 'mt-1.5 block w-full rounded-base border border-site-line bg-white
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="contact" />
 
-        <PageHeader eyebrow="Contact us" title="Get in touch"
+        <PageHeader image="https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?auto=format&fit=crop&w=1920&q=80" eyebrow="Contact us" title="Get in touch"
                     description="Questions about membership, events or doing business in Livingstone? Send us a message and the secretariat will get back to you." />
 
         <section class="py-12 md:py-16">

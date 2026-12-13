@@ -157,8 +157,8 @@ const implementationItems = props.content.implementation?.items || [];
     <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="strategic-goals" />
 
-        <PageHeader :eyebrow="goalsHero.badge" :title="goalsHero.title" :description="goalsHero.description">
-            <div v-if="overallObjective" class="mt-8 max-w-3xl rounded-lg border-l-4 border-site-gold bg-site-canvas p-5">
+        <PageHeader image="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1920&q=80" :eyebrow="goalsHero.badge" :title="goalsHero.title" :description="goalsHero.description">
+            <div v-if="overallObjective" class="mt-8 max-w-3xl rounded-lg border-l-4 border-site-gold bg-white/95 p-5 shadow-lg backdrop-blur">
                 <p class="eyebrow text-site-blue">{{ overallObjective.title }}</p>
                 <p class="mt-2 text-lg leading-relaxed">{{ overallObjective.text }}</p>
             </div>

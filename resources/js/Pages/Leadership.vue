@@ -223,7 +223,7 @@ const memberLinks = (member) => {
     <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="leadership" />
 
-        <PageHeader :eyebrow="leadershipHero.badge" :title="leadershipHero.title" :description="leadershipHero.description" />
+        <PageHeader image="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1920&q=80" :eyebrow="leadershipHero.badge" :title="leadershipHero.title" :description="leadershipHero.description" />
 
         <!-- BOARD -->
         <section class="py-12 md:py-16">

@@ -422,7 +422,7 @@ onUnmounted(() => {
 
         <SiteHeader active="news" />
 
-        <PageHeader eyebrow="Publications & News" title="News"
+        <PageHeader image="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1920&q=80" eyebrow="Publications & News" title="News"
                     description="Updates from the chamber, its members and the Livingstone business community." />
 
         <section class="py-12 md:py-16">

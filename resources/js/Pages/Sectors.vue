@@ -195,7 +195,7 @@ onUnmounted(() => {
         
         <SiteHeader active="sectors" />
 
-        <PageHeader :eyebrow="sectorsHero.badge" :title="sectorsHero.title" :description="sectorsHero.description" />
+        <PageHeader image="https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&fit=crop&w=1920&q=80" :eyebrow="sectorsHero.badge" :title="sectorsHero.title" :description="sectorsHero.description" />
 
         <!-- SECTORS -->
         <section class="py-12 md:py-20">

@@ -234,7 +234,7 @@ const onRegistrationImageError = () => {
     <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="membership" />
 
-        <PageHeader :eyebrow="membershipHero.badge" :title="membershipHero.title" :description="membershipHero.description" />
+        <PageHeader image="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1920&q=80" :eyebrow="membershipHero.badge" :title="membershipHero.title" :description="membershipHero.description" />
 
         <!-- PRICING -->
         <section class="py-12 md:py-16">

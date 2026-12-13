@@ -43,9 +43,9 @@ const typeTone = {
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="opportunities" />
 
-        <PageHeader eyebrow="Publications" title="Opportunities"
+        <PageHeader image="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1920&q=80" eyebrow="Publications" title="Opportunities"
                     description="Jobs, internships, scholarships, training and tenders from the Chamber and its member businesses.">
-            <div class="mt-8 flex max-w-2xl items-center gap-3 rounded-lg border border-site-line bg-site-canvas px-4 focus-within:border-site-blue">
+            <div class="mt-8 flex max-w-2xl items-center gap-3 rounded-lg border border-white/20 bg-white px-4 shadow-lg focus-within:border-site-blue">
                 <svg class="h-5 w-5 shrink-0 text-site-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                 <input v-model="search" type="search" placeholder="Search by role, organisation or place..."
                        class="h-12 w-full border-0 bg-transparent p-0 text-site-ink placeholder:text-site-muted focus:ring-0">
