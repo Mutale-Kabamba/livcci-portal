@@ -91,7 +91,10 @@ const usefulLinks = [
                         </ul>
                     </div>
                     <div>
-                        <h3 class="text-sm font-semibold uppercase tracking-wide">The Chamber</h3>
+                        <Link :href="route('home')" class="inline-block" aria-label="Livingstone Chamber of Commerce & Industry home">
+                            <img src="/images/logo.png" alt="Livingstone Chamber of Commerce & Industry" class="h-20 w-auto object-contain">
+                        </Link>
+                        <h3 class="mt-5 text-sm font-semibold uppercase tracking-wide">The Chamber</h3>
                         <p class="mt-4 text-[15px] leading-relaxed text-site-muted">The Livingstone Chamber of Commerce and Industry is committed to promoting an enabling multi-sectoral business environment.</p>
                         <a v-if="user" :href="user.is_admin ? '/admin' : '/dashboard'" class="mt-4 inline-block text-sm font-semibold text-site-blue hover:text-site-navy">My Portal →</a>
                         <Link v-else :href="route('login')" class="mt-4 inline-block text-sm font-semibold text-site-blue hover:text-site-navy">Member &amp; Admin Sign In →</Link>
