@@ -128,7 +128,7 @@ const registrationFee = props.content.registration_fee || {
     description: 'A one-time registration fee applies to all new members upon joining LiVCCI. This fee is separate from your annual membership subscription.'
 };
 
-const defaultRegistrationImage = 'https://images.unsplash.com/photo-1450101499163-c8917c7b60c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1400&q=80';
+const defaultRegistrationImage = 'https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-1.2.1&auto=format&fit=crop&w=1400&q=80';
 const registrationImageErrored = ref(false);
 
 const getRegistrationImage = () => {

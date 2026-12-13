@@ -29,13 +29,13 @@ const sectorList = [
     },
     {
         title: 'Transport & Logistics',
-        image: 'https://images.unsplash.com/photo-1586528116311-ad8ed7c1590a?auto=format&fit=crop&w=1200&q=80',
+        image: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1200&q=80',
         text: 'With strategic access to the Kazungula Bridge and international borders, Livingstone is a critical logistics node. We champion the interests of freight forwarders, transport fleets, and supply chain operators to streamline cross-border trade and improve regional connectivity.',
         cta: 'View Logistics Members',
     },
     {
         title: 'Agriculture & Export',
-        image: 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c6c1b?auto=format&fit=crop&w=1200&q=80',
+        image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1200&q=80',
         text: 'Southern Province is an agricultural powerhouse. From commercial farming to non-traditional exports and agro-processing, we assist local agribusinesses in expanding their market reach, navigating export regulations, and adopting sustainable farming technologies.',
         cta: 'View Agriculture Members',
     },

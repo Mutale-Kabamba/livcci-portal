@@ -151,7 +151,7 @@ const joinBenefits = [
 
         <!-- HERO -->
         <section class="relative isolate flex min-h-[460px] items-end overflow-hidden bg-site-deep text-white md:min-h-[540px]">
-            <img src="https://images.unsplash.com/photo-1552994406-5a2893f3b152?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80" alt=""
+            <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80" alt=""
                  class="about-zoom absolute inset-0 -z-20 h-full w-full object-cover">
             <div class="absolute inset-0 -z-10 bg-gradient-to-t from-site-deep via-site-deep/70 to-site-deep/20"></div>
             <div class="site-container w-full pb-14 pt-24 md:pb-20">
