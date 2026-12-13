@@ -17,9 +17,10 @@ use Thinker\JobModule\Actions\ChangeApplicationStatus;
 use Thinker\JobModule\Actions\SubmitListing;
 use Thinker\JobModule\Actions\UpdateListing;
 use Thinker\JobModule\Enums\ListingStatus;
-use Thinker\JobModule\Filament\Resources\JobListings\JobListingResource;
-use Thinker\JobModule\Filament\Resources\JobListings\Pages\CreateJobListing;
-use Thinker\JobModule\Filament\Resources\JobListings\Pages\ListJobListings;
+use App\Filament\JobModule\JobListingResource;
+use App\Filament\JobModule\Pages\CreateJobListing;
+use App\Filament\JobModule\Pages\EditJobListing;
+use App\Filament\JobModule\Pages\ListJobListings;
 use Thinker\JobModule\Models\JobApplication;
 use Thinker\JobModule\Models\JobListing;
 
@@ -236,6 +237,58 @@ class OpportunitiesTest extends TestCase
         foreach (['Bemba (Zambia)', 'Nyanja (Chichewa)', 'Tonga (Zambia)', 'Lozi', 'Kaonde', 'English', 'French', 'German', 'Spanish', 'Mandarin Chinese', 'Swahili'] as $name) {
             $this->assertContains($name, $languages, "$name is in the list");
         }
+    }
+
+    public function test_member_uploads_a_cover_picture_and_changing_it_needs_approval_again(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->member);
+        Filament::setCurrentPanel('member');
+
+        Livewire::test(CreateJobListing::class)
+            ->fillForm([
+                'title' => 'Barista', 'organization' => 'Zambezi Lodge', 'opportunity_type' => 'job',
+                'application_mode' => 'email', 'application_email' => 'jobs@zambezi.test',
+                'image_path' => UploadedFile::fake()->image('cafe.jpg', 1200, 675),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $listing = JobListing::where('title', 'Barista')->sole();
+        $this->assertNotNull($listing->image_path);
+        Storage::disk('public')->assertExists($listing->image_path);
+
+        Filament::setCurrentPanel('admin');
+        app(ApproveListing::class)->handle($listing, $this->admin);
+        $this->get("/opportunities/{$listing->slug}")->assertInertia(fn ($page) => $page
+            ->where('opportunity.image_url', fn ($url) => str_ends_with($url, $listing->image_path)));
+
+        // Only the picture changes: the live listing goes back for review.
+        Filament::setCurrentPanel('member');
+        Livewire::test(EditJobListing::class, ['record' => $listing->getKey()])
+            ->fillForm(['image_path' => [UploadedFile::fake()->image('new.jpg', 1200, 675)]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $oldImage = $listing->image_path;
+        $listing->refresh();
+        $this->assertSame(ListingStatus::PendingReview, $listing->status);
+        $this->assertNotSame($oldImage, $listing->image_path);
+        Storage::disk('public')->assertMissing($oldImage);
+        Storage::disk('public')->assertExists($listing->image_path);
+        $this->get('/opportunities')->assertDontSee('Barista');
+    }
+
+    public function test_listings_without_a_picture_get_a_photo_for_their_type(): void
+    {
+        $job = $this->listing();
+        $tender = $this->listing(['title' => 'Supply of uniforms', 'opportunity_type' => 'tender']);
+
+        $this->get('/opportunities')->assertInertia(fn ($page) => $page
+            ->where('opportunities.0.image_url', fn ($url) => str_starts_with($url, 'https://images.unsplash.com/'))
+            ->where('opportunities.1.image_url', fn ($url) => str_starts_with($url, 'https://images.unsplash.com/')));
+
+        $this->assertNotSame(\App\Support\OpportunityImages::url($job), \App\Support\OpportunityImages::url($tender));
     }
 
     public function test_earlier_opportunities_are_moved_into_job_listings(): void

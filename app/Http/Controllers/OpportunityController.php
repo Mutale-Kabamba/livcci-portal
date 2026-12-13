@@ -139,6 +139,7 @@ class OpportunityController extends Controller
             'closing_soon' => $closingSoon && ! $l->isExpired(),
             'excerpt' => Str::limit($l->summary ?: trim(html_entity_decode(strip_tags((string) $l->description))), 160),
             'posted' => ($l->approved_at ?? $l->created_at)?->format('j F Y'),
+            'image_url' => \App\Support\OpportunityImages::url($l),
             'business' => $business ? [
                 'slug' => $business->slug,
                 'name' => $business->company_name,

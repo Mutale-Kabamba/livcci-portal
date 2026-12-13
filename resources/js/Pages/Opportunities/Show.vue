@@ -89,10 +89,13 @@ const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-si
                         </p>
                     </div>
 
-                    <article class="rounded-lg border border-site-line bg-white p-6 shadow-card md:p-8">
+                    <article class="overflow-hidden rounded-lg border border-site-line bg-white shadow-card">
+                        <img v-if="opportunity.image_url" :src="opportunity.image_url" alt="" class="aspect-[21/9] w-full object-cover">
+                        <div class="p-6 md:p-8">
                         <p v-if="opportunity.summary" class="mb-6 text-lg leading-relaxed text-site-muted">{{ opportunity.summary }}</p>
                         <!-- Sanitised on the server. -->
                         <div v-if="opportunity.description_html" class="listing-body" v-html="opportunity.description_html"></div>
+                        </div>
                     </article>
 
                     <!-- Apply on the site -->

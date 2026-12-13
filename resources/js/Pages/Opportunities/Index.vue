@@ -28,6 +28,9 @@ const visible = computed(() => {
         && (!q || `${o.title} ${o.organisation} ${o.location || ''} ${o.excerpt}`.toLowerCase().includes(q)));
 });
 
+// Over a photo the badge is white; keep only the type's text colour.
+const typeText = (type) => (typeTone[type] || typeTone.other).split(' ').find((c) => c.startsWith('text-'));
+
 const typeTone = {
     job: 'bg-site-blue/10 text-site-blue',
     internship: 'bg-emerald-50 text-emerald-700',
@@ -77,12 +80,18 @@ const typeTone = {
 
                 <div v-if="visible.length" class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     <Link v-for="o in visible" :key="o.slug" :href="route('opportunities.show', o.slug)"
-                          class="group flex flex-col rounded-lg border border-site-line bg-white p-6 shadow-card transition-shadow hover:shadow-md">
-                        <div class="flex items-start justify-between gap-3">
-                            <span :class="['rounded-base px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider', typeTone[o.type] || typeTone.other]">{{ o.type_label }}</span>
-                            <span v-if="o.closing_soon" class="rounded-base bg-red-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-700">Closing soon</span>
+                          class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
+                        <div class="relative aspect-[16/9] overflow-hidden bg-site-canvas">
+                            <img :src="o.image_url" :alt="''" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
+                                <span :class="['rounded-base bg-white/95 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow-sm', typeText(o.type)]">{{ o.type_label }}</span>
+                                <span v-if="o.closing_soon" class="rounded-base bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">Closing soon</span>
+                            </div>
+                            <img v-if="o.business?.logo_url" :src="o.business.logo_url" :alt="o.business.name"
+                                 class="absolute bottom-0 left-6 h-12 w-12 translate-y-1/2 rounded-base border border-site-line bg-white object-contain p-1 shadow-sm">
                         </div>
-                        <h2 class="mt-4 font-display text-lg font-semibold leading-snug transition-colors group-hover:text-site-blue">{{ o.title }}</h2>
+                        <div class="flex flex-1 flex-col p-6" :class="o.business?.logo_url ? 'pt-9' : ''">
+                        <h2 class="font-display text-lg font-semibold leading-snug transition-colors group-hover:text-site-blue">{{ o.title }}</h2>
                         <p class="mt-1 text-sm font-medium text-site-ink/80">{{ o.organisation }}</p>
                         <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-site-muted">{{ o.excerpt }}</p>
                         <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-site-line pt-4 text-xs text-site-muted">
@@ -95,6 +104,7 @@ const typeTone = {
                                 {{ o.deadline_label ? `Closes ${o.deadline_label}` : 'Open until filled' }}
                             </span>
                             <span class="ml-auto font-semibold text-site-blue">View details →</span>
+                        </div>
                         </div>
                     </Link>
                 </div>
