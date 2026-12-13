@@ -212,6 +212,32 @@ class OpportunitiesTest extends TestCase
                 && ! str_contains($html, '<script') && ! str_contains($html, 'javascript:')));
     }
 
+    public function test_several_languages_are_saved_as_one_answer(): void
+    {
+        $listing = $this->listing([
+            'form_fields' => [['label' => 'Languages you speak', 'type' => 'text', 'required' => true]],
+            'document_requests' => [],
+        ]);
+
+        $this->post("/opportunities/{$listing->slug}/apply", [
+            'name' => 'Chanda Mwale', 'email' => 'chanda@example.com',
+            'answers' => ['languages_you_speak' => 'Bemba (Zambia), Tonga (Zambia), English, Swahili'],
+        ])->assertSessionHasNoErrors();
+
+        $answer = collect(JobApplication::sole()->answers)->firstWhere('key', 'languages_you_speak');
+        $this->assertSame('Bemba (Zambia), Tonga (Zambia), English, Swahili', $answer['value']);
+    }
+
+    public function test_the_language_list_covers_the_quick_picks(): void
+    {
+        $languages = collect(json_decode(file_get_contents(public_path('data/languages.json')), true))->pluck(1);
+
+        $this->assertGreaterThan(7000, $languages->count());
+        foreach (['Bemba (Zambia)', 'Nyanja (Chichewa)', 'Tonga (Zambia)', 'Lozi', 'Kaonde', 'English', 'French', 'German', 'Spanish', 'Mandarin Chinese', 'Swahili'] as $name) {
+            $this->assertContains($name, $languages, "$name is in the list");
+        }
+    }
+
     public function test_earlier_opportunities_are_moved_into_job_listings(): void
     {
         DB::table('opportunities')->insert([

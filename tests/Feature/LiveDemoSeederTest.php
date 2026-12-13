@@ -39,11 +39,33 @@ class LiveDemoSeederTest extends TestCase
         $this->assertEqualsCanonicalizing($sectors, BusinessProfile::pluck('industry_sector')->all());
 
         $this->assertEqualsCanonicalizing(['Expo', 'Workshop', 'Meeting', 'News'], ChamberEvent::pluck('type')->all());
-        $job = JobListing::published()->sole();
-        $this->assertSame('job', $job->opportunity_type);
+        $jobs = JobListing::published()->get();
+        $this->assertEqualsCanonicalizing(['Front Office Supervisor', 'Licensed Tour Guide (Seasonal)'], $jobs->pluck('title')->all());
+        foreach ($jobs as $job) {
+            $this->assertTrue($job->isAcceptingApplications(), "{$job->title} takes applications on the platform");
+            $this->assertNotEmpty($job->formSchema()->documents);
+            $this->get('/opportunities/' . $job->slug)->assertOk()->assertSee($job->title);
+        }
         $this->get('/opportunities')->assertOk()->assertSee('Front Office Supervisor');
-        $this->get('/opportunities/' . $job->slug)->assertOk()->assertSee('Front Office Supervisor');
         $this->get('/news')->assertOk();
         $this->get('/directory')->assertOk()->assertSee('Mukuni Crafts Cooperative');
+    }
+
+    public function test_an_email_based_sample_job_is_switched_to_platform_applications(): void
+    {
+        $old = new JobListing([
+            'title' => 'Front Office Supervisor', 'slug' => 'front-office-supervisor-abc12', 'opportunity_type' => 'job',
+            'application_mode' => 'email', 'application_email' => 'hr@example.com',
+        ]);
+        $old->status = 'published';
+        $old->save();
+
+        $this->seed(\Database\Seeders\LiveDemoSeeder::class);
+
+        $job = $old->fresh();
+        $this->assertSame('front-office-supervisor-abc12', $job->slug, 'Shared links keep working');
+        $this->assertTrue($job->isAcceptingApplications());
+        $this->assertNull($job->application_email);
+        $this->assertSame(1, JobListing::where('title', 'Front Office Supervisor')->count());
     }
 }

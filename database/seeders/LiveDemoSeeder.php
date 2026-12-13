@@ -163,25 +163,26 @@ class LiveDemoSeeder extends Seeder
         $this->command?->info('News, workshop, expo and meeting ready.');
     }
 
+    /**
+     * Sample opportunities whose applications are handled on the platform (apply form, CV upload,
+     * applicant inbox, tracking), not by email. Created directly, so no notification emails go out.
+     */
     private function seedJob(User $admin, ?BusinessProfile $business): void
     {
-        if (JobListing::withTrashed()->where('title', 'Front Office Supervisor')->exists()) {
-            return;
-        }
+        $owner = $business?->user ?? $admin;
+        $organisation = $business?->company_name ?? 'Livingstone Chamber of Commerce & Industry';
 
-        // Created directly (not through SubmitListing), so no notification emails go out.
-        $listing = new JobListing([
+        $this->platformListing($admin, $owner, [
             'title' => 'Front Office Supervisor',
             'summary' => 'Lead the reception team at a Livingstone lodge.',
             'description' => '<p>We are looking for an experienced Front Office Supervisor to lead our reception team.</p>'
                 . '<p><strong>Requirements</strong></p><ul><li>Diploma in Hospitality Management or similar</li>'
                 . "<li>At least 2 years' front office experience</li><li>Excellent customer service and communication skills</li></ul>",
             'opportunity_type' => 'job',
-            'organization' => $business?->company_name ?? 'Livingstone Chamber of Commerce & Industry',
+            'organization' => $organisation,
             'work_mode' => 'on_site',
             'location' => 'Livingstone',
             'deadline' => now()->addDays(30)->toDateString(),
-            'application_mode' => 'platform_form',
             'form_fields' => [
                 ['label' => 'Years of front office experience', 'type' => 'number', 'required' => true],
                 ['label' => 'Why do you want this role?', 'type' => 'textarea', 'required' => false],
@@ -191,14 +192,68 @@ class LiveDemoSeeder extends Seeder
                 ['label' => 'Cover letter', 'accepted_types' => 'pdf_doc', 'max_size_mb' => 5, 'required' => false],
             ],
         ]);
-        $listing->owner()->associate($business?->user ?? $admin);
-        $listing->status = 'published';
-        $listing->submitted_at = now();
-        $listing->approved_at = now();
-        $listing->approved_by = $admin->id;
-        $listing->save();
 
-        $this->command?->info('Sample job ready.');
+        $this->platformListing($admin, $owner, [
+            'title' => 'Licensed Tour Guide (Seasonal)',
+            'summary' => 'Guide visitors around Mosi-oa-Tunya and the Victoria Falls this peak season.',
+            'description' => '<p>We are hiring licensed tour guides for the peak tourist season to lead guided walks at the Victoria Falls, '
+                . 'sunset cruises and town tours.</p><p><strong>You will need</strong></p><ul>'
+                . '<li>A valid Zambia Tourism Agency (ZTA) tour guide licence</li><li>Good spoken English; a second language is a plus</li>'
+                . '<li>First aid training</li><li>Knowledge of Livingstone\'s history, wildlife and culture</li></ul>'
+                . '<p>Shortlisted applicants will be invited for an interview and a short practical guiding session.</p>',
+            'opportunity_type' => 'job',
+            'organization' => $organisation,
+            'work_mode' => 'on_site',
+            'location' => 'Livingstone',
+            'compensation' => 'Daily rate plus tips',
+            'deadline' => now()->addDays(21)->toDateString(),
+            'form_fields' => [
+                ['label' => 'ZTA licence number', 'type' => 'text', 'required' => true],
+                ['label' => 'Languages you speak', 'type' => 'text', 'required' => true],
+                ['label' => 'Years of guiding experience', 'type' => 'number', 'required' => true],
+                ['label' => 'Available for the whole season?', 'type' => 'select', 'options' => 'Yes, No - part of it', 'required' => true],
+                ['label' => 'I hold a current first aid certificate', 'type' => 'checkbox', 'required' => false],
+            ],
+            'document_requests' => [
+                ['label' => 'CV', 'accepted_types' => 'pdf_doc', 'max_size_mb' => 5, 'required' => true],
+                ['label' => 'ZTA licence', 'accepted_types' => 'any_archive', 'max_size_mb' => 5, 'required' => true],
+            ],
+        ]);
+
+        $this->command?->info('Sample jobs ready (applications handled on the platform).');
+    }
+
+    /**
+     * Create the listing, or switch an existing sample listing over to on-platform applications
+     * (e.g. one moved from the old Opportunities section that took applications by email).
+     */
+    private function platformListing(User $admin, User $owner, array $data): void
+    {
+        $listing = JobListing::withTrashed()->where('title', $data['title'])->first();
+
+        if ($listing && $listing->effectiveApplicationMode()->value === 'platform_form') {
+            return; // already managed on the platform; leave any edits alone
+        }
+
+        $listing ??= new JobListing;
+        $listing->fill([
+            ...$data,
+            'application_mode' => 'platform_form',
+            'application_email' => null,
+            'application_email_subject' => null,
+            'external_url' => null,
+            'required_documents_checklist' => null,
+            'application_instructions' => null,
+        ]);
+        if (! $listing->exists) {
+            $listing->owner()->associate($owner);
+            $listing->submitted_at = now();
+        }
+        $listing->status = 'published';
+        $listing->approved_at ??= now();
+        $listing->approved_by ??= $admin->id;
+        $listing->deleted_at = null;
+        $listing->save();
     }
 
     private function seedMemberStatement(?BusinessProfile $business): void

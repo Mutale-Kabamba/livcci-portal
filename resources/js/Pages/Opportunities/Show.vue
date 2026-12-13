@@ -1,8 +1,9 @@
 <script setup>
 import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
+import LanguagePicker from '@/Components/Application/LanguagePicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps({
     opportunity: { type: Object, required: true },
@@ -11,6 +12,8 @@ const props = defineProps({
 
 const apply = computed(() => props.opportunity.apply);
 const showForm = ref(false);
+// A link to …#apply opens the form straight away.
+onMounted(() => { if (window.location.hash === '#apply') showForm.value = true; });
 
 const form = useForm({
     name: '',
@@ -43,6 +46,8 @@ const submit = () => {
 };
 
 const err = (key) => form.errors[key];
+// Any text question about languages gets the language picker (answer stays comma-separated text).
+const isLanguageField = (field) => field.type === 'text' && /\blanguages?\b/i.test(field.label);
 const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-site-blue focus:ring-site-blue';
 </script>
 
@@ -114,7 +119,11 @@ const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-si
                             </div>
 
                             <div v-for="field in apply.fields" :key="field.key">
-                                <label v-if="field.type === 'checkbox'" class="flex items-start gap-3 text-sm">
+                                <div v-if="isLanguageField(field)">
+                                    <label :for="`answer-${field.key}`" class="block text-sm font-semibold">{{ field.label }}<template v-if="field.required"> *</template></label>
+                                    <LanguagePicker :id="`answer-${field.key}`" v-model="form.answers[field.key]" />
+                                </div>
+                                <label v-else-if="field.type === 'checkbox'" class="flex items-start gap-3 text-sm">
                                     <input v-model="form.answers[field.key]" type="checkbox" class="mt-0.5 rounded border-site-line text-site-blue">
                                     <span>{{ field.label }}<template v-if="field.required"> *</template></span>
                                 </label>
