@@ -3,7 +3,6 @@ import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
 import JoinBand from '@/Components/Site/JoinBand.vue';
 import PageHeader from '@/Components/Site/PageHeader.vue';
-import SectionNav from '@/Components/Site/SectionNav.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
@@ -224,9 +223,7 @@ const memberLinks = (member) => {
     <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="leadership" />
 
-        <PageHeader :eyebrow="leadershipHero.badge" :title="leadershipHero.title" :description="leadershipHero.description">
-            <template #top><SectionNav active="leadership" /></template>
-        </PageHeader>
+        <PageHeader :eyebrow="leadershipHero.badge" :title="leadershipHero.title" :description="leadershipHero.description" />
 
         <!-- BOARD -->
         <section class="py-12 md:py-16">

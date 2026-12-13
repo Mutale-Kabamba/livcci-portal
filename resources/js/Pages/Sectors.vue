@@ -3,7 +3,6 @@ import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
 import JoinBand from '@/Components/Site/JoinBand.vue';
 import PageHeader from '@/Components/Site/PageHeader.vue';
-import SectionNav from '@/Components/Site/SectionNav.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
@@ -196,9 +195,7 @@ onUnmounted(() => {
         
         <SiteHeader active="sectors" />
 
-        <PageHeader :eyebrow="sectorsHero.badge" :title="sectorsHero.title" :description="sectorsHero.description">
-            <template #top><SectionNav active="sectors" /></template>
-        </PageHeader>
+        <PageHeader :eyebrow="sectorsHero.badge" :title="sectorsHero.title" :description="sectorsHero.description" />
 
         <!-- SECTORS -->
         <section class="py-12 md:py-20">

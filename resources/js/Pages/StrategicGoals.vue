@@ -3,7 +3,6 @@ import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
 import JoinBand from '@/Components/Site/JoinBand.vue';
 import PageHeader from '@/Components/Site/PageHeader.vue';
-import SectionNav from '@/Components/Site/SectionNav.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
@@ -159,7 +158,6 @@ const implementationItems = props.content.implementation?.items || [];
         <SiteHeader active="strategic-goals" />
 
         <PageHeader :eyebrow="goalsHero.badge" :title="goalsHero.title" :description="goalsHero.description">
-            <template #top><SectionNav active="strategic-goals" /></template>
             <div v-if="overallObjective" class="mt-8 max-w-3xl rounded-lg border-l-4 border-site-gold bg-site-canvas p-5">
                 <p class="eyebrow text-site-blue">{{ overallObjective.title }}</p>
                 <p class="mt-2 text-lg leading-relaxed">{{ overallObjective.text }}</p>

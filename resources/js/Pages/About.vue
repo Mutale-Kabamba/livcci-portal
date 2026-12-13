@@ -1,7 +1,6 @@
 <script setup>
 import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
-import SectionNav from '@/Components/Site/SectionNav.vue';
 import JoinBand from '@/Components/Site/JoinBand.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -149,10 +148,6 @@ const joinBenefits = [
 
     <div v-else class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="about" />
-
-        <div class="border-b border-site-line bg-white py-4">
-            <div class="site-container"><SectionNav active="about" /></div>
-        </div>
 
         <!-- HERO -->
         <section class="relative isolate flex min-h-[460px] items-end overflow-hidden bg-site-deep text-white md:min-h-[540px]">
