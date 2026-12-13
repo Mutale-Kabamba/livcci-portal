@@ -39,6 +39,7 @@ class MemberPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 'My Workspace',
+                'Opportunities',
                 'Chamber Network',
                 'Chamber Resources',
             ])
@@ -65,6 +66,7 @@ class MemberPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedShieldCheck)
                     ->visible(fn (): bool => (bool) auth()->user()?->is_admin),
             ])
+            ->plugin(\Thinker\JobModule\Filament\JobModulePlugin::make()->navigationGroup('Opportunities'))
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\Filament\Member\Resources')
             ->discoverPages(in: app_path('Filament/Member/Pages'), for: 'App\Filament\Member\Pages')
             ->pages([

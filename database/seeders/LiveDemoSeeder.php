@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use App\Models\BusinessProfile;
 use App\Models\ChamberEvent;
 use App\Models\MembershipTier;
-use App\Models\Opportunity;
 use App\Models\Statement;
 use App\Models\User;
+use Thinker\JobModule\Models\JobListing;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -165,19 +165,38 @@ class LiveDemoSeeder extends Seeder
 
     private function seedJob(User $admin, ?BusinessProfile $business): void
     {
-        Opportunity::firstOrCreate(['title' => 'Front Office Supervisor'], [
-            'type' => 'job',
-            'business_profile_id' => $business?->id,
-            'organisation' => $business?->company_name ?? 'Livingstone Chamber of Commerce & Industry',
+        if (JobListing::withTrashed()->where('title', 'Front Office Supervisor')->exists()) {
+            return;
+        }
+
+        // Created directly (not through SubmitListing), so no notification emails go out.
+        $listing = new JobListing([
+            'title' => 'Front Office Supervisor',
+            'summary' => 'Lead the reception team at a Livingstone lodge.',
+            'description' => '<p>We are looking for an experienced Front Office Supervisor to lead our reception team.</p>'
+                . '<p><strong>Requirements</strong></p><ul><li>Diploma in Hospitality Management or similar</li>'
+                . "<li>At least 2 years' front office experience</li><li>Excellent customer service and communication skills</li></ul>",
+            'opportunity_type' => 'job',
+            'organization' => $business?->company_name ?? 'Livingstone Chamber of Commerce & Industry',
+            'work_mode' => 'on_site',
             'location' => 'Livingstone',
-            'description' => "We are looking for an experienced Front Office Supervisor to lead our reception team.\n\nRequirements:\n- Diploma in Hospitality Management or similar\n- At least 2 years' front office experience\n- Excellent customer service and communication skills\n\nSend your CV and cover letter by the closing date.",
             'deadline' => now()->addDays(30)->toDateString(),
-            'apply_email' => $business?->contact_email ?? 'livcci@yahoo.com',
-            'status' => Opportunity::STATUS_APPROVED,
-            'submitted_by' => $admin->id,
-            'reviewed_by' => $admin->id,
-            'reviewed_at' => now(),
+            'application_mode' => 'platform_form',
+            'form_fields' => [
+                ['label' => 'Years of front office experience', 'type' => 'number', 'required' => true],
+                ['label' => 'Why do you want this role?', 'type' => 'textarea', 'required' => false],
+            ],
+            'document_requests' => [
+                ['label' => 'CV', 'accepted_types' => 'pdf_doc', 'max_size_mb' => 5, 'required' => true],
+                ['label' => 'Cover letter', 'accepted_types' => 'pdf_doc', 'max_size_mb' => 5, 'required' => false],
+            ],
         ]);
+        $listing->owner()->associate($business?->user ?? $admin);
+        $listing->status = 'published';
+        $listing->submitted_at = now();
+        $listing->approved_at = now();
+        $listing->approved_by = $admin->id;
+        $listing->save();
 
         $this->command?->info('Sample job ready.');
     }

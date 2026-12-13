@@ -4,13 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\BusinessProfile;
 use App\Models\ChamberEvent;
-use App\Models\Opportunity;
 use App\Models\User;
 use Database\Seeders\ChamberContentSeeder;
 use Database\Seeders\LiveDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Thinker\JobModule\Models\JobListing;
 
 class LiveDemoSeederTest extends TestCase
 {
@@ -39,9 +39,9 @@ class LiveDemoSeederTest extends TestCase
         $this->assertEqualsCanonicalizing($sectors, BusinessProfile::pluck('industry_sector')->all());
 
         $this->assertEqualsCanonicalizing(['Expo', 'Workshop', 'Meeting', 'News'], ChamberEvent::pluck('type')->all());
-        $this->assertSame(1, Opportunity::published()->where('type', 'job')->count());
-
-        $job = Opportunity::sole();
+        $job = JobListing::published()->sole();
+        $this->assertSame('job', $job->opportunity_type);
+        $this->get('/opportunities')->assertOk()->assertSee('Front Office Supervisor');
         $this->get('/opportunities/' . $job->slug)->assertOk()->assertSee('Front Office Supervisor');
         $this->get('/news')->assertOk();
         $this->get('/directory')->assertOk()->assertSee('Mukuni Crafts Cooperative');

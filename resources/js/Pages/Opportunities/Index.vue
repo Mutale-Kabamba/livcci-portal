@@ -34,6 +34,11 @@ const typeTone = {
     scholarship: 'bg-site-cream text-site-navy',
     training: 'bg-violet-50 text-violet-700',
     tender: 'bg-orange-50 text-orange-700',
+    graduate_program: 'bg-emerald-50 text-emerald-700',
+    fellowship: 'bg-site-cream text-site-navy',
+    grant: 'bg-amber-50 text-amber-800',
+    event: 'bg-pink-50 text-pink-700',
+    consultancy: 'bg-sky-50 text-sky-800',
     other: 'bg-site-canvas text-site-muted',
 };
 </script>
@@ -54,6 +59,9 @@ const typeTone = {
 
         <section class="py-10 md:py-14">
             <div class="site-container">
+                <p class="mb-6 text-sm text-site-muted">
+                    Already applied? <Link :href="route('opportunities.track')" class="font-semibold text-site-blue hover:underline">Track your application</Link>
+                </p>
                 <div v-if="typeOptions.length > 1" class="flex flex-wrap gap-2">
                     <button type="button" @click="selectedType = 'all'"
                             :class="['rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
@@ -100,7 +108,7 @@ const typeTone = {
 
         <JoinBand title="Have an opening to share?"
                   text="Chamber members can post jobs, internships and scholarships from the member portal. The Secretariat reviews each post before it goes live."
-                  cta="Post an opportunity" href="/dashboard/my-opportunities" />
+                  cta="Post an opportunity" href="/dashboard/job-listings/create" />
 
         <SiteFooter />
     </div>

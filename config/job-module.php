@@ -58,7 +58,7 @@ return [
         'honeypot_field' => 'website',
     ],
 
-    'reference_prefix' => env('JOB_MODULE_REFERENCE_PREFIX', 'JM'),
+    'reference_prefix' => env('JOB_MODULE_REFERENCE_PREFIX', 'LIV'),
 
     'tracking' => [
         // Require the applicant's email alongside the reference code.
@@ -109,6 +109,10 @@ return [
         'grant' => 'Grant / Funding',
         'event' => 'Hackathon / Event',
         'consultancy' => 'Consultancy / Contract',
+        // LiVCCI's own post types, carried over from the earlier Opportunities section.
+        'training' => 'Training',
+        'tender' => 'Tender',
+        'other' => 'Other',
     ],
 
     'timezones' => [

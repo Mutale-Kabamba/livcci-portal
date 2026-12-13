@@ -19,6 +19,7 @@ const taglines = {
     publications: ['Knowledge', 'that works'],
     'opportunities.index': ['Open doors,', 'new futures'],
     'opportunities.show': ['Your next', 'big step'],
+    'opportunities.track': ['Every step,', 'in view'],
     'directory.index': ['Find local,', 'buy local'],
     'directory.show': ['Connect', 'and trade'],
     contact: ['Get in', 'touch'],

@@ -40,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::prefetch(concurrency: 3);
 
+        $this->configureJobModule();
+
         // Consistent, clean defaults for every Filament table and modal.
         \Filament\Tables\Table::configureUsing(function (\Filament\Tables\Table $table): void {
             $table
@@ -134,5 +136,26 @@ class AppServiceProvider extends ServiceProvider
     protected function gate(string $model, string $policy): void
     {
         \Illuminate\Support\Facades\Gate::policy($model, $policy);
+    }
+
+    /**
+     * Opportunities (jobs, internships, scholarships...) run on thinker/laravel-job-module.
+     * Members with a business post listings; admins approve them in the admin panel.
+     */
+    private function configureJobModule(): void
+    {
+        $jobs = app(\Thinker\JobModule\JobModule::class);
+
+        // An admin browsing the member portal sees only their own listings, like any member.
+        $jobs->resolveAdminUsing(fn ($user): bool => (bool) ($user->is_admin ?? false)
+            && \Filament\Facades\Filament::getCurrentPanel()?->getId() !== 'member');
+        $jobs->canPostUsing(fn ($user): bool => (bool) ($user->is_admin ?? false)
+            || BusinessProfile::where('user_id', $user->getKey())->exists());
+        $jobs->adminsUsing(fn () => User::where('is_admin', true)->get());
+
+        $jobs->listingUrlUsing(fn ($listing): string => route('opportunities.show', $listing->slug));
+        $jobs->trackingUrlUsing(fn (string $code): string => route('opportunities.track', ['code' => $code]));
+        $jobs->inboxUrlUsing(fn ($listing): string => url('/dashboard/job-applications?' . http_build_query(['filters' => ['listing' => ['value' => $listing->getKey()]]])));
+        $jobs->adminUrlUsing(fn ($listing): string => url("/admin/job-listings/{$listing->getKey()}/edit"));
     }
 }
