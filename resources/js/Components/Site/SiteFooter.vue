@@ -33,7 +33,7 @@ const usefulLinks = [
                 <!-- Contact block -->
                 <div class="lg:col-span-5">
                     <p class="font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-6xl">
-                        We're here<br><span class="text-site-blue">to help</span>
+                        Let's talk<br><span class="text-site-blue">business</span>
                     </p>
                     <ul class="mt-8 space-y-2 text-[15px] text-site-muted">
                         <li><span class="font-semibold text-site-ink">Address:</span> PO Box 4037, Livingstone</li>
