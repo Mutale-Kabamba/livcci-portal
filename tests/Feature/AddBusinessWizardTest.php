@@ -9,6 +9,7 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\CheckboxList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -41,8 +42,18 @@ class AddBusinessWizardTest extends TestCase
             'company_name' => 'Test Co', 'industry_sector' => 'Trade & Commerce', 'member_type' => 'Corporate',
             'short_description' => 'We trade.', 'contact_email' => 'a@b.co', 'phone' => '0970000000',
             'address' => 'Mosi-oa-Tunya Rd', 'owner_director_name' => 'Jane', 'owner_director_phone' => '0970000001',
-            'tpin' => '1234567890',
+            'tpin' => '1234567890', 'contact_role' => 'Owner',
+            'registration_category' => 'micro',
+            'doc_id_document' => self::pdf('id'),
+            'doc_tpin_certificate' => self::pdf('tpin'),
+            'doc_zra_tax_clearance' => self::pdf('clearance'),
+            'doc_market_stall_card' => self::pdf('stall'),
         ], $overrides);
+    }
+
+    private static function pdf(string $name): UploadedFile
+    {
+        return UploadedFile::fake()->create("{$name}.pdf", 50, 'application/pdf');
     }
 
     public function test_wizard_renders_and_submits(): void
@@ -59,6 +70,50 @@ class AddBusinessWizardTest extends TestCase
         $this->assertSame('Category B: 11–30 employees', $p->member_category);
         $this->assertSame(15, (int) $p->number_of_employees);
         $this->assertSame(['Retailers', 'Wholesalers'], $p->business_activities);
+        $this->assertSame('micro', $p->registration_category);
+        $this->assertSame('Owner', $p->contact_role);
+        $this->assertEqualsCanonicalizing(
+            ['id_document', 'tpin_certificate', 'zra_tax_clearance', 'market_stall_card'],
+            $p->documents()->pluck('document_type')->all()
+        );
+        foreach ($p->documents as $doc) {
+            Storage::disk('public')->assertExists($doc->path);
+        }
+        $this->assertSame([], $p->missingDocuments());
+    }
+
+    public function test_company_needs_its_pacra_documents_and_number(): void
+    {
+        $this->mountWizard()
+            ->fillForm(['number_of_employees' => 15])
+            ->fillForm($this->validDetails(['business_activities' => ['Retailers'], 'registration_category' => 'company']))
+            ->callMountedAction()
+            ->assertHasFormErrors([
+                'pacra_reg_no' => 'required',
+                'doc_pacra_incorporation_certificate' => 'required',
+                'doc_pacra_form3' => 'required',
+                'doc_lcc_levy_receipt' => 'required',
+            ]);
+
+        $this->assertNull(BusinessProfile::where('company_name', 'Test Co')->first());
+    }
+
+    public function test_micro_enterprise_needs_one_local_authority_document(): void
+    {
+        $this->mountWizard()
+            ->fillForm(['number_of_employees' => 15])
+            ->fillForm($this->validDetails(['business_activities' => ['Retailers'], 'doc_market_stall_card' => null]))
+            ->callMountedAction()
+            ->assertHasFormErrors(['doc_lcc_levy_receipt' => 'required']);
+    }
+
+    public function test_tourism_business_needs_a_zta_licence(): void
+    {
+        $this->mountWizard()
+            ->fillForm(['number_of_employees' => 15])
+            ->fillForm($this->validDetails(['business_activities' => ['Retailers'], 'is_tourism' => true]))
+            ->callMountedAction()
+            ->assertHasFormErrors(['doc_zta_licence' => 'required']);
     }
 
     public function test_activities_are_offered_for_the_chosen_sector(): void

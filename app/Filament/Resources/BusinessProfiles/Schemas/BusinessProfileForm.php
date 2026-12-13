@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BusinessProfiles\Schemas;
 
+use App\Filament\Support\RegistrationFields;
 use App\Models\BusinessProfile;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -76,9 +77,11 @@ class BusinessProfileForm
                                     ->label('Physical address')
                                     ->rows(2),
                                 TextInput::make('owner_director_name')
-                                    ->label('Owner / Director'),
+                                    ->label('Primary contact'),
+                                TextInput::make('contact_role')
+                                    ->label('Role / title'),
                                 TextInput::make('owner_director_phone')
-                                    ->label('Owner / Director phone')
+                                    ->label('Primary contact phone')
                                     ->tel(),
                                 TextInput::make('contact_person_name')
                                     ->label('Alternative contact'),
@@ -94,8 +97,14 @@ class BusinessProfileForm
                                     ->columnSpanFull(),
                             ]),
 
-                        Section::make('Statutory registration')
+                        Section::make('Registration category')
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                            ->columns(2)
+                            ->collapsible()
+                            ->schema(RegistrationFields::category(requireCategory: false)),
+
+                        Section::make('Statutory registration')
+                            ->icon(Heroicon::OutlinedReceiptPercent)
                             ->columns(2)
                             ->collapsible()
                             ->schema([
@@ -105,15 +114,13 @@ class BusinessProfileForm
                                     ->validationMessages(['regex' => 'The TPIN must be exactly 10 digits.'])
                                     ->unique(ignoreRecord: true)
                                     ->required(),
-                                TextInput::make('pacra_reg_no')
-                                    ->label('PACRA registration no.')
-                                    ->unique(ignoreRecord: true),
                                 TextInput::make('napsa_reg_number')
                                     ->label('NAPSA registration no.'),
                                 TextInput::make('wcfcb_number')
                                     ->label('WCFCB number'),
                                 TextInput::make('annual_turnover')
-                                    ->label('Annual turnover')
+                                    ->label('Annual turnover (exact)')
+                                    ->helperText('Older records. New applicants give a bracket above.')
                                     ->numeric()
                                     ->prefix('ZMW'),
                             ]),

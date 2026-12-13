@@ -81,12 +81,12 @@ class RegistrationFeeTest extends TestCase
 
     public function test_new_business_is_invoiced_the_registration_fee(): void
     {
-        Carbon::setTestNow('2027-03-10 12:00');
+        \Illuminate\Support\Facades\Storage::fake('public');
         $this->tier();
         $this->actingAs(User::factory()->create(['email_verified_at' => now()]));
         Filament::setCurrentPanel('member');
 
-        Livewire::test(ListMyBusinesses::class)
+        $lw = Livewire::test(ListMyBusinesses::class)
             ->mountAction('registerBusiness')
             ->fillForm(['number_of_employees' => 5])
             ->fillForm([
@@ -94,9 +94,15 @@ class RegistrationFeeTest extends TestCase
                 'short_description' => 'We trade.', 'contact_email' => 'a@b.co', 'phone' => '0970000000',
                 'address' => 'Mosi-oa-Tunya Rd', 'owner_director_name' => 'Jane', 'owner_director_phone' => '0970000001',
                 'tpin' => '1234567890', 'business_activities' => ['Retailers'],
-            ])
-            ->callMountedAction()
-            ->assertHasNoFormErrors();
+                'contact_role' => 'Owner', 'registration_category' => 'micro',
+                'doc_id_document' => \Illuminate\Http\UploadedFile::fake()->create('id.pdf', 20, 'application/pdf'),
+                'doc_tpin_certificate' => \Illuminate\Http\UploadedFile::fake()->create('tpin.pdf', 20, 'application/pdf'),
+                'doc_zra_tax_clearance' => \Illuminate\Http\UploadedFile::fake()->create('tc.pdf', 20, 'application/pdf'),
+                'doc_hawker_licence' => \Illuminate\Http\UploadedFile::fake()->create('hawker.pdf', 20, 'application/pdf'),
+            ]);
+        // Freeze the date after uploading: the fee is pro-rated by the month the business registers.
+        Carbon::setTestNow('2027-03-10 12:00');
+        $lw->callMountedAction()->assertHasNoFormErrors();
 
         $profile = BusinessProfile::where('company_name', 'Fee Co')->firstOrFail();
         $this->assertEquals(1800, (float) $profile->annual_fee);

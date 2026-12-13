@@ -10,6 +10,7 @@ use App\Models\MembershipTier;
 use App\Models\PortalDocument;
 use App\Models\Setting;
 use App\Models\SiteContent;
+use App\Models\Statement;
 use App\Models\StrategicPillar;
 use App\Support\StrategicPlanDefaults;
 use Illuminate\Database\Seeder;
@@ -30,6 +31,7 @@ class ChamberContentSeeder extends Seeder
         $this->seedPillars();
         $this->seedBoard();
         $this->seedCommittees();
+        $this->seedStatements();
         $this->seedGovernanceDocuments();
         $this->linkExistingMembers();
     }
@@ -271,6 +273,29 @@ class ChamberContentSeeder extends Seeder
                 'is_active' => true,
             ]);
         }
+    }
+
+    /** The President's welcome becomes the first slide of the home page statements. */
+    private function seedStatements(): void
+    {
+        if (Statement::exists()) {
+            return;
+        }
+
+        $president = BoardMember::active()->where('position', 'president')->first();
+
+        Statement::create([
+            'kind' => Statement::KIND_LEADER,
+            'board_member_id' => $president?->id,
+            'name' => $president?->name ?? 'The President',
+            'role' => 'President – LivCCI',
+            'heading' => 'Welcome from the President',
+            'greeting' => 'Dear Members and Partners,',
+            'message' => "It is with great pleasure that I welcome you to the Livingstone Chamber of Commerce and Industry. As the economic heartbeat of southern Zambia, our organization serves as a vital bridge between government, business, and communities.\n\nTogether, we champion policy reforms, facilitate trade missions, and empower entrepreneurs to achieve their dreams. Whether you're a startup, SME, or established corporation, we're here to support your growth journey.",
+            'photo_path' => '/images/leader/man2.png',
+            'sort' => 0,
+            'is_active' => true,
+        ]);
     }
 
     private function seedCommittees(): void

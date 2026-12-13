@@ -6,6 +6,7 @@ use App\Models\BusinessProfile;
 use App\Models\ChamberEvent;
 use App\Models\MembershipTier;
 use App\Models\Opportunity;
+use App\Models\Statement;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -28,6 +29,7 @@ class LiveDemoSeeder extends Seeder
         $businesses = $this->seedBusinesses();
         $this->seedEvents();
         $this->seedJob($admin, $businesses['Tourism & Hospitality'] ?? null);
+        $this->seedMemberStatement($businesses['Tourism & Hospitality'] ?? null);
     }
 
     private function seedAdmin(): User
@@ -178,5 +180,25 @@ class LiveDemoSeeder extends Seeder
         ]);
 
         $this->command?->info('Sample job ready.');
+    }
+
+    private function seedMemberStatement(?BusinessProfile $business): void
+    {
+        if (! $business) {
+            return;
+        }
+
+        Statement::firstOrCreate(['kind' => Statement::KIND_MEMBER, 'business_profile_id' => $business->id], [
+            'name' => 'Lodge Management',
+            'role' => 'General Manager',
+            'organisation' => $business->company_name,
+            'heading' => 'Why we are proud members',
+            'message' => "Being part of the Chamber connects us with other businesses in Livingstone and gives us a voice on the issues that affect tourism.\n\nThe workshops and networking events have helped our team grow, and the directory brings us new partners every season.",
+            'photo_path' => '/images/leader/woman.png',
+            'sort' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->command?->info('Sample member statement ready.');
     }
 }

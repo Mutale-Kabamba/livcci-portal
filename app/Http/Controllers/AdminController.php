@@ -737,6 +737,19 @@ class AdminController extends Controller
             'events' => $events,
             'approvedMembers' => $approvedMembers,
             'content' => $content,
+            'pillars' => collect(app(ChamberContentService::class)->pillars())
+                ->map(fn (array $p) => [
+                    'slug' => $p['slug'],
+                    'number' => $p['number'],
+                    'title' => $p['title'],
+                    'tagline' => $p['tagline'] ?: $p['objective'],
+                    'image' => $p['heroImage'],
+                    'is_cross_cutting' => (bool) $p['is_cross_cutting'],
+                ])->values()->all(),
+            'planPeriod' => app(ChamberContentService::class)->planPeriod(),
+            'president' => collect(app(ChamberContentService::class)->board())->firstWhere('position_key', 'president')['name'] ?? null,
+            'statements' => \App\Models\Statement::published()->with(['boardMember', 'business'])->get()
+                ->map(fn (\App\Models\Statement $st) => $st->present())->values()->all(),
         ]);
     }
 

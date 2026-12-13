@@ -10,7 +10,9 @@ use App\Models\MembershipSubscription;
 use App\Models\MembershipTier;
 use App\Services\ChamberContentService;
 use App\Models\User;
+use App\Services\BusinessDocumentService;
 use App\Services\BusinessProfileFileService;
+use App\Support\ApplicationRequirements;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +24,10 @@ use Inertia\Response;
 
 class ApplicationController extends Controller
 {
-    private BusinessProfileFileService $fileService;
-
-    public function __construct(BusinessProfileFileService $fileService)
-    {
-        $this->fileService = $fileService;
+    public function __construct(
+        private BusinessProfileFileService $fileService,
+        private BusinessDocumentService $documents,
+    ) {
     }
 
     /**
@@ -43,6 +44,8 @@ class ApplicationController extends Controller
         return Inertia::render('Application/Create', [
             'tiers' => $chamber->applicationTiers(),
             'registrationFee' => $chamber->registrationFee(),
+            'requirements' => ApplicationRequirements::forFrontend(),
+            'sectors' => array_keys(config('industries.sectors', [])),
         ]);
     }
 
@@ -73,18 +76,19 @@ class ApplicationController extends Controller
                     $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', 'public');
                 }
 
-                // Handle document uploads
-                $documentPaths = [];
-                $documents = ['certificate_of_incorporation', 'tpin_certificate', 'zra_tax_clearance', 'napsa_certificate', 'wcfcb_certificate', 'company_profile'];
-                foreach ($documents as $doc) {
-                    if ($request->hasFile($doc)) {
-                        $documentPaths[$doc] = $request->file($doc)->store('documents', 'public');
-                    }
+                $documentUploads = $request->file('documents', []);
+
+                // The primary contact is recorded as the business's owner / director contact.
+                $validated['owner_director_name'] = $validated['full_name'];
+                $validated['is_tourism'] = (bool) ($validated['is_tourism'] ?? false);
+                if (blank($validated['registration_subtype'] ?? null)) {
+                    $validated['registration_subtype'] = null;
                 }
 
                 unset(
                     $validated['logo'],
                     $validated['proof_of_payment'],
+                    $validated['documents'],
                     $validated['password'],
                     $validated['password_confirmation'],
                     $validated['full_name'],
@@ -121,15 +125,12 @@ class ApplicationController extends Controller
                     $validated['social_links'] ?? $request->input('social_links', [])
                 );
 
-                // Store document paths if any
-                if (!empty($documentPaths)) {
-                    $validated['document_paths'] = json_encode($documentPaths);
-                }
-
                 // Create the business profile linked to the newly created user
                 $profile = BusinessProfile::create(array_merge($validated, [
                     'user_id' => $user->id,
                 ]));
+
+                $this->documents->storeUploads($profile, $documentUploads);
 
                 $invoiceNumber = $this->generateInvoiceNumber();
                 $invoice = Invoice::create([

@@ -2,6 +2,9 @@
 
 namespace App\Filament\Member\Actions;
 
+use App\Filament\Support\RegistrationFields;
+use App\Services\BusinessDocumentService;
+use App\Support\ApplicationRequirements;
 use App\Support\BusinessActivities;
 use App\Mail\InvoiceIssuedMail;
 use App\Models\BusinessProfile;
@@ -173,7 +176,7 @@ class AddBusinessAction
                                     ->maxLength(50),
 
                                 TextInput::make('address')
-                                    ->label('Physical address')
+                                    ->label('Physical address in Livingstone')
                                     ->prefixIcon(Heroicon::OutlinedMapPin)
                                     ->placeholder('Plot / street, area, Livingstone')
                                     ->required()
@@ -188,15 +191,23 @@ class AddBusinessAction
                                     ->maxLength(255),
                             ]),
 
-                        Section::make('Owner / Director')
+                        Section::make('Primary contact')
+                            ->description('The owner, director or office bearer the Chamber deals with.')
                             ->icon(Heroicon::OutlinedUser)
                             ->compact()
                             ->columns(2)
                             ->schema([
                                 TextInput::make('owner_director_name')
                                     ->label('Full name')
+                                    ->default(fn (): ?string => auth()->user()?->name)
                                     ->required()
                                     ->maxLength(255),
+
+                                TextInput::make('contact_role')
+                                    ->label('Role / title')
+                                    ->placeholder('e.g. Managing Director, Owner, Secretary')
+                                    ->required()
+                                    ->maxLength(100),
 
                                 TextInput::make('owner_director_phone')
                                     ->label('Phone')
@@ -227,29 +238,29 @@ class AddBusinessAction
                     ]),
 
                 Step::make('Registration')
-                    ->description('Statutory numbers & documents')
+                    ->description('Category, tax & documents')
                     ->icon(Heroicon::OutlinedDocumentCheck)
                     ->schema([
-                        Section::make('Statutory registration')
+                        Section::make('Registration category')
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                            ->compact()
+                            ->columns(2)
+                            ->schema(RegistrationFields::category()),
+
+                        Section::make('Tax compliance')
+                            ->icon(Heroicon::OutlinedReceiptPercent)
                             ->compact()
                             ->columns(2)
                             ->schema([
                                 TextInput::make('tpin')
                                     ->label('TPIN')
                                     ->placeholder('10 digits')
-                                    ->helperText('Your ZRA Taxpayer Identification Number.')
+                                    ->helperText('Your ZRA Taxpayer Identification Number. Sole traders use their individual TPIN.')
                                     ->required()
                                     ->regex('/^\d{10}$/')
                                     ->validationMessages(['regex' => 'The TPIN must be exactly 10 digits.'])
                                     ->unique('business_profiles', 'tpin')
                                     ->maxLength(10),
-
-                                TextInput::make('pacra_reg_no')
-                                    ->label('PACRA registration no.')
-                                    ->helperText('Optional.')
-                                    ->unique('business_profiles', 'pacra_reg_no')
-                                    ->maxLength(50),
 
                                 TextInput::make('napsa_reg_number')
                                     ->label('NAPSA registration no.')
@@ -260,54 +271,14 @@ class AddBusinessAction
                                     ->label('WCFCB number')
                                     ->helperText('Optional.')
                                     ->maxLength(50),
-
-                                TextInput::make('annual_turnover')
-                                    ->label('Annual turnover')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->prefix('ZMW')
-                                    ->helperText('Optional. Kept confidential.'),
                             ]),
 
-                        Section::make('Supporting documents')
-                            ->description('PDF, JPG or PNG, up to 5 MB each. You can also upload these later.')
+                        Section::make('Documents')
+                            ->description('PDF, JPG or PNG, up to ' . (ApplicationRequirements::MAX_FILE_KB / 1024) . ' MB each.')
                             ->icon(Heroicon::OutlinedPaperClip)
                             ->compact()
                             ->columns(2)
-                            ->schema([
-                                FileUpload::make('certificate_of_incorporation')
-                                    ->label('Certificate of Incorporation')
-                                    ->disk('public')
-                                    ->directory('documents')
-                                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
-                                    ->maxSize(5120),
-
-                                FileUpload::make('tpin_certificate')
-                                    ->label('TPIN Certificate')
-                                    ->disk('public')
-                                    ->directory('documents')
-                                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
-                                    ->maxSize(5120),
-
-                                FileUpload::make('zra_tax_clearance')
-                                    ->label('ZRA Tax Clearance')
-                                    ->disk('public')
-                                    ->directory('documents')
-                                    ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
-                                    ->maxSize(5120),
-
-                                FileUpload::make('company_profile')
-                                    ->label('Company Profile')
-                                    ->helperText('PDF or Word document.')
-                                    ->disk('public')
-                                    ->directory('documents')
-                                    ->acceptedFileTypes([
-                                        'application/pdf',
-                                        'application/msword',
-                                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                                    ])
-                                    ->maxSize(5120),
-                            ]),
+                            ->schema(RegistrationFields::documents()),
                     ]),
             ])
             ->action(function (array $data): void {
@@ -323,12 +294,7 @@ class AddBusinessAction
                 }
 
                 $profile = DB::transaction(function () use ($data, $userId): BusinessProfile {
-                    $documentPaths = [];
-                    foreach (['certificate_of_incorporation', 'tpin_certificate', 'zra_tax_clearance', 'company_profile'] as $docKey) {
-                        if (! empty($data[$docKey])) {
-                            $documentPaths[$docKey] = $data[$docKey];
-                        }
-                    }
+                    $documents = RegistrationFields::takeDocuments($data);
 
                     $tier = \App\Models\MembershipTier::forApplication(
                         $data['member_category'] ?? null,
@@ -356,12 +322,16 @@ class AddBusinessAction
                         'contact_person_name' => $data['contact_person_name'] ?? null,
                         'contact_person_phone' => $data['contact_person_phone'] ?? null,
                         'tpin' => $data['tpin'],
+                        'contact_role' => $data['contact_role'] ?? null,
+                        'registration_category' => $data['registration_category'] ?? null,
+                        'registration_subtype' => $data['registration_subtype'] ?? null,
+                        'is_tourism' => (bool) ($data['is_tourism'] ?? false),
+                        'turnover_bracket' => $data['turnover_bracket'] ?? null,
                         'pacra_reg_no' => $data['pacra_reg_no'] ?? null,
+                        'business_reg_number' => $data['business_reg_number'] ?? null,
                         'napsa_reg_number' => $data['napsa_reg_number'] ?? null,
                         'wcfcb_number' => $data['wcfcb_number'] ?? null,
                         'number_of_employees' => (int) ($data['number_of_employees'] ?? 1),
-                        'annual_turnover' => $data['annual_turnover'] ?? null,
-                        'document_paths' => ! empty($documentPaths) ? json_encode($documentPaths) : null,
                         'annual_fee' => $annualFee,
                         'registration_fee' => $registrationFee,
                         'membership_tier_id' => $tier?->id,
@@ -371,6 +341,8 @@ class AddBusinessAction
                         'is_active' => false,
                         'status' => 'pending',
                     ]);
+
+                    app(BusinessDocumentService::class)->syncPaths($profile, $documents);
 
                     $invoiceNumber = self::generateInvoiceNumber();
                     $invoice = Invoice::create([

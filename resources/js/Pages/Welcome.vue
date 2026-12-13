@@ -17,6 +17,22 @@ const props = defineProps({
     content: {
         type: Object,
         default: () => ({})
+    },
+    pillars: {
+        type: Array,
+        default: () => []
+    },
+    planPeriod: {
+        type: String,
+        default: '2027–2030'
+    },
+    president: {
+        type: String,
+        default: null
+    },
+    statements: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -25,12 +41,31 @@ let observerInstance = null;
 
 // Hero Carousel
 const currentHeroIndex = ref(0);
-const heroImages = [
-    'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80',
-    'https://images.unsplash.com/photo-1540553016722-983e48a2cd10?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80',
-    'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80',
-    'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80',
+const introImage = 'https://images.unsplash.com/photo-1540553016722-983e48a2cd10?auto=format&fit=crop&w=1920&q=80';
+const fallbackPillarImages = [
+    'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1920&q=80',
+    'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1920&q=80',
+    'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=1920&q=80',
 ];
+
+// Slide 1 introduces the Chamber; then one slide per Strategic Plan pillar.
+const heroSlides = computed(() => [
+    { key: 'intro', type: 'intro', image: introImage, short: 'Welcome' },
+    ...(props.pillars || []).map((pillar, i) => ({
+        key: pillar.slug,
+        type: 'pillar',
+        image: pillar.image || fallbackPillarImages[i % fallbackPillarImages.length],
+        eyebrow: pillar.is_cross_cutting
+            ? `Cross-cutting objective · Strategic Plan ${props.planPeriod}`
+            : `Pillar ${pillar.number} · Strategic Plan ${props.planPeriod}`,
+        title: pillar.title,
+        text: pillar.tagline,
+        slug: pillar.slug,
+        short: pillar.title,
+        number: pillar.is_cross_cutting ? '★' : String(pillar.number).padStart(2, '0'),
+    })),
+]);
+const HERO_INTERVAL = 7000;
 
 const heroStats = computed(() => [
     {
@@ -139,14 +174,20 @@ const spotlightSubtitle = computed(() => spotlightContent.value?.subtitle || 'Fe
 const spotlightBlurb = computed(() => spotlightContent.value?.blurb || 'Discover outstanding member businesses and connect with trusted companies in our network.');
 const spotlightCta = computed(() => spotlightContent.value?.cta_text || 'View Full Profile');
 
+// Each slide gets its own timer; clicking a tab or arrow restarts it.
+const heroCycle = ref(0);
 const startHeroTimer = () => {
-    if (heroIntervalId) clearInterval(heroIntervalId);
-    heroIntervalId = setInterval(() => {
-        currentHeroIndex.value = (currentHeroIndex.value + 1) % heroImages.length;
-    }, 6000);
+    if (heroIntervalId) clearTimeout(heroIntervalId);
+    heroCycle.value++;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    heroIntervalId = setTimeout(() => {
+        currentHeroIndex.value = (currentHeroIndex.value + 1) % heroSlides.value.length;
+        startHeroTimer();
+    }, HERO_INTERVAL);
 };
 const goToHero = (index) => {
-    currentHeroIndex.value = (index + heroImages.length) % heroImages.length;
+    const count = heroSlides.value.length;
+    currentHeroIndex.value = (index + count) % count;
     startHeroTimer();
 };
 
@@ -157,9 +198,46 @@ const involvementSteps = [
     { eyebrow: 'Stay Current', title: 'See News & Events', text: 'Track chamber updates, workshops, and expos.', cta: 'Read Updates', route: 'news' },
 ];
 
+// Leader & member statements slider. Falls back to the Chairperson message from site content.
+const voices = computed(() => {
+    if (props.statements?.length) return props.statements;
+    const c = chairperson.value;
+    return [{
+        id: 'chair',
+        kind: 'leader',
+        heading: c.title,
+        greeting: c.greeting,
+        paragraphs: [c.paragraph_one, c.paragraph_two].filter(Boolean),
+        name: props.president,
+        role: 'President – LivCCI',
+        organisation: null,
+        business_slug: null,
+        photo: '/images/leader/man2.png',
+        photo_is_logo: false,
+    }];
+});
+const voiceIndex = ref(0);
+const VOICE_INTERVAL = 9000;
+let voiceTimer = null;
+const startVoiceTimer = () => {
+    if (voiceTimer) clearTimeout(voiceTimer);
+    if (voices.value.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    voiceTimer = setTimeout(() => {
+        voiceIndex.value = (voiceIndex.value + 1) % voices.value.length;
+        startVoiceTimer();
+    }, VOICE_INTERVAL);
+};
+const goToVoice = (index) => {
+    const count = voices.value.length;
+    voiceIndex.value = (index + count) % count;
+    startVoiceTimer();
+};
+const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
 // Fade sections in as they scroll into view.
 onMounted(() => {
     startHeroTimer();
+    startVoiceTimer();
 
     observerInstance = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -175,7 +253,10 @@ onMounted(() => {
 
 onUnmounted(() => {
     if (heroIntervalId) {
-        clearInterval(heroIntervalId);
+        clearTimeout(heroIntervalId);
+    }
+    if (voiceTimer) {
+        clearTimeout(voiceTimer);
     }
     if (observerInstance) {
         observerInstance.disconnect();
@@ -222,29 +303,45 @@ const onMemberLogoError = (event) => {
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="home" />
 
-        <!-- HERO -->
-        <section class="relative isolate overflow-hidden bg-site-deep text-white min-h-[560px] md:min-h-[660px]">
-            <img
-                v-for="(image, index) in heroImages"
-                :key="image"
-                :src="image"
-                alt=""
-                :class="['absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000', currentHeroIndex === index ? 'opacity-100' : 'opacity-0']"
-            >
-            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-site-deep via-site-deep/85 to-site-deep/40"></div>
+        <!-- HERO: full screen, one slide per Strategic Plan pillar -->
+        <section class="relative isolate flex h-[calc(100svh-104px)] min-h-[600px] flex-col overflow-hidden bg-site-deep text-white"
+                 aria-roledescription="carousel" aria-label="Livingstone Chamber highlights"
+                >
+            <img v-for="(slide, index) in heroSlides" :key="slide.key" :src="slide.image" alt=""
+                 :loading="index === 0 ? 'eager' : 'lazy'"
+                 :class="['absolute inset-0 -z-20 h-full w-full object-cover transition-[opacity,transform] duration-[1400ms] ease-out',
+                          currentHeroIndex === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0']">
+            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-site-deep via-site-deep/80 to-site-deep/30"></div>
+            <div class="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-site-deep/90 to-transparent"></div>
 
-            <div class="site-container flex min-h-[560px] md:min-h-[660px] flex-col justify-center py-20">
-                <div class="max-w-3xl">
-                    <p class="eyebrow text-site-gold">{{ heroContent.badge }}</p>
-                    <h1 class="mt-4 font-display text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">{{ heroContent.title }}</h1>
-                    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{{ heroContent.description }}</p>
-                    <div class="mt-9 flex flex-wrap gap-3">
-                        <Link :href="route('application.create')" class="site-btn-gold">Join the Chamber</Link>
-                        <Link :href="route('directory.index')" class="site-btn-outline-light">Explore Directory</Link>
+            <div class="site-container flex flex-1 flex-col justify-center py-16">
+                <div class="grid">
+                    <div v-for="(slide, index) in heroSlides" :key="slide.key"
+                         :class="['hero-slide col-start-1 row-start-1 max-w-3xl', currentHeroIndex === index ? 'is-active' : 'pointer-events-none']"
+                         :aria-hidden="currentHeroIndex === index ? undefined : 'true'" :inert="currentHeroIndex !== index || undefined">
+                        <template v-if="slide.type === 'intro'">
+                            <p class="hero-line eyebrow text-site-gold">{{ heroContent.badge }}</p>
+                            <component :is="index === 0 ? 'h1' : 'h2'" class="hero-line mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">{{ heroContent.title }}</component>
+                            <p class="hero-line mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">{{ heroContent.description }}</p>
+                            <div class="hero-line mt-9 flex flex-wrap gap-3">
+                                <Link :href="route('application.create')" class="site-btn-gold">Join the Chamber</Link>
+                                <Link :href="route('directory.index')" class="site-btn-outline-light">Explore Directory</Link>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <p class="hero-line eyebrow text-site-gold">{{ slide.eyebrow }}</p>
+                            <h2 class="hero-line mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">{{ slide.title }}</h2>
+                            <p class="hero-line mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">{{ slide.text }}</p>
+                            <div class="hero-line mt-9 flex flex-wrap gap-3">
+                                <Link :href="route('strategic-goals.detail', slide.slug)" class="site-btn-gold">Explore this pillar</Link>
+                                <Link :href="route('strategic-goals')" class="site-btn-outline-light">The Strategic Plan</Link>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
-                <dl class="mt-14 grid max-w-2xl grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-6">
+                <!-- Stats stay in place on every slide -->
+                <dl class="mt-12 grid max-w-xl grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-6">
                     <div v-for="item in heroStats" :key="item.label" class="px-4 first:pl-0">
                         <dt class="text-[11px] font-semibold uppercase tracking-wider text-white/60">{{ item.label }}</dt>
                         <dd class="mt-1 font-display text-3xl font-bold">{{ item.value }}</dd>
@@ -253,36 +350,95 @@ const onMemberLogoError = (event) => {
             </div>
 
             <button type="button" aria-label="Previous slide" @click="goToHero(currentHeroIndex - 1)"
-                    class="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/30 md:flex">
+                    class="absolute left-4 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 lg:flex">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </button>
             <button type="button" aria-label="Next slide" @click="goToHero(currentHeroIndex + 1)"
-                    class="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/30 md:flex">
+                    class="absolute right-4 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 lg:flex">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
-            <div class="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
-                <button v-for="(_, index) in heroImages" :key="index" type="button" :aria-label="`Slide ${index + 1}`" @click="goToHero(index)"
-                        :class="['h-1.5 rounded-full transition-all', currentHeroIndex === index ? 'w-8 bg-site-gold' : 'w-3 bg-white/50']"></button>
+
+            <!-- Slide tabs with progress -->
+            <div class="border-t border-white/10 bg-site-deep/40 backdrop-blur-sm">
+                <div class="site-container">
+                    <div class="flex gap-2 py-4 md:grid md:gap-4 md:py-0" :style="{ gridTemplateColumns: `repeat(${heroSlides.length}, minmax(0, 1fr))` }">
+                        <button v-for="(slide, index) in heroSlides" :key="slide.key" type="button" @click="goToHero(index)"
+                                :aria-label="`Slide ${index + 1}: ${slide.short}`" :aria-current="currentHeroIndex === index ? 'true' : undefined"
+                                class="group relative flex-1 text-left md:py-5">
+                            <span class="block h-1 overflow-hidden rounded-full bg-white/20 md:absolute md:inset-x-0 md:top-0 md:h-0.5 md:rounded-none">
+                                <span :key="`${slide.key}-${currentHeroIndex}-${heroCycle}`"
+                                      :class="['block h-full bg-site-gold', currentHeroIndex === index ? 'hero-progress' : (index < currentHeroIndex ? 'w-full opacity-40' : 'w-0')]"
+                                      :style="currentHeroIndex === index ? { animationDuration: `${HERO_INTERVAL}ms` } : {}"></span>
+                            </span>
+                            <span class="hidden md:block">
+                                <span :class="['text-xs font-bold tracking-wider', currentHeroIndex === index ? 'text-site-gold' : 'text-white/50']">{{ slide.type === 'intro' ? '00' : slide.number }}</span>
+                                <span :class="['mt-1 line-clamp-1 text-sm font-semibold transition-colors', currentHeroIndex === index ? 'text-white' : 'text-white/60 group-hover:text-white']">{{ slide.short }}</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- CHAIRPERSON MESSAGE (about band) -->
-        <section class="bg-white py-16 md:py-24">
-            <div class="site-container grid items-center gap-12 lg:grid-cols-12" data-reveal>
-                <div class="lg:col-span-5">
-                    <div class="overflow-hidden rounded-lg border border-site-line bg-site-canvas">
-                        <img src="/images/leader/man2.png" alt="Chairperson, LiVCCI" class="mx-auto max-h-[480px] w-full object-contain">
-                    </div>
+        <!-- VOICES: statements from Chamber leaders and selected members -->
+        <section class="bg-white py-16 md:py-24" aria-roledescription="carousel" aria-label="Statements from leaders and members">
+            <div class="site-container" data-reveal>
+                <div class="grid">
+                    <article v-for="(voice, index) in voices" :key="voice.id"
+                             :class="['voice-slide col-start-1 row-start-1 grid items-center gap-12 lg:grid-cols-12', voiceIndex === index ? 'is-active' : 'pointer-events-none']"
+                             :aria-hidden="voiceIndex === index ? undefined : 'true'" :inert="voiceIndex !== index || undefined">
+                        <div class="lg:col-span-5">
+                            <div class="voice-photo relative overflow-hidden rounded-lg border border-site-line bg-site-canvas">
+                                <img v-if="voice.photo" :src="voice.photo" :alt="voice.name || ''"
+                                     :class="voice.photo_is_logo ? 'mx-auto h-[380px] w-full object-contain p-16' : 'mx-auto h-[380px] w-full object-contain object-bottom md:h-[480px]'">
+                                <div v-else class="flex h-[380px] items-center justify-center bg-gradient-to-br from-site-navy to-site-blue md:h-[480px]">
+                                    <span class="font-display text-7xl font-bold text-white/80">{{ initials(voice.name) }}</span>
+                                </div>
+                                <span :class="['absolute left-4 top-4 rounded-base px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider',
+                                               voice.kind === 'member' ? 'bg-site-blue text-white' : 'bg-site-gold text-site-navy']">
+                                    {{ voice.kind === 'member' ? 'Member voice' : 'Leadership' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7">
+                            <p class="voice-line eyebrow text-site-blue">{{ voice.kind === 'member' ? 'From our members' : 'Leadership message' }}</p>
+                            <h2 v-if="voice.heading" class="voice-line mt-3 font-display text-3xl font-bold leading-snug tracking-tight md:text-4xl">{{ voice.heading }}</h2>
+                            <svg v-else class="voice-line h-10 w-10 text-site-gold" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true"><path d="M9.3 6C5 8.4 2.7 12 2.7 17.2c0 4.3 2.4 7.5 6 7.5 3 0 5.2-2.2 5.2-5.1 0-2.8-2-4.8-4.6-4.8-.5 0-1 .1-1.2.2.5-2.8 2.9-5.6 5.6-7L9.3 6Zm14.7 0c-4.3 2.4-6.6 6-6.6 11.2 0 4.3 2.4 7.5 6 7.5 3 0 5.2-2.2 5.2-5.1 0-2.8-2-4.8-4.6-4.8-.5 0-1 .1-1.2.2.5-2.8 2.9-5.6 5.6-7L24 6Z"/></svg>
+                            <p v-if="voice.greeting" class="voice-line mt-6 text-lg font-medium text-site-ink">{{ voice.greeting }}</p>
+                            <div class="voice-line">
+                                <p v-for="(p, i) in voice.paragraphs" :key="i" :class="['leading-8 text-site-muted', i === 0 && !voice.greeting ? 'mt-6' : 'mt-4']">{{ p }}</p>
+                            </div>
+                            <div class="voice-line mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-site-line pt-6">
+                                <div>
+                                    <p v-if="voice.name" class="text-sm text-site-muted">{{ voice.name }}</p>
+                                    <p v-if="voice.role" class="font-display text-lg font-bold uppercase tracking-wide">{{ voice.role }}</p>
+                                    <p v-if="voice.organisation" class="text-sm font-semibold text-site-blue">
+                                        <Link v-if="voice.business_slug" :href="route('directory.show', voice.business_slug)" class="hover:underline">{{ voice.organisation }}</Link>
+                                        <template v-else>{{ voice.organisation }}</template>
+                                    </p>
+                                </div>
+                                <Link v-if="voice.kind === 'member'" :href="route('membership')" class="site-btn-primary">Become a member</Link>
+                                <Link v-else :href="route('leadership')" class="site-btn-primary">Meet the board</Link>
+                            </div>
+                        </div>
+                    </article>
                 </div>
-                <div class="lg:col-span-7">
-                    <p class="eyebrow text-site-blue">Leadership Message</p>
-                    <h2 class="mt-3 font-display text-3xl font-bold leading-snug tracking-tight md:text-4xl">{{ chairperson.title }}</h2>
-                    <p class="mt-6 text-lg font-medium text-site-ink">{{ chairperson.greeting }}</p>
-                    <p class="mt-4 leading-8 text-site-muted">{{ chairperson.paragraph_one }}</p>
-                    <p class="mt-4 leading-8 text-site-muted">{{ chairperson.paragraph_two }}</p>
-                    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-site-line pt-6">
-                        <p class="font-display text-lg font-bold">{{ chairperson.signature }}</p>
-                        <Link :href="route('about')" class="site-btn-primary">About us</Link>
+
+                <div v-if="voices.length > 1" class="mt-10 flex items-center justify-between gap-4 lg:ml-[calc(41.666%+1.5rem)]">
+                    <div class="flex items-center gap-2">
+                        <button v-for="(voice, index) in voices" :key="voice.id" type="button" @click="goToVoice(index)"
+                                :aria-label="`Show statement ${index + 1}: ${voice.name || ''}`" :aria-current="voiceIndex === index ? 'true' : undefined"
+                                :class="['h-1.5 rounded-full transition-all', voiceIndex === index ? 'w-8 bg-site-gold' : 'w-3 bg-site-line hover:bg-site-muted']"></button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" aria-label="Previous statement" @click="goToVoice(voiceIndex - 1)"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-site-line text-site-ink transition-colors hover:border-site-blue hover:text-site-blue">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button type="button" aria-label="Next statement" @click="goToVoice(voiceIndex + 1)"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-site-line text-site-ink transition-colors hover:border-site-blue hover:text-site-blue">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -363,8 +519,8 @@ const onMemberLogoError = (event) => {
                         <Link v-for="(member, index) in marqueeMembers" :key="`${member.id}-${index}`"
                               :href="route('directory.show', member.slug || member.id)"
                               :aria-hidden="index >= approvedMembers.length" :tabindex="index >= approvedMembers.length ? -1 : 0"
-                              class="mx-3 flex h-24 w-44 flex-shrink-0 items-center justify-center rounded-lg border border-site-line bg-white grayscale transition hover:grayscale-0">
-                            <img :src="member.logo_url || '/images/member.png'" :alt="member.company_name" @error="onMemberLogoError" class="h-full w-full object-contain p-4">
+                              class="mx-6 flex h-20 w-40 flex-shrink-0 items-center justify-center transition-transform hover:scale-105">
+                            <img :src="member.logo_url || '/images/member.png'" :alt="member.company_name" @error="onMemberLogoError" class="h-full w-full object-contain">
                         </Link>
                     </div>
                 </div>
@@ -455,6 +611,36 @@ const onMemberLogoError = (event) => {
 </template>
 
 <style scoped>
+/* Statements slider */
+.voice-slide { visibility: hidden; opacity: 0; transition: opacity .5s ease, visibility 0s linear .5s; }
+.voice-slide.is-active { visibility: visible; opacity: 1; transition: opacity .5s ease .1s, visibility 0s; }
+.voice-slide.is-active .voice-photo { animation: voicePhotoIn .9s cubic-bezier(.2,.7,.2,1) both; }
+.voice-slide.is-active .voice-line { animation: heroLineIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.voice-slide.is-active .voice-line:nth-child(2) { animation-delay: .08s; }
+.voice-slide.is-active .voice-line:nth-child(3) { animation-delay: .16s; }
+.voice-slide.is-active .voice-line:nth-child(4) { animation-delay: .24s; }
+.voice-slide.is-active .voice-line:nth-child(5) { animation-delay: .32s; }
+@keyframes voicePhotoIn { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+
+/* Hero slide text: the active slide's lines rise in one after another */
+.hero-slide { visibility: hidden; opacity: 0; transition: opacity .4s ease, visibility 0s linear .4s; }
+.hero-slide.is-active { visibility: visible; opacity: 1; transition: opacity .4s ease .15s, visibility 0s; }
+.hero-slide.is-active .hero-line { animation: heroLineIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.hero-slide.is-active .hero-line:nth-child(2) { animation-delay: .1s; }
+.hero-slide.is-active .hero-line:nth-child(3) { animation-delay: .2s; }
+.hero-slide.is-active .hero-line:nth-child(4) { animation-delay: .3s; }
+.hero-slide.is-active .hero-line:nth-child(5) { animation-delay: .4s; }
+@keyframes heroLineIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes heroProgress { from { width: 0; } to { width: 100%; } }
+.hero-progress { animation: heroProgress linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide, .hero-slide.is-active { transition: none; }
+    .hero-slide.is-active .hero-line { animation: none; }
+    .voice-slide, .voice-slide.is-active { transition: none; }
+    .voice-slide.is-active .voice-photo, .voice-slide.is-active .voice-line { animation: none; }
+    .hero-progress { animation: none; width: 100%; }
+}
+
 [data-reveal] {
     opacity: 0;
     transform: translateY(16px);

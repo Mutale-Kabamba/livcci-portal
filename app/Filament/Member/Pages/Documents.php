@@ -51,7 +51,7 @@ class Documents extends Page
 
     public function getMemberDocuments(): array
     {
-        $profiles = BusinessProfile::where('user_id', auth()->id())->get();
+        $profiles = BusinessProfile::with('documents')->where('user_id', auth()->id())->get();
         $profileIds = $profiles->pluck('id');
         $docs = [];
 
@@ -95,34 +95,19 @@ class Documents extends Page
             ];
         }
 
-        // 3. Uploaded Company Documents from BusinessProfile.document_paths
-        $labelMap = [
-            'certificate_of_incorporation' => 'Certificate of Incorporation',
-            'tpin_certificate' => 'TPIN Certificate',
-            'zra_tax_clearance' => 'ZRA Tax Clearance',
-            'napsa_certificate' => 'NAPSA Certificate',
-            'wcfcb_certificate' => 'WCFCB Certificate',
-            'company_profile' => 'Company Profile',
-            'proof_of_payment' => 'Proof of Payment',
-        ];
-
+        // 3. Registration documents uploaded with each business
         foreach ($profiles as $profile) {
-            $rawPaths = $profile->document_paths;
-            $paths = is_array($rawPaths)
-                ? $rawPaths
-                : (is_string($rawPaths) ? (json_decode($rawPaths, true) ?: []) : []);
-
-            foreach ($paths as $key => $path) {
-                if (! is_string($path) || trim($path) === '') {
+            foreach ($profile->documentItems() as $item) {
+                if (! $item['url']) {
                     continue;
                 }
                 $docs[] = [
-                    'title' => $labelMap[$key] ?? ucwords(str_replace('_', ' ', (string) $key)),
+                    'title' => $item['label'],
                     'category' => 'Company Document',
                     'business' => $profile->company_name,
                     'meta' => 'Submitted registration document',
                     'date' => $profile->created_at?->format('d M Y'),
-                    'url' => \App\Support\PublicFile::url($path),
+                    'url' => $item['url'],
                     'badge_color' => 'gray',
                 ];
             }

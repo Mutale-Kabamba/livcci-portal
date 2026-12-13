@@ -5,6 +5,7 @@ namespace App\Filament\Member\Resources;
 use App\Filament\Member\Resources\MyBusinessResource\Pages\EditMyBusiness;
 use App\Filament\Member\Resources\MyBusinessResource\Pages\ListMyBusinesses;
 use App\Filament\Member\Resources\MyBusinessResource\Pages\ViewMyBusiness;
+use App\Filament\Support\RegistrationFields;
 use App\Models\BusinessProfile;
 use App\Support\BusinessActivities;
 use BackedEnum;
@@ -64,13 +65,6 @@ class MyBusinessResource extends Resource
         return false;
     }
 
-    public const DOCUMENTS = [
-        'certificate_of_incorporation' => 'Certificate of Incorporation',
-        'tpin_certificate' => 'TPIN Certificate',
-        'zra_tax_clearance' => 'ZRA Tax Clearance',
-        'company_profile' => 'Company Profile',
-    ];
-
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
@@ -103,20 +97,25 @@ class MyBusinessResource extends Resource
                     TextInput::make('phone')->label('Telephone')->tel()->prefixIcon(Heroicon::OutlinedPhone)->required(),
                     TextInput::make('website_url')->label('Website')->url()->prefixIcon(Heroicon::OutlinedGlobeAlt)->maxLength(255),
                     Textarea::make('address')->label('Physical address')->rows(2)->maxLength(500),
-                    TextInput::make('owner_director_name')->label('Owner / Director')->maxLength(255),
-                    TextInput::make('owner_director_phone')->label('Owner / Director phone')->tel()->maxLength(50),
+                    TextInput::make('owner_director_name')->label('Primary contact')->maxLength(255),
+                    TextInput::make('contact_role')->label('Role / title')->maxLength(100),
+                    TextInput::make('owner_director_phone')->label('Primary contact phone')->tel()->maxLength(50),
                     TextInput::make('contact_person_name')->label('Alternative contact')->maxLength(255),
                     TextInput::make('contact_person_phone')->label('Alternative contact phone')->tel()->maxLength(50),
                 ]),
 
-            Section::make('Registration')
+            Section::make('Registration category')
                 ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                ->columns(2)
+                ->schema(RegistrationFields::category(requireCategory: false)),
+
+            Section::make('Tax compliance')
+                ->icon(Heroicon::OutlinedReceiptPercent)
                 ->columns(2)
                 ->schema([
                     TextInput::make('tpin')->label('TPIN')->required()
                         ->regex('/^\d{10}$/')->validationMessages(['regex' => 'The TPIN must be exactly 10 digits.'])
                         ->unique('business_profiles', 'tpin', ignoreRecord: true),
-                    TextInput::make('pacra_reg_no')->label('PACRA registration no.')->unique('business_profiles', 'pacra_reg_no', ignoreRecord: true)->maxLength(50),
                     TextInput::make('napsa_reg_number')->label('NAPSA registration no.')->maxLength(50),
                     TextInput::make('wcfcb_number')->label('WCFCB number')->maxLength(50),
                 ]),
@@ -125,18 +124,9 @@ class MyBusinessResource extends Resource
 
             Group::make()->columnSpan(['lg' => 1])->schema([
             Section::make('Supporting documents')
-                ->description('Upload a file only to replace the current one. PDF, JPG or PNG, up to 5 MB each.')
+                ->description('Remove a file and upload a new one to replace it. PDF, JPG or PNG, up to ' . (\App\Support\ApplicationRequirements::MAX_FILE_KB / 1024) . ' MB each.')
                 ->icon(Heroicon::OutlinedPaperClip)
-                ->schema(collect(self::DOCUMENTS)->map(fn (string $label, string $key) => FileUpload::make("doc_{$key}")
-                    ->label($label)
-                    ->disk('public')
-                    ->directory('documents')
-                    ->acceptedFileTypes($key === 'company_profile'
-                        ? ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-                        : ['application/pdf', 'image/jpeg', 'image/png'])
-                    ->maxSize(5120)
-                    ->downloadable()
-                    ->openable())->values()->all()),
+                ->schema(RegistrationFields::documents(enforce: false)),
             ]),
         ]);
     }
@@ -189,8 +179,8 @@ class MyBusinessResource extends Resource
                             TextEntry::make('phone')->label('Telephone')->icon(Heroicon::OutlinedPhone),
                             TextEntry::make('website_url')->label('Website')->url(fn ($state) => $state, true)->placeholder('—'),
                             TextEntry::make('address')->label('Address')->placeholder('—'),
-                            TextEntry::make('owner_director_name')->label('Owner / Director')
-                                ->helperText(fn (BusinessProfile $record): ?string => $record->owner_director_phone)->placeholder('—'),
+                            TextEntry::make('owner_director_name')->label('Primary contact')
+                                ->helperText(fn (BusinessProfile $record): ?string => collect([$record->contact_role, $record->owner_director_phone])->filter()->implode(' · ') ?: null)->placeholder('—'),
                             TextEntry::make('contact_person_name')->label('Alternative contact')
                                 ->helperText(fn (BusinessProfile $record): ?string => $record->contact_person_phone)->placeholder('—'),
                         ]),
@@ -199,8 +189,13 @@ class MyBusinessResource extends Resource
                         ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                         ->columns(4)
                         ->schema([
+                            TextEntry::make('registration_category_label')->label('Category')->placeholder('Not set')->columnSpan(2),
+                            TextEntry::make('is_tourism')->label('Tourism')->formatStateUsing(fn ($state): string => $state ? 'Yes (ZTA licence)' : 'No'),
+                            TextEntry::make('turnover_bracket')->label('Turnover')->formatStateUsing(fn (?string $state): string => \App\Support\ApplicationRequirements::TURNOVER_BRACKETS[$state] ?? '—')->placeholder('—'),
                             TextEntry::make('tpin')->label('TPIN')->copyable(),
                             TextEntry::make('pacra_reg_no')->label('PACRA')->placeholder('—'),
+                            TextEntry::make('business_reg_number')->label('Reg. no.')->placeholder('—')
+                                ->visible(fn (BusinessProfile $record): bool => filled($record->business_reg_number)),
                             TextEntry::make('napsa_reg_number')->label('NAPSA')->placeholder('—'),
                             TextEntry::make('wcfcb_number')->label('WCFCB')->placeholder('—'),
                         ]),

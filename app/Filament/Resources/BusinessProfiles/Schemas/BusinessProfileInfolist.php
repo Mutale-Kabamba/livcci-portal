@@ -71,8 +71,8 @@ class BusinessProfileInfolist
                                 TextEntry::make('phone')->label('Telephone')->icon(Heroicon::OutlinedPhone)->copyable(),
                                 TextEntry::make('website_url')->label('Website')->url(fn ($state) => $state, true)->placeholder('—'),
                                 TextEntry::make('address')->label('Address')->placeholder('—'),
-                                TextEntry::make('owner_director_name')->label('Owner / Director')
-                                    ->helperText(fn (BusinessProfile $record): ?string => $record->owner_director_phone)
+                                TextEntry::make('owner_director_name')->label('Primary contact')
+                                    ->helperText(fn (BusinessProfile $record): ?string => collect([$record->contact_role, $record->owner_director_phone])->filter()->implode(' · ') ?: null)
                                     ->placeholder('—'),
                                 TextEntry::make('contact_person_name')->label('Alternative contact')
                                     ->helperText(fn (BusinessProfile $record): ?string => $record->contact_person_phone)
@@ -83,12 +83,18 @@ class BusinessProfileInfolist
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                             ->columns(3)
                             ->schema([
+                                TextEntry::make('registration_category_label')->label('Category')->placeholder('Not set')->columnSpan(2),
+                                TextEntry::make('is_tourism')->label('Tourism')->formatStateUsing(fn ($state): string => $state ? 'Yes (ZTA licence)' : 'No'),
                                 TextEntry::make('tpin')->label('TPIN')->copyable(),
                                 TextEntry::make('pacra_reg_no')->label('PACRA')->placeholder('—'),
+                                TextEntry::make('business_reg_number')->label('Registration no.')->placeholder('—')
+                                    ->visible(fn (BusinessProfile $record): bool => filled($record->business_reg_number)),
                                 TextEntry::make('napsa_reg_number')->label('NAPSA')->placeholder('—'),
                                 TextEntry::make('wcfcb_number')->label('WCFCB')->placeholder('—'),
                                 TextEntry::make('number_of_employees')->label('Employees')->numeric()->placeholder('—'),
-                                TextEntry::make('annual_turnover')->label('Turnover')->money('ZMW')->placeholder('—'),
+                                TextEntry::make('turnover_bracket')->label('Turnover')
+                                    ->formatStateUsing(fn (?string $state): string => \App\Support\ApplicationRequirements::TURNOVER_BRACKETS[$state] ?? (string) $state)
+                                    ->placeholder(fn (BusinessProfile $record): string => $record->annual_turnover ? 'ZMW ' . number_format((float) $record->annual_turnover) : '—'),
                             ]),
                     ]),
 

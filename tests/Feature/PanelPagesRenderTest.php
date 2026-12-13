@@ -64,10 +64,13 @@ class PanelPagesRenderTest extends TestCase
 
         $this->get('/admin/business-payments/' . BusinessPayment::where('status', 'verified')->value('id') . '/edit')->assertForbidden();
 
-        foreach (['membership-tiers', 'board-members', 'committees', 'strategic-pillars', 'opportunities'] as $slug) {
+        foreach (['membership-tiers', 'board-members', 'committees', 'strategic-pillars', 'opportunities', 'statements'] as $slug) {
             $this->get("/admin/$slug")->assertOk();
             $this->get("/admin/$slug/create")->assertOk();
         }
+
+        $statement = \App\Models\Statement::create(['kind' => 'leader', 'name' => 'A Leader', 'message' => 'Hello members.']);
+        $this->get("/admin/statements/{$statement->id}/edit")->assertOk();
     }
 
     public function test_member_pages_render(): void

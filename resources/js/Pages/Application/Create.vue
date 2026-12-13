@@ -1,6 +1,18 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#f6eed8] to-gray-50 py-12 px-4">
     <div class="max-w-4xl mx-auto">
+      <div class="mb-5 text-center">
+        <Link
+          :href="route('home')"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors hover:text-[#1876C3]"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          Back to website
+        </Link>
+      </div>
+
       <!-- Header -->
       <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-t-lg p-8 text-center shadow-lg">
         <h1 class="text-4xl font-bold mb-2">🏛️ LivCCI Membership Application</h1>
@@ -17,68 +29,45 @@
 
       <!-- Form -->
       <form @submit.prevent="submitForm" enctype="multipart/form-data" class="bg-white rounded-b-lg shadow-lg p-8 border-t-4 border-[#F4B223]">
-        <!-- Account Creation Section -->
+        <!-- 1. Primary Contact (also creates the login account) -->
         <div class="mb-8 pb-8 border-b-2">
-          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">
-            👤 Create Your Account
-          </h2>
-          
+          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">👤 Primary Contact</h2>
+          <p class="-mt-4 mb-6 text-sm text-gray-500">The person the Chamber will deal with. These details also create your login.</p>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Full Name <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.full_name"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent"
-                placeholder="Your full name"
-                @blur="clearError('full_name')"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Full Name <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.full_name" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="Your full name" @input="clearError('full_name')" />
               <p v-if="errors.full_name" class="text-[#DC2626] text-sm mt-1">{{ errors.full_name }}</p>
             </div>
-
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-              Email Address <span class="text-[#1876C3] font-bold">*</span>
-              </label>
-              <input
-                v-model="form.email"
-                type="email"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent"
-                placeholder="your.email@example.com"
-                @blur="clearError('email')"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Role / Title <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.contact_role" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="e.g. Managing Director, Owner, Secretary" @input="clearError('contact_role')" />
+              <p v-if="errors.contact_role" class="text-[#DC2626] text-sm mt-1">{{ errors.contact_role }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.owner_director_phone" type="tel" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="+260 9XX XXX XXX" @input="clearError('owner_director_phone')" />
+              <p v-if="errors.owner_director_phone" class="text-[#DC2626] text-sm mt-1">{{ errors.owner_director_phone }}</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Email Address <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.email" type="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="your.email@example.com" @input="clearError('email')" />
               <p v-if="errors.email" class="text-[#DC2626] text-sm mt-1">{{ errors.email }}</p>
             </div>
-
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Password <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.password"
-                type="password"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent"
-                placeholder="••••••••"
-                @blur="clearError('password')"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Password <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.password" type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="••••••••" @input="clearError('password')" />
               <p class="text-gray-500 text-xs mt-1">Min 8 chars, uppercase, lowercase, number, symbol</p>
               <p v-if="errors.password" class="text-[#DC2626] text-sm mt-1">{{ errors.password }}</p>
             </div>
-
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-              Confirm Password <span class="text-[#1876C3] font-bold">*</span>
-              </label>
-              <input
-                v-model="form.password_confirmation"
-                type="password"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                placeholder="••••••••"
-                @blur="clearError('password_confirmation')"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.password_confirmation" type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1876C3] focus:border-transparent" placeholder="••••••••" @input="clearError('password_confirmation')" />
               <p v-if="errors.password_confirmation" class="text-[#DC2626] text-sm mt-1">{{ errors.password_confirmation }}</p>
+            </div>
+            <div class="md:col-span-2">
+              <DocumentUpload v-bind="docProps('id_document', true)" v-model="form.documents.id_document" @clear-error="clearDocError" />
             </div>
           </div>
         </div>
@@ -86,13 +75,13 @@
         <!-- Business Information Section -->
         <div class="mb-8 pb-8 border-b-2">
           <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">
-            🏢 Business Information
+            🏢 Business Details
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
-                Business Name <span class="text-[#DC2626]">*</span>
+                Trading / Entity Name <span class="text-[#DC2626]">*</span>
               </label>
               <input
                 v-model="form.company_name"
@@ -120,13 +109,13 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
-                Street Address <span class="text-[#DC2626]">*</span>
+                Physical Address in Livingstone <span class="text-[#DC2626]">*</span>
               </label>
               <input
                 v-model="form.address"
                 type="text"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter complete business address"
+                placeholder="Plot / street / market and area, Livingstone"
                 @blur="clearError('address')"
               />
               <p v-if="errors.address" class="text-[#DC2626] text-sm mt-1">{{ errors.address }}</p>
@@ -134,7 +123,7 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
-                Telephone Number <span class="text-[#DC2626]">*</span>
+                Business Telephone <span class="text-[#DC2626]">*</span>
               </label>
               <input
                 v-model="form.phone"
@@ -200,13 +189,7 @@
                 @blur="clearError('industry_sector')"
               >
                 <option value="">Select your business sector</option>
-                <option>Tourism & Hospitality</option>
-                <option>Trade & Commerce</option>
-                <option>Financial Services</option>
-                <option>Construction & Engineering</option>
-                <option>Agriculture & Manufacturing</option>
-                <option>Cooperatives & Social Enterprise</option>
-                <option>IT & Creative Media</option>
+                <option v-for="sector in sectors" :key="sector" :value="sector">{{ sector }}</option>
               </select>
               <p v-if="errors.industry_sector" class="text-[#DC2626] text-sm mt-1">{{ errors.industry_sector }}</p>
             </div>
@@ -227,15 +210,13 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Annual Turnover (ZMW)
-              </label>
-              <input
-                v-model.number="form.annual_turnover"
-                type="number"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter annual turnover"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Annual Turnover <span class="text-[#DC2626]">*</span></label>
+              <select v-model="form.turnover_bracket" class="w-full px-4 py-2 border border-gray-300 rounded-lg" @change="clearError('turnover_bracket')">
+                <option value="">Select a turnover bracket</option>
+                <option v-for="(label, key) in requirements.turnover_brackets" :key="key" :value="key">{{ label }}</option>
+              </select>
+              <p class="text-gray-500 text-xs mt-1">For our records. Your membership category is set by employee count.</p>
+              <p v-if="errors.turnover_bracket" class="text-[#DC2626] text-sm mt-1">{{ errors.turnover_bracket }}</p>
             </div>
 
             <div>
@@ -290,142 +271,95 @@
           </div>
         </div>
 
-        <!-- Contact Persons Section -->
+        <!-- Alternative contact (optional) -->
         <div class="mb-8 pb-8 border-b-2">
-          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">
-            👥 Contact Persons
-          </h2>
-
+          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">👥 Alternative Contact <span class="ml-2 text-sm font-normal text-gray-500">(optional)</span></h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Owner/Director Name <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.owner_director_name"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Full name of owner/director"
-                @blur="clearError('owner_director_name')"
-              />
-              <p v-if="errors.owner_director_name" class="text-[#DC2626] text-sm mt-1">{{ errors.owner_director_name }}</p>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+              <input v-model="form.contact_person_name" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Alternative contact person" />
             </div>
-
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Owner/Director Mobile <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.owner_director_phone"
-                type="tel"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="+260 XXX XXX XXX"
-                @blur="clearError('owner_director_phone')"
-              />
-              <p v-if="errors.owner_director_phone" class="text-[#DC2626] text-sm mt-1">{{ errors.owner_director_phone }}</p>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Alternative Contact Person Name
-              </label>
-              <input
-                v-model="form.contact_person_name"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Alternative contact person"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Alternative Contact Person Mobile
-              </label>
-              <input
-                v-model="form.contact_person_phone"
-                type="tel"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="+260 XXX XXX XXX"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">Mobile</label>
+              <input v-model="form.contact_person_phone" type="tel" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="+260 9XX XXX XXX" @input="clearError('contact_person_phone')" />
+              <p v-if="errors.contact_person_phone" class="text-[#DC2626] text-sm mt-1">{{ errors.contact_person_phone }}</p>
             </div>
           </div>
         </div>
 
-        <!-- Registration Numbers Section -->
+        <!-- Registration category -->
         <div class="mb-8 pb-8 border-b-2">
-          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">
-            📋 Registration Numbers
-          </h2>
-          <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-6">
-            <p class="text-yellow-800 text-sm">
-              🔒 Confidential Information: All particulars given are treated confidential (only for internal LivCCI use)
-            </p>
+          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">📋 How is your business registered? <span class="text-[#DC2626]">*</span></h2>
+          <p class="-mt-4 mb-6 text-sm text-gray-500">Your choice decides which documents we ask for below.</p>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Registration category">
+            <button v-for="cat in requirements.categories" :key="cat.key" type="button" role="radio" :aria-checked="form.registration_category === cat.key"
+                    @click="selectCategory(cat.key)"
+                    :class="['rounded-lg border-2 p-4 text-left transition-colors',
+                             form.registration_category === cat.key ? 'border-[#1876C3] bg-blue-50' : 'border-gray-200 bg-white hover:border-[#1876C3]/50']">
+              <span class="flex items-start gap-3">
+                <span :class="['mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2', form.registration_category === cat.key ? 'border-[#1876C3]' : 'border-gray-300']">
+                  <span v-if="form.registration_category === cat.key" class="h-2 w-2 rounded-full bg-[#1876C3]"></span>
+                </span>
+                <span>
+                  <span class="block font-semibold text-[#1D2A68]">{{ cat.label }}</span>
+                  <span class="block text-sm text-gray-500">{{ cat.description }}</span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <p v-if="errors.registration_category" class="text-[#DC2626] text-sm mt-2">{{ errors.registration_category }}</p>
+
+          <div v-if="activeCategory?.subtypes" class="mt-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Business type <span class="text-[#DC2626]">*</span></label>
+            <div class="flex flex-wrap gap-2">
+              <button v-for="(label, key) in activeCategory.subtypes" :key="key" type="button" @click="form.registration_subtype = key; clearError('registration_subtype')"
+                      :class="['rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
+                               form.registration_subtype === key ? 'border-[#1876C3] bg-[#1876C3] text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-[#1876C3]']">
+                {{ label }}
+              </button>
+            </div>
+            <p v-if="errors.registration_subtype" class="text-[#DC2626] text-sm mt-1">{{ errors.registration_subtype }}</p>
           </div>
 
+          <div v-if="activeCategory?.registration_number" class="mt-6 max-w-md">
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ activeCategory.registration_number.label }} <span class="text-[#DC2626]">*</span></label>
+            <input v-model="form[activeCategory.registration_number.field]" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                   placeholder="As shown on your certificate" @input="clearError(activeCategory.registration_number.field)" />
+            <p v-if="errors[activeCategory.registration_number.field]" class="text-[#DC2626] text-sm mt-1">{{ errors[activeCategory.registration_number.field] }}</p>
+          </div>
+
+          <label class="mt-6 flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <input v-model="form.is_tourism" type="checkbox" class="mt-1 h-4 w-4 rounded border-gray-300 text-[#1876C3]" />
+            <span>
+              <span class="block font-semibold text-[#1D2A68]">Does this business operate in Tourism, Hospitality or Travel?</span>
+              <span class="block text-sm text-gray-600">If yes, a Zambia Tourism Agency (ZTA) licence is required.</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Tax compliance -->
+        <div class="mb-8 pb-8 border-b-2">
+          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">🧾 Tax Compliance</h2>
+          <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-6">
+            <p class="text-yellow-800 text-sm">🔒 All particulars are treated as confidential and used only by LivCCI. Sole traders use their individual TPIN.</p>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Business Registration Number
-              </label>
-              <input
-                v-model="form.business_reg_number"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter business registration number"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                ZRA TPIN Number <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.tpin"
-                type="text"
-                maxlength="10"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter ZRA TPIN number"
-                @blur="clearError('tpin')"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">ZRA TPIN Number <span class="text-[#DC2626]">*</span></label>
+              <input v-model="form.tpin" type="text" inputmode="numeric" maxlength="10" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="10-digit TPIN" @input="clearError('tpin')" />
               <p v-if="errors.tpin" class="text-[#DC2626] text-sm mt-1">{{ errors.tpin }}</p>
             </div>
-
+            <div class="hidden md:block"></div>
+            <DocumentUpload v-bind="docProps('tpin_certificate', true)" v-model="form.documents.tpin_certificate" @clear-error="clearDocError" />
+            <DocumentUpload v-bind="docProps('zra_tax_clearance', true)" v-model="form.documents.zra_tax_clearance" @clear-error="clearDocError" />
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                PACRA Registration Number <span v-if="form.member_type !== 'Associate'" class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                v-model="form.pacra_reg_no"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter PACRA registration number"
-                @blur="clearError('pacra_reg_no')"
-              />
-              <p v-if="errors.pacra_reg_no" class="text-[#DC2626] text-sm mt-1">{{ errors.pacra_reg_no }}</p>
+              <label class="block text-sm font-medium text-gray-700 mb-2">NAPSA Registration Number</label>
+              <input v-model="form.napsa_reg_number" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Optional" />
             </div>
-
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                NAPSA Registration Number
-              </label>
-              <input
-                v-model="form.napsa_reg_number"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter NAPSA registration number"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                WCFCB Number
-              </label>
-              <input
-                v-model="form.wcfcb_number"
-                type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter WCFCB number"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-2">WCFCB Number</label>
+              <input v-model="form.wcfcb_number" type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Optional" />
             </div>
           </div>
         </div>
@@ -472,101 +406,38 @@
           </div>
         </div>
 
-        <!-- Required Documents Upload -->
+        <!-- Category documents -->
         <div class="mb-8 pb-8 border-b-2">
-          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">
-            📄 Required Documents Upload
-          </h2>
-
-          <div class="bg-yellow-50 border border-yellow-200 rounded p-4 mb-6">
-            <p class="text-yellow-800 text-sm">
-              <strong>Required Documents:</strong> Copies of all registration documents as follows: Certificate of Incorporation, ZRA Tax Clearance, NAPSA, Workers compensation Fund Control Board certificate (WCFCB) and a brief company Profile need to be attached to the application form.
+          <h2 class="text-2xl font-bold text-[#1D2A68] mb-6 flex items-center">📄 Registration Documents</h2>
+          <div v-if="!activeCategory" class="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+            Choose how your business is registered (above) to see the documents you need.
+          </div>
+          <template v-else>
+            <p class="-mt-4 mb-6 text-sm text-gray-500">
+              For a <strong>{{ activeCategory.label }}</strong>{{ form.registration_subtype && activeCategory.subtypes ? ` (${activeCategory.subtypes[form.registration_subtype]})` : '' }}.
+              PDF, JPG or PNG, up to {{ requirements.max_file_mb }} MB per file.
             </p>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Certificate of Incorporation <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'certificate_of_incorporation')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, JPG, or PNG format</p>
-              <p v-if="errors.certificate_of_incorporation" class="text-[#DC2626] text-sm mt-1">{{ errors.certificate_of_incorporation }}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <DocumentUpload v-for="type in categoryRequired" :key="type" v-bind="docProps(type, true)" v-model="form.documents[type]" @clear-error="clearDocError" />
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                TPIN Certificate <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'tpin_certificate')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, JPG, or PNG format</p>
-              <p v-if="errors.tpin_certificate" class="text-[#DC2626] text-sm mt-1">{{ errors.tpin_certificate }}</p>
+            <div v-if="oneOf.length" :class="['mt-6 rounded-lg border-2 p-4', oneOfError ? 'border-red-300' : 'border-[#1876C3]/30']">
+              <p class="text-sm font-semibold text-[#1D2A68]">Local authority proof <span class="text-[#DC2626]">*</span></p>
+              <p class="mb-4 text-sm text-gray-500">Upload <strong>at least one</strong> of the following.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <DocumentUpload v-for="type in oneOf" :key="type" v-bind="docProps(type, false)" v-model="form.documents[type]" @clear-error="clearDocError" />
+              </div>
+              <p v-if="oneOfError" class="text-[#DC2626] text-sm mt-3">{{ oneOfError }}</p>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                ZRA Tax Clearance <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'zra_tax_clearance')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, JPG, or PNG format</p>
-              <p v-if="errors.zra_tax_clearance" class="text-[#DC2626] text-sm mt-1">{{ errors.zra_tax_clearance }}</p>
+            <div v-if="optionalDocs.length" class="mt-6">
+              <p class="mb-3 text-sm font-semibold text-gray-700">Optional documents</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <DocumentUpload v-for="type in optionalDocs" :key="type" v-bind="docProps(type, false)" v-model="form.documents[type]" @clear-error="clearDocError" />
+              </div>
             </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                NAPSA Certificate
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'napsa_certificate')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, JPG, or PNG format (Optional)</p>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                WCFCB Certificate
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'wcfcb_certificate')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, JPG, or PNG format (Optional)</p>
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
-                Company Profile <span class="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="file"
-                accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                @change="(e) => handleFileUpload(e, 'company_profile')"
-              />
-              <p class="text-gray-500 text-xs mt-1">PDF, DOC, or DOCX format</p>
-              <p v-if="errors.company_profile" class="text-[#DC2626] text-sm mt-1">{{ errors.company_profile }}</p>
-            </div>
-          </div>
+          </template>
         </div>
 
         <!-- Declaration -->
@@ -632,11 +503,14 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { Link, useForm, usePage } from '@inertiajs/vue3'
+import DocumentUpload from '@/Components/Application/DocumentUpload.vue'
 
 const props = defineProps({
   tiers: { type: Array, default: () => [] },
   registrationFee: { type: Number, default: 0 },
+  requirements: { type: Object, required: true },
+  sectors: { type: Array, default: () => [] },
 })
 
 const chamberTiers = computed(() => props.tiers.filter((t) => t.class === 'chamber'))
@@ -659,13 +533,14 @@ const activitiesWarning = ref('')
 const MAX_ACTIVITIES = 6
 
 const form = useForm({
-  // Account fields
+  // Primary contact (also the login account)
   full_name: '',
+  contact_role: '',
+  owner_director_phone: '',
   email: '',
   password: '',
   password_confirmation: '',
-
-  // Business Information
+  // Business details
   company_name: '',
   contact_email: '',
   phone: '',
@@ -674,37 +549,28 @@ const form = useForm({
   short_description: '',
   industry_sector: '',
   number_of_employees: '',
-  annual_turnover: '',
+  turnover_bracket: '',
   member_type: '',
   member_category: '',
-
-  // Business Activities
   selectedActivities: [],
   business_activities: '',
-
-  // Contact Persons
-  owner_director_name: '',
-  owner_director_phone: '',
+  // Alternative contact
   contact_person_name: '',
   contact_person_phone: '',
-
-  // Registration Numbers
-  business_reg_number: '',
-  tpin: '',
+  // Registration category
+  registration_category: '',
+  registration_subtype: '',
+  is_tourism: false,
   pacra_reg_no: '',
+  business_reg_number: '',
+  // Tax compliance
+  tpin: '',
   napsa_reg_number: '',
   wcfcb_number: '',
-
-  // Files
+  // Files: documents[type] is always an array of File
   logo: null,
   proof_of_payment: null,
-  certificate_of_incorporation: null,
-  tpin_certificate: null,
-  zra_tax_clearance: null,
-  napsa_certificate: null,
-  wcfcb_certificate: null,
-  company_profile: null,
-
+  documents: Object.fromEntries(Object.keys(props.requirements.documents).map((type) => [type, []])),
   // Declaration
   declaration_agreed: false,
   terms_agreed: false,
@@ -774,9 +640,92 @@ const handleLogoUpload = (e) => {
   clearError('logo')
 }
 
-const handleFileUpload = (e, fieldName) => {
-  form[fieldName] = e.target.files[0]
-  clearError(fieldName)
+// ---- Registration category & documents -------------------------------------------
+const req = props.requirements
+const activeCategory = computed(() => req.categories.find((c) => c.key === form.registration_category) || null)
+
+// Mirrors App\Support\ApplicationRequirements::for()
+const docSet = computed(() => {
+  const cat = activeCategory.value
+  let required = [...req.universal_required, ...(cat?.required || [])]
+  if (cat && form.registration_subtype && cat.required_for_subtype?.[form.registration_subtype]) {
+    required = [...required, ...cat.required_for_subtype[form.registration_subtype]]
+  }
+  if (form.is_tourism) required.push('zta_licence')
+  const oneOf = cat?.one_of || []
+  let optional = [...(cat?.optional || []), ...req.universal_optional]
+  if (cat?.key === 'business_name' && !required.includes('partnership_deed')) optional = ['partnership_deed', ...optional]
+  required = [...new Set(required)]
+  optional = [...new Set(optional)].filter((t) => !required.includes(t) && !oneOf.includes(t))
+  return { required, oneOf, optional }
+})
+// Shown elsewhere in the form (contact / tax sections), so left out of the documents list.
+const SHOWN_ELSEWHERE = ['id_document', 'tpin_certificate', 'zra_tax_clearance']
+const categoryRequired = computed(() => docSet.value.required.filter((t) => !SHOWN_ELSEWHERE.includes(t)))
+const oneOf = computed(() => docSet.value.oneOf)
+const optionalDocs = computed(() => docSet.value.optional.filter((t) => !SHOWN_ELSEWHERE.includes(t)))
+const acceptedDocs = computed(() => [...docSet.value.required, ...docSet.value.oneOf, ...docSet.value.optional])
+
+const docError = (type) => errors.value[`documents.${type}`] || Object.entries(errors.value).find(([k]) => k.startsWith(`documents.${type}.`))?.[1] || null
+const docProps = (type, required) => ({
+  type,
+  label: req.documents[type]?.label || type,
+  hint: req.documents[type]?.hint || null,
+  multiple: !!req.documents[type]?.multiple,
+  required,
+  error: docError(type),
+  maxMb: req.max_file_mb,
+  maxFiles: req.max_files,
+})
+const clearDocError = (type) => {
+  Object.keys(errors.value).forEach((k) => {
+    if (k === `documents.${type}` || k.startsWith(`documents.${type}.`) || k === 'documents.one_of') delete errors.value[k]
+  })
+}
+const oneOfError = computed(() => errors.value['documents.one_of'] || null)
+
+const selectCategory = (key) => {
+  form.registration_category = key
+  const cat = req.categories.find((c) => c.key === key)
+  if (!cat?.subtypes || !(form.registration_subtype in cat.subtypes)) form.registration_subtype = ''
+  clearError('registration_category')
+}
+
+// Same checks as the server, so the applicant sees problems before uploading everything.
+const validateClient = () => {
+  const e = {}
+  const need = (field, message) => { if (!String(form[field] ?? '').trim()) e[field] = message }
+  need('full_name', 'Full name is required.')
+  need('contact_role', 'Your role / title is required.')
+  need('owner_director_phone', 'Phone number is required.')
+  need('email', 'Email is required.')
+  need('password', 'Password is required.')
+  if (form.password && form.password !== form.password_confirmation) e.password_confirmation = 'Passwords do not match.'
+  need('company_name', 'Trading / entity name is required.')
+  need('address', 'Physical address is required.')
+  need('contact_email', 'Business email is required.')
+  need('phone', 'Business telephone is required.')
+  need('industry_sector', 'Please select a business sector.')
+  need('number_of_employees', 'Number of employees is required.')
+  need('turnover_bracket', 'Please select a turnover bracket.')
+  need('member_type', 'Please select a membership type.')
+  need('member_category', 'Please select a membership category.')
+  need('short_description', 'Please describe your business.')
+  if (!form.selectedActivities.length) e.business_activities = 'Please select at least one business activity.'
+  need('registration_category', 'Please choose how your business is registered.')
+  const cat = activeCategory.value
+  if (cat?.subtypes && !form.registration_subtype) e.registration_subtype = 'Please choose the business type.'
+  if (cat?.registration_number) need(cat.registration_number.field, `${cat.registration_number.label} is required.`)
+  if (!/^\d{10}$/.test(String(form.tpin || ''))) e.tpin = 'TPIN must be exactly 10 digits.'
+  for (const type of docSet.value.required) {
+    if (!form.documents[type]?.length) e[`documents.${type}`] = `Please upload the ${req.documents[type].label}.`
+  }
+  if (docSet.value.oneOf.length && !docSet.value.oneOf.some((t) => form.documents[t]?.length)) {
+    e['documents.one_of'] = 'Upload at least one of: ' + docSet.value.oneOf.map((t) => req.documents[t].label).join(', ') + '.'
+  }
+  if (!form.terms_agreed) e.terms_agreed = 'You must agree to the membership terms.'
+  if (!form.declaration_agreed) e.declaration_agreed = 'You must agree to the declaration.'
+  return e
 }
 
 const clearError = (field) => {
@@ -786,17 +735,34 @@ const clearError = (field) => {
 }
 
 const submitForm = () => {
+  const clientErrors = validateClient()
+  if (Object.keys(clientErrors).length) {
+    errors.value = clientErrors
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+
   loading.value = true
-  form.post(route('application.store'), {
-    onError: (err) => {
-      errors.value = err
-      loading.value = false
-      window.scrollTo(0, 0)
-    },
-    onSuccess: () => {
-      loading.value = false
-      window.scrollTo(0, 0)
-    }
-  })
+  form
+    .transform((data) => ({
+      ...data,
+      is_tourism: data.is_tourism ? 1 : 0,
+      // Only send documents for the chosen category; anything else is dropped.
+      documents: Object.fromEntries(
+        acceptedDocs.value.filter((t) => data.documents[t]?.length).map((t) => [t, data.documents[t]])
+      ),
+    }))
+    .post(route('application.store'), {
+      forceFormData: true,
+      onError: (err) => {
+        errors.value = err
+        loading.value = false
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      },
+      onSuccess: () => {
+        loading.value = false
+        window.scrollTo(0, 0)
+      }
+    })
 }
 </script>

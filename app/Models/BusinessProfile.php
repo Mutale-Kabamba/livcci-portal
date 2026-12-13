@@ -82,6 +82,8 @@ class BusinessProfile extends Model
         'default_notice_at', 'terminated_at', 'reinstatement_deadline', 'payment_plan_until', 'payment_plan_approved_by',
         // Two-level approval
         'verification_status', 'verification_feedback', 'verification_issues', 'verified_at', 'verified_by', 'resubmitted_at',
+        // Category-based application
+        'registration_category', 'registration_subtype', 'is_tourism', 'turnover_bracket', 'contact_role',
     ];
 
     protected function casts(): array
@@ -93,6 +95,7 @@ class BusinessProfile extends Model
             'verified_at' => 'datetime',
             'resubmitted_at' => 'datetime',
             'is_active' => 'boolean',
+            'is_tourism' => 'boolean',
             'annual_fee' => 'decimal:2',
             'registration_fee' => 'decimal:2',
             'registration_fee_paid' => 'decimal:2',
@@ -385,36 +388,12 @@ class BusinessProfile extends Model
         return \Illuminate\Support\Carbon::create(((int) ($year ?: now()->year)) + 1, 1, 1);
     }
 
-    /**
-     * Uploaded registration documents as [label => public URL].
-     */
-    public function documentLinks(): array
+    public function documents()
     {
-        $raw = $this->document_paths;
-        $paths = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
-        $labels = [
-            'certificate_of_incorporation' => 'Certificate of Incorporation',
-            'tpin_certificate' => 'TPIN Certificate',
-            'zra_tax_clearance' => 'ZRA Tax Clearance',
-            'napsa_certificate' => 'NAPSA Certificate',
-            'wcfcb_certificate' => 'WCFCB Certificate',
-            'company_profile' => 'Company Profile',
-        ];
-
-        $links = [];
-        foreach ($paths as $key => $path) {
-            if (blank($path) || ! is_string($path)) {
-                continue;
-            }
-            $label = $labels[$key] ?? \Illuminate\Support\Str::headline((string) $key);
-            // Root-relative, so links work on whichever host the portal is opened (localhost, 127.0.0.1, a domain).
-            $links[$label] = \App\Support\PublicFile::url($path);
-        }
-
-        return $links;
+        return $this->hasMany(BusinessDocument::class)->orderBy('id');
     }
 
-    /** Documents every applicant uploads at registration. */
+    /** Documents required before registration categories existed (businesses with no category). */
     public const REQUIRED_DOCUMENTS = [
         'certificate_of_incorporation' => 'Certificate of Incorporation',
         'tpin_certificate' => 'TPIN Certificate',
@@ -423,34 +402,126 @@ class BusinessProfile extends Model
     ];
 
     /**
-     * Required documents (uploaded or missing) followed by any other uploaded files.
+     * What this business must upload, based on its registration category.
+     *
+     * @return array{required: list<string>, optional: list<string>, one_of: list<string>}
+     */
+    public function documentRequirements(): array
+    {
+        if (blank($this->registration_category)) {
+            return ['required' => array_keys(self::REQUIRED_DOCUMENTS), 'optional' => [], 'one_of' => []];
+        }
+
+        return \App\Support\ApplicationRequirements::for($this->registration_category, $this->registration_subtype, (bool) $this->is_tourism);
+    }
+
+    public function getRegistrationCategoryLabelAttribute(): ?string
+    {
+        $label = \App\Support\ApplicationRequirements::categoryLabel($this->registration_category);
+        $subtype = \App\Support\ApplicationRequirements::CATEGORIES[$this->registration_category]['subtypes'][$this->registration_subtype] ?? null;
+
+        return $label && $subtype ? "{$label} ({$subtype})" : $label;
+    }
+
+    /**
+     * Uploaded registration documents as [label => public URL].
+     */
+    public function documentLinks(): array
+    {
+        $links = [];
+        $counts = [];
+        foreach ($this->documentFiles() as $doc) {
+            $counts[$doc->document_type] = ($counts[$doc->document_type] ?? 0) + 1;
+            $label = $doc->label . ($counts[$doc->document_type] > 1 ? " ({$counts[$doc->document_type]})" : '');
+            $links[$label] = $doc->url;
+        }
+
+        return $links;
+    }
+
+    /** @return array<string, list<string>> document type => stored paths */
+    public function documentPathsByType(): array
+    {
+        return $this->documentFiles()->groupBy('document_type')
+            ->map(fn ($docs) => $docs->pluck('path')->values()->all())
+            ->all();
+    }
+
+    /** @return \Illuminate\Support\Collection<int, BusinessDocument> */
+    private function documentFiles(): \Illuminate\Support\Collection
+    {
+        $docs = $this->relationLoaded('documents') ? $this->documents : $this->documents()->get();
+        $raw = $this->document_paths;
+        $legacy = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
+        if ($docs->isNotEmpty() || $legacy === []) {
+            return $docs;
+        }
+
+        // Legacy profiles that only have the old document_paths JSON.
+        return collect($legacy)
+            ->filter(fn ($path) => filled($path) && is_string($path))
+            ->map(fn (string $path, string $type) => new BusinessDocument(['document_type' => $type, 'path' => $path]))
+            ->values();
+    }
+
+    /**
+     * Required documents (uploaded or missing), the "at least one of" group, then any other
+     * uploaded files. A type with several files gives one tile per file.
      *
      * @return list<array{key: string, label: string, url: ?string, ext: ?string, required: bool}>
      */
     public function documentItems(): array
     {
-        $raw = $this->document_paths;
-        $paths = is_array($raw) ? $raw : (json_decode((string) $raw, true) ?: []);
-        $links = $this->documentLinks();
-        $labelFor = fn (string $key): string => self::REQUIRED_DOCUMENTS[$key] ?? \Illuminate\Support\Str::headline($key);
+        $req = $this->documentRequirements();
+        $byType = $this->documentFiles()->groupBy('document_type');
+        $label = fn (string $type): string => \App\Support\ApplicationRequirements::label($type);
+
+        $tiles = function (string $type, bool $required) use ($byType, $label): array {
+            $files = $byType->get($type, collect())->values();
+
+            return $files->map(fn (BusinessDocument $doc, int $i) => [
+                'key' => $type,
+                'label' => $label($type) . ($files->count() > 1 ? ' (' . ($i + 1) . ')' : ''),
+                'url' => $doc->url,
+                'ext' => $doc->extension,
+                'required' => $required,
+            ])->all();
+        };
 
         $items = [];
-        foreach (array_unique([...array_keys(self::REQUIRED_DOCUMENTS), ...array_keys($paths)]) as $key) {
-            $path = $paths[$key] ?? null;
-            $url = is_string($path) && filled($path) ? ($links[$labelFor($key)] ?? null) : null;
-            if (! $url && ! array_key_exists($key, self::REQUIRED_DOCUMENTS)) {
-                continue;
+        $shown = [];
+        foreach ($req['required'] as $type) {
+            $shown[] = $type;
+            $files = $tiles($type, true);
+            $items = [...$items, ...($files ?: [[
+                'key' => $type, 'label' => $label($type), 'url' => null, 'ext' => null, 'required' => true,
+            ]])];
+        }
+
+        if ($req['one_of']) {
+            $shown = [...$shown, ...$req['one_of']];
+            $uploaded = [];
+            foreach ($req['one_of'] as $type) {
+                $uploaded = [...$uploaded, ...$tiles($type, true)];
             }
-            $items[] = [
-                'key' => $key,
-                'label' => $labelFor($key),
-                'url' => $url,
-                'ext' => $url ? strtoupper(pathinfo(parse_url($url, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION)) ?: null : null,
-                'required' => array_key_exists($key, self::REQUIRED_DOCUMENTS),
-            ];
+            $items = [...$items, ...($uploaded ?: [[
+                'key' => 'one_of',
+                'label' => 'One of: ' . collect($req['one_of'])->map($label)->implode(', '),
+                'url' => null, 'ext' => null, 'required' => true,
+            ]])];
+        }
+
+        foreach ($byType->keys()->diff($shown) as $type) {
+            $items = [...$items, ...$tiles((string) $type, false)];
         }
 
         return $items;
+    }
+
+    /** Required documents still missing (labels). */
+    public function missingDocuments(): array
+    {
+        return collect($this->documentItems())->whereNull('url')->pluck('label')->values()->all();
     }
 
     public function verifier()
