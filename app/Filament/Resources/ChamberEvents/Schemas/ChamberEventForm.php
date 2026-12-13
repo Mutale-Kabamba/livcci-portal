@@ -29,6 +29,7 @@ class ChamberEventForm
                             ->columnSpanFull(),
                         Select::make('type')
                             ->options([
+                                'News' => 'News',
                                 'Workshop' => 'Workshop',
                                 'Expo' => 'Expo',
                                 'Networking' => 'Networking',
