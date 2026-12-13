@@ -4,6 +4,7 @@ import FinanceTicker from '@/Components/FinanceTicker.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
 import { confirmAction, showError, showInfo, showSuccess } from '@/utils/dialogs';
+import { mediaUrl } from '@/utils/media';
 
 const props = defineProps({
     profiles: Array,
@@ -236,7 +237,7 @@ const editEvent = (event) => {
     editingEventId.value = event.id;
     
     // Show preview of existing image
-    imagePreview.value = event.image_url ? `/storage/${event.image_url}` : null;
+    imagePreview.value = mediaUrl(event.image_url);
     showEventModal.value = true;
 };
 

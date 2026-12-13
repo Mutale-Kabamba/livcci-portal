@@ -7,6 +7,7 @@ import EventCalendar from '@/Components/Site/EventCalendar.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PortalOrPublicLayout from '@/Layouts/PortalOrPublicLayout.vue';
+import { mediaUrl } from '@/utils/media';
 
 const props = defineProps({
     events: Array
@@ -445,7 +446,7 @@ onUnmounted(() => {
                                v-bind="event.external_link ? { href: event.external_link, target: '_blank', rel: 'noopener noreferrer' } : {}"
                                class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
                         <div class="aspect-[16/9] overflow-hidden bg-site-line">
-                            <img v-if="event.image_url" :src="`/storage/${event.image_url}`" :alt="event.title" loading="lazy"
+                            <img v-if="event.image_url" :src="mediaUrl(event.image_url)" :alt="event.title" loading="lazy"
                                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-site-navy to-site-blue">
                                 <img src="/images/logo-white.png" alt="" class="h-14 w-auto opacity-40">

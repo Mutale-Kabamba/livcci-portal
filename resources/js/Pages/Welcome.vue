@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import SiteHeader from '@/Components/Site/SiteHeader.vue';
 import SiteFooter from '@/Components/Site/SiteFooter.vue';
+import { mediaUrl } from '@/utils/media';
 
 const props = defineProps({
     canLogin: {
@@ -326,7 +327,7 @@ const onMemberLogoError = (event) => {
                 <div v-if="events && events.length > 0" class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     <article v-for="event in events" :key="event.id" class="group">
                         <div class="relative aspect-[16/10] overflow-hidden rounded-lg bg-site-line">
-                            <img v-if="event.image_url" :src="`/storage/${event.image_url}`" :alt="event.title"
+                            <img v-if="event.image_url" :src="mediaUrl(event.image_url)" :alt="event.title"
                                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-site-navy to-site-blue">
                                 <img src="/images/logo-white.png" alt="" class="h-14 w-auto opacity-40">
