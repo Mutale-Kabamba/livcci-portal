@@ -1,4 +1,5 @@
 <script setup>
+import { Link } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 // Month calendar fed by the news/events the admin publishes. Days with items are marked;
@@ -118,16 +119,17 @@ const shortDate = (value) => {
             <p class="text-xs font-bold uppercase tracking-wider text-site-muted">This month</p>
             <ul v-if="monthItems.length" class="mt-3 space-y-3">
                 <li v-for="item in monthItems" :key="item.id">
-                    <button type="button" class="flex w-full items-start gap-3 text-left" @click="emit('select', dayKey(item.event_date))">
+                    <component :is="item.slug ? Link : 'button'" v-bind="item.slug ? { href: route('news.show', item.slug) } : { type: 'button' }"
+                               class="group flex w-full items-start gap-3 text-left" @click="item.slug ? null : emit('select', dayKey(item.event_date))">
                         <span class="w-11 shrink-0 rounded-base bg-site-navy py-1.5 text-center text-white">
                             <span class="block font-display text-base font-bold leading-none">{{ shortDate(item.event_date).day }}</span>
                             <span class="mt-0.5 block text-[9px] font-bold tracking-wider text-site-gold">{{ shortDate(item.event_date).month }}</span>
                         </span>
                         <span class="min-w-0">
-                            <span class="line-clamp-2 text-sm font-semibold leading-snug hover:text-site-blue">{{ item.title }}</span>
+                            <span class="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-site-blue">{{ item.title }}</span>
                             <span class="mt-0.5 block text-xs text-site-muted">{{ item.type || 'News' }}</span>
                         </span>
-                    </button>
+                    </component>
                 </li>
             </ul>
             <p v-else class="mt-2 text-sm text-site-muted">Nothing scheduled this month.</p>

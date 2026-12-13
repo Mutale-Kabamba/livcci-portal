@@ -442,9 +442,8 @@ onUnmounted(() => {
                 </div>
 
                 <div v-if="visibleEvents.length" class="mt-8 grid gap-6 sm:grid-cols-2">
-                    <component :is="event.external_link ? 'a' : 'article'" v-for="event in visibleEvents" :key="event.id"
-                               v-bind="event.external_link ? { href: event.external_link, target: '_blank', rel: 'noopener noreferrer' } : {}"
-                               class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
+                    <Link v-for="event in visibleEvents" :key="event.id" :href="route('news.show', event.slug)"
+                          class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
                         <div class="aspect-[16/9] overflow-hidden bg-site-line">
                             <img v-if="event.image_url" :src="mediaUrl(event.image_url)" :alt="event.title" loading="lazy"
                                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -459,9 +458,10 @@ onUnmounted(() => {
                                 <span v-if="event.isUpcoming" class="text-[11px] font-bold uppercase tracking-[0.14em] text-site-gold-dark">Upcoming</span>
                             </p>
                             <h2 class="mt-2 line-clamp-2 font-display text-lg font-semibold leading-snug transition-colors group-hover:text-site-blue">{{ event.title }}</h2>
-                            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-site-muted">{{ event.description }}</p>
+                            <p class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-site-muted">{{ event.description }}</p>
+                            <span class="mt-4 text-sm font-semibold text-site-blue">Read more <span class="inline-block transition-transform group-hover:translate-x-1">→</span></span>
                         </div>
-                    </component>
+                    </Link>
                 </div>
 
                 <div v-else class="mt-8 rounded-lg border border-dashed border-site-line bg-white px-6 py-16 text-center">

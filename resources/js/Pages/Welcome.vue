@@ -325,7 +325,7 @@ const onMemberLogoError = (event) => {
                 </div>
 
                 <div v-if="events && events.length > 0" class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                    <article v-for="event in events" :key="event.id" class="group">
+                    <Link v-for="event in events" :key="event.id" :href="route('news.show', event.slug)" class="group block">
                         <div class="relative aspect-[16/10] overflow-hidden rounded-lg bg-site-line">
                             <img v-if="event.image_url" :src="mediaUrl(event.image_url)" :alt="event.title"
                                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -337,9 +337,8 @@ const onMemberLogoError = (event) => {
                         <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-site-muted">{{ formatDate(event.event_date) }}</p>
                         <h3 class="mt-2 line-clamp-2 font-display text-base font-semibold uppercase leading-snug tracking-tight transition-colors group-hover:text-site-blue">{{ event.title }}</h3>
                         <p class="mt-2 line-clamp-2 text-sm text-site-muted">{{ event.description }}</p>
-                        <a v-if="event.external_link" :href="event.external_link" target="_blank" rel="noopener noreferrer"
-                           class="mt-3 inline-block text-sm font-semibold text-site-blue hover:text-site-navy">Read more →</a>
-                    </article>
+                        <span class="mt-3 inline-block text-sm font-semibold text-site-blue group-hover:text-site-navy">Read more →</span>
+                    </Link>
                 </div>
                 <div v-else class="mt-10 rounded-lg border border-site-line bg-white py-12 text-center">
                     <p class="text-site-muted">No events published yet. Check back soon!</p>

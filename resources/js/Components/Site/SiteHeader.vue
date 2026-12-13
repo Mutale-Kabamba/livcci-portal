@@ -36,6 +36,7 @@ const nav = [
             { key: 'opportunities', label: 'Opportunities', route: 'opportunities.index', hint: 'Jobs, internships, scholarships' },
         ],
     },
+    { key: 'contact', label: 'Contact', route: 'contact' },
 ];
 // Which top-level item a page belongs to (for the underline).
 const sectionOf = { leadership: 'about', sectors: 'about', 'strategic-goals': 'about', opportunities: 'publications' };

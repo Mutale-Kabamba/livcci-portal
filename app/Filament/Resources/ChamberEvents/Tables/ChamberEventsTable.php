@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ChamberEvents\Tables;
 
+use App\Models\ChamberEvent;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -65,6 +67,12 @@ class ChamberEventsTable
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('viewOnSite')
+                    ->label('View on site')
+                    ->icon(Heroicon::OutlinedGlobeAlt)
+                    ->color('gray')
+                    ->url(fn (ChamberEvent $record): ?string => $record->slug ? route('news.show', $record->slug) : null)
+                    ->openUrlInNewTab(),
                 EditAction::make(),
             ])
             ->toolbarActions([

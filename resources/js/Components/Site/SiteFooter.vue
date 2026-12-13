@@ -5,6 +5,29 @@ import { computed } from 'vue';
 const page = usePage();
 const user = computed(() => page.props?.auth?.user || null);
 
+// The big footer heading changes with the page: [first line, highlighted line].
+const taglines = {
+    home: ['Doing business', 'together'],
+    about: ['Your business,', 'our mission'],
+    leadership: ['Led by', 'business'],
+    sectors: ['Every sector,', 'one voice'],
+    'strategic-goals': ['Building', "tomorrow's economy"],
+    'strategic-goals.detail': ['Plans into', 'action'],
+    membership: ['Grow with', 'the Chamber'],
+    news: ['Stay in', 'the loop'],
+    'news.show': ['Making news', 'together'],
+    publications: ['Knowledge', 'that works'],
+    'opportunities.index': ['Open doors,', 'new futures'],
+    'opportunities.show': ['Your next', 'big step'],
+    'directory.index': ['Find local,', 'buy local'],
+    'directory.show': ['Connect', 'and trade'],
+    contact: ['Get in', 'touch'],
+};
+const tagline = computed(() => {
+    const name = Object.keys(taglines).find((key) => route().current(key));
+    return taglines[name] ?? ["Let's talk", 'business'];
+});
+
 const quickLinks = [
     { label: 'About Us', route: 'about' },
     { label: 'Leadership', route: 'leadership' },
@@ -15,6 +38,7 @@ const quickLinks = [
     { label: 'Membership', route: 'membership' },
     { label: 'Publications', route: 'publications' },
     { label: 'Opportunities', route: 'opportunities.index' },
+    { label: 'Contact Us', route: 'contact' },
     { label: 'Join the Chamber', route: 'application.create' },
 ];
 const usefulLinks = [
@@ -33,7 +57,7 @@ const usefulLinks = [
                 <!-- Contact block -->
                 <div class="lg:col-span-5">
                     <p class="font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-6xl">
-                        Let's talk<br><span class="text-site-blue">business</span>
+                        {{ tagline[0] }}<br><span class="text-site-blue">{{ tagline[1] }}</span>
                     </p>
                     <ul class="mt-8 space-y-2 text-[15px] text-site-muted">
                         <li><span class="font-semibold text-site-ink">Address:</span> PO Box 4037, Livingstone</li>
