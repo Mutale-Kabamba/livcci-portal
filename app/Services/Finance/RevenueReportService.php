@@ -111,7 +111,8 @@ class RevenueReportService
             $dues = 0.0;
             foreach ($this->budgets->actualsByAccountAndCentre(Carbon::create($year, 1, 1), Carbon::create($year, 12, 31)) as $row) {
                 $account = $accounts->get($row['account_id']);
-                if (! $account) {
+                // A one-off gain on selling an asset is not revenue the Chamber earns.
+                if (! $account || $account->subtype === 'disposal') {
                     continue;
                 }
                 $stream = self::streamOf($account);

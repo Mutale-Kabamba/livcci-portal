@@ -143,6 +143,9 @@ class JournalEntry extends Model
             $source instanceof SalesInvoice => 'Sales invoice ' . $source->number,
             $source instanceof SalesReceipt => 'Receipt ' . $source->number,
             $source instanceof Grant => 'Grant: ' . $source->title,
+            $source instanceof FixedAsset => 'Asset ' . $source->tag . ' ' . $source->name,
+            $source instanceof DepreciationRun => 'Depreciation to ' . $source->period_end?->format('d M Y'),
+            $source instanceof BusinessProfile => 'Arrears written off: ' . $source->company_name,
             $source instanceof BankStatementLine => 'Bank statement line of ' . $source->transaction_date?->format('d M Y'),
             default => null,
         };

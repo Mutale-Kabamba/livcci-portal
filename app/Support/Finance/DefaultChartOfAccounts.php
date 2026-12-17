@@ -49,6 +49,7 @@ class DefaultChartOfAccounts
         ['4310', 'Grant administration fee recovery', 'income', 'grants', 'grant_admin_fee', false],
         ['4400', 'Advertising & publications', 'income', 'other', null, false],
         ['4900', 'Interest & other income', 'income', 'other', 'other_income', false],
+        ['4920', 'Gain / (loss) on disposal of assets', 'income', 'disposal', 'disposal_gain', false],
 
         // Expenditure
         ['5000', 'Salaries & wages', 'expense', 'staff', null, false],
@@ -64,6 +65,7 @@ class DefaultChartOfAccounts
         ['5850', 'Marketing & publicity', 'expense', 'admin', null, false],
         ['5900', 'Depreciation', 'expense', 'depreciation', 'depreciation', false],
         ['5950', 'Grant project expenditure', 'expense', 'grants', null, false],
+        ['5960', 'Bad debts: subscriptions written off', 'expense', 'finance', 'bad_debts', false],
         ['5990', 'Other expenses', 'expense', 'other', null, false],
     ];
 

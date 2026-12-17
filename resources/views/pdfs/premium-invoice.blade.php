@@ -88,12 +88,19 @@
                 @endif
             </div>
 
+            @php($bank = \App\Models\BankAccount::forInvoices())
             <div class="bank">
                 <h4>Bank Details for Payment</h4>
-                <p style="margin:2px 0;"><strong>Bank:</strong> Zanaco Bank</p>
-                <p style="margin:2px 0;"><strong>Account Name:</strong> Livingstone Chamber of Commerce and Industry</p>
-                <p style="margin:2px 0;"><strong>Account Number:</strong> 1234567890</p>
-                <p style="margin:2px 0;"><strong>Branch:</strong> Livingstone Main Branch</p>
+                @if ($bank)
+                    <p style="margin:2px 0;"><strong>Bank:</strong> {{ $bank->bank_name }}</p>
+                    <p style="margin:2px 0;"><strong>Account Name:</strong> Livingstone Chamber of Commerce and Industry</p>
+                    <p style="margin:2px 0;"><strong>Account Number:</strong> {{ $bank->account_number }}</p>
+                    @if ($bank->branch)
+                        <p style="margin:2px 0;"><strong>Branch:</strong> {{ $bank->branch }}</p>
+                    @endif
+                @else
+                    <p style="margin:2px 0;">Contact the Chamber secretariat for payment details, or pay online through the member portal.</p>
+                @endif
             </div>
         </div>
     </div>

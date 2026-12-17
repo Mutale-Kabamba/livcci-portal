@@ -35,3 +35,6 @@ Schedule::call(function () {
 Schedule::call(function () {
     app(\App\Services\Events\EventReminderService::class)->sendDayBefore();
 })->dailyAt('09:00')->name('events:reminders')->withoutOverlapping();
+
+// Finance: weekly reminder of asset insurance that has lapsed or lapses within 30 days.
+Schedule::command('finance:asset-alerts')->weeklyOn(1, '07:30')->name('finance:asset-alerts')->withoutOverlapping();

@@ -34,6 +34,12 @@ class BankAccount extends Model
         return $this->hasMany(BankReconciliation::class);
     }
 
+    /** The account printed on invoices as "how to pay": the first active bank account with a number. */
+    public static function forInvoices(): ?self
+    {
+        return static::where('is_active', true)->where('kind', 'bank')->whereNotNull('account_number')->orderBy('id')->first();
+    }
+
     public function label(): string
     {
         return $this->name . ($this->account_number ? ' (' . $this->account_number . ')' : '');

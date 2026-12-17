@@ -11,6 +11,7 @@ class MembershipSubscription extends Model
 {
     protected $fillable = [
         'business_profile_id', 'year', 'due_date', 'amount_due', 'amount_paid', 'paid_in_full_at', 'invoice_id',
+        'amount_written_off', 'written_off_at', 'write_off_reference',
     ];
 
     protected function casts(): array
@@ -18,6 +19,8 @@ class MembershipSubscription extends Model
         return [
             'amount_due' => 'decimal:2',
             'amount_paid' => 'decimal:2',
+            'amount_written_off' => 'decimal:2',
+            'written_off_at' => 'datetime',
             'paid_in_full_at' => 'datetime',
             'due_date' => 'date',
         ];
@@ -35,7 +38,8 @@ class MembershipSubscription extends Model
 
     public function getOutstandingAttribute(): float
     {
-        return max(0, round((float) $this->amount_due - (float) $this->amount_paid, 2));
+        // Arrears written off by the Board (bad debts) are no longer owed.
+        return max(0, round((float) $this->amount_due - (float) $this->amount_paid - (float) $this->amount_written_off, 2));
     }
 
     /** Constitution 16.2.1: the right to vote is lost 30 days after the due date. */

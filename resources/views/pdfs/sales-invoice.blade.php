@@ -2,7 +2,7 @@
     /** @var \App\Models\SalesInvoice $invoice */
     $logo = public_path('images/logo.png');
     $money = fn ($n) => number_format((float) $n, 2);
-    $bank = \App\Models\BankAccount::where('is_active', true)->where('kind', 'bank')->whereNotNull('account_number')->first();
+    $bank = \App\Models\BankAccount::forInvoices();
 @endphp
 <!DOCTYPE html>
 <html lang="en">
