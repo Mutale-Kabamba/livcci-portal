@@ -36,7 +36,7 @@
         @if (! empty($committees))
             <x-filament::section>
                 <x-slot name="heading">Board Sub-Committees</x-slot>
-                <x-slot name="description">Established by the Board under Constitution §11. Chairpersons are appointed by the President in consultation with the Board.</x-slot>
+                <x-slot name="description">Established by the Board. Chairpersons are appointed by the President in consultation with the Board.</x-slot>
                 <div class="liv-grid-2">
                     @foreach ($committees as $committee)
                         <div class="liv-metric-tile">
