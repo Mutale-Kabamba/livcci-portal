@@ -92,11 +92,19 @@ class ChamberContentService
     public function boardGroups(): array
     {
         $order = ['Office Bearers', 'Members at Large', 'Trustees', 'Secretariat'];
+        $grouped = collect($this->board())->groupBy('group');
 
-        return collect($this->board())
-            ->groupBy('group')
+        if (! $grouped->has('Trustees')) {
+            $grouped->put('Trustees', collect());
+        }
+
+        return $grouped
             ->sortBy(fn ($_, $group) => array_search($group, $order, true))
-            ->map(fn ($members, $group) => ['title' => $group, 'members' => $members->values()->all()])
+            ->map(fn ($members, $group) => [
+                'title' => $group,
+                'members' => $members->values()->all(),
+                'empty_message' => $group === 'Trustees' ? 'Awaiting appointment' : null,
+            ])
             ->values()
             ->all();
     }
@@ -132,6 +140,10 @@ class ChamberContentService
                 'benefits' => $t->benefits ?? [],
                 'has_voting_rights' => $t->has_voting_rights,
                 'board_eligible' => $t->board_eligible,
+                'max_event_delegates' => $t->max_event_delegates,
+                'max_active_opportunities' => $t->max_active_opportunities,
+                'directory_placement' => $t->directory_placement,
+                'features' => $t->features ?? [],
             ])
             ->all());
     }

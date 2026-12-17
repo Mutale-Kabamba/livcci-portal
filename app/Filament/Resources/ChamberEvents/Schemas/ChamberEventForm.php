@@ -195,7 +195,7 @@ class ChamberEventForm
                             DateTimePicker::make('rsvp_closes_at')->label('Closes')->native(false)->seconds(false)->timezone($tz)->helperText('Blank: when the event ends'),
                             TextInput::make('capacity')->numeric()->minValue(1)->helperText('Blank: unlimited'),
                             TextInput::make('per_business_limit')->label('Member seats per business')->numeric()->minValue(1)
-                                ->helperText('Caps member / restricted tickets per business.'),
+                                ->helperText('Optional override. Leave blank to use each member\'s tier delegation limit.'),
                         ]),
                         Toggle::make('waitlist_enabled')
                             ->label('Waitlist when full (free tickets only)')
@@ -234,6 +234,14 @@ class ChamberEventForm
                                     ->options(EventTicketType::RESTRICTIONS)
                                     ->placeholder('Anyone invited to the event')
                                     ->native(false)
+                                    ->live()
+                                    ->columnSpan(2),
+                                Select::make('eligible_tier_ids')
+                                    ->label('Eligible membership tiers')
+                                    ->multiple()
+                                    ->options(fn () => MembershipTier::active()->pluck('name', 'id')->all())
+                                    ->visible(fn (Get $get) => $get('audience_restriction') === EventTicketType::RESTRICT_TIERS)
+                                    ->required(fn (Get $get) => $get('audience_restriction') === EventTicketType::RESTRICT_TIERS)
                                     ->columnSpan(2),
                                 DateTimePicker::make('sales_start_at')->label('On sale from')->native(false)->seconds(false)->timezone($tz),
                                 DateTimePicker::make('sales_end_at')->label('On sale until')->native(false)->seconds(false)->timezone($tz),

@@ -163,7 +163,10 @@ const memberLinks = (member) => {
             <!-- Board Members Grid -->
             <div v-for="group in groups" :key="group.title" class="space-y-3">
             <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide">{{ group.title }}</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div v-if="!group.members.length" class="bg-white rounded-xl border border-dashed border-gray-300 p-5 text-sm text-gray-500 italic">
+                {{ group.empty_message || 'Awaiting appointment' }}
+            </div>
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div
                     v-for="(member, index) in group.members"
                     :key="member.id || index"
@@ -233,7 +236,10 @@ const memberLinks = (member) => {
                         <h2 class="font-display text-xl font-bold tracking-tight md:text-2xl">{{ group.title }}</h2>
                         <span class="h-px flex-1 bg-site-line"></span>
                     </div>
-                    <div class="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                    <div v-if="!group.members.length" class="mt-6 rounded-xl border border-dashed border-site-line bg-white/60 px-6 py-8 text-center text-sm italic text-site-muted">
+                        {{ group.empty_message || 'Awaiting appointment' }}
+                    </div>
+                    <div v-else class="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                         <article v-for="(member, index) in group.members" :key="member.id || index" class="flex flex-col rounded-xl border border-site-ink/10 bg-transparent p-3 pb-5 text-center transition-colors hover:border-site-ink/25">
                             <button type="button" class="group block overflow-hidden rounded-lg bg-site-line" :disabled="!member.bio"
                                     :class="member.bio ? 'cursor-pointer' : 'cursor-default'" @click="openBio(member)">

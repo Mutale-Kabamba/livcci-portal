@@ -53,9 +53,16 @@ class UnifiedApplicationRequest extends FormRequest
             'company_name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'industry_sector' => ['required', Rule::in(array_keys(config('industries.sectors', [])))],
-            'number_of_employees' => 'required|integer|min:1',
+            'number_of_employees' => 'required|integer|min:0',
             'turnover_bracket' => ['required', Rule::in(array_keys(ApplicationRequirements::TURNOVER_BRACKETS))],
-            'member_type' => 'required|in:Corporate,Ordinary,Associate,Cooperative',
+            'member_type' => [
+                'required',
+                Rule::in(array_merge(
+                    array_values(\App\Models\MembershipTier::applicationClasses()),
+                    array_keys(\App\Models\MembershipTier::applicationClasses()),
+                    ['Corporate', 'Ordinary', 'Associate', 'Cooperative'],
+                )),
+            ],
             'member_category' => 'required|string|max:255',
             'business_activities' => 'required',
             'short_description' => 'required|string|max:500',

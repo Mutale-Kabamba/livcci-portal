@@ -179,8 +179,38 @@ class AppServiceProvider extends ServiceProvider
         // An admin browsing the member portal sees only their own listings, like any member.
         $jobs->resolveAdminUsing(fn ($user): bool => (bool) ($user->is_admin ?? false)
             && \Filament\Facades\Filament::getCurrentPanel()?->getId() !== 'member');
-        $jobs->canPostUsing(fn ($user): bool => (bool) ($user->is_admin ?? false)
-            || BusinessProfile::where('user_id', $user->getKey())->exists());
+        $jobs->canPostUsing(function ($user): bool {
+            if ($user->is_admin ?? false) {
+                return true;
+            }
+
+            $profiles = BusinessProfile::with('membershipTier')
+                ->where('user_id', $user->getKey())
+                ->get();
+
+            if ($profiles->isEmpty()) {
+                return false;
+            }
+
+            // If any of the member's businesses belongs to a tier with unlimited postings (null), allow.
+            $limits = $profiles->map(fn (BusinessProfile $p) => $p->maxActiveOpportunities());
+            if ($limits->contains(null)) {
+                return true;
+            }
+
+            $maxAllowed = (int) $limits->max();
+            if ($maxAllowed <= 0) {
+                return false;
+            }
+
+            $activeCount = \Thinker\JobModule\Models\JobListing::query()
+                ->where('owner_type', $user->getMorphClass())
+                ->where('owner_id', $user->getKey())
+                ->whereIn('status', ['draft', 'pending_review', 'published'])
+                ->count();
+
+            return $activeCount < $maxAllowed;
+        });
         $jobs->adminsUsing(fn () => User::where('is_admin', true)->get());
 
         $jobs->listingUrlUsing(fn ($listing): string => route('opportunities.show', $listing->slug));

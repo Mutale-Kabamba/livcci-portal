@@ -114,6 +114,23 @@ class BusinessProfile extends Model
     protected static function booted(): void
     {
         static::saving(function (BusinessProfile $profile): void {
+            if ($profile->membership_tier_id && (
+                $profile->isDirty('membership_tier_id')
+                || blank($profile->membership_class)
+                || blank($profile->member_type)
+                || blank($profile->member_category)
+            )) {
+                $tier = $profile->relationLoaded('membershipTier') && $profile->membershipTier?->id === (int) $profile->membership_tier_id
+                    ? $profile->membershipTier
+                    : MembershipTier::find($profile->membership_tier_id);
+
+                if ($tier) {
+                    $profile->membership_class = $tier->class;
+                    $profile->member_type = $tier->class_label;
+                    $profile->member_category = $tier->option_label;
+                }
+            }
+
             if (!$profile->isDirty('company_name') && !blank($profile->slug)) {
                 return;
             }
@@ -631,5 +648,40 @@ class BusinessProfile extends Model
         }
 
         return $this->standing === self::STANDING_GOOD && $this->consecutivePaidYears() >= 3;
+    }
+
+    // ── Tier entitlements ─────────────────────────────────────────────
+
+    public function hasTierFeature(string $feature): bool
+    {
+        return (bool) $this->membershipTier?->hasFeature($feature);
+    }
+
+    /**
+     * Effective event delegate seat cap for this business.
+     * An explicit per-event override takes precedence over the tier's default delegation capacity.
+     */
+    public function eventDelegateLimit(?ChamberEvent $event = null): ?int
+    {
+        if ($event !== null && $event->per_business_limit !== null) {
+            return (int) $event->per_business_limit;
+        }
+
+        $tierLimit = $this->membershipTier?->max_event_delegates;
+
+        return $tierLimit !== null ? (int) $tierLimit : null;
+    }
+
+    /** Maximum active job/opportunity listings allowed by this business's tier (null = unlimited). */
+    public function maxActiveOpportunities(): ?int
+    {
+        $limit = $this->membershipTier?->max_active_opportunities;
+
+        return $limit !== null ? (int) $limit : null;
+    }
+
+    public function directoryPlacement(): string
+    {
+        return $this->membershipTier?->directory_placement ?? MembershipTier::PLACEMENT_STANDARD;
     }
 }

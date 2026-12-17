@@ -159,4 +159,27 @@ class Documents extends Page
 
         return $query->get();
     }
+
+    /** @return list<int> Active membership tier IDs held by the signed-in user. */
+    public function getUserTierIds(): array
+    {
+        return BusinessProfile::query()
+            ->where('user_id', auth()->id())
+            ->where('is_active', true)
+            ->whereNotNull('membership_tier_id')
+            ->pluck('membership_tier_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function canAccessChamberDocument(PortalDocument $doc): bool
+    {
+        if (auth()->user()?->is_admin) {
+            return true;
+        }
+
+        return $doc->isAccessibleByTierIds($this->getUserTierIds());
+    }
 }

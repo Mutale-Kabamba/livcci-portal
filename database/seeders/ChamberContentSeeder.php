@@ -53,63 +53,278 @@ class ChamberContentSeeder extends Seeder
 
     private function seedTiers(): void
     {
-        $chamberBenefits = [
-            'Certificate of Membership and listing in the member register (7.4)',
-            'Listing in the online Member Directory',
-            'Annual Reports and Chamber publications free or at a reduced rate (7.6.1)',
-            'Bring any matter before the Board, with a response within 14 days (7.6.2)',
-            'Attend and take part in all General Meetings (14.3)',
-            'Vote at the AGM after two years fully paid up in good standing (9.1)',
-            'Eligible for election to the Board after three years fully paid up (10.1.4)',
-            'Access to business development services, networking and Chamber events',
-        ];
-
         $tiers = [
-            ['code' => 'chamber-a', 'class' => MembershipTier::CLASS_CHAMBER, 'name' => 'Category A', 'employee_band' => 'Up to 10 employees', 'min_employees' => 0, 'max_employees' => 10, 'annual_fee' => 1800, 'sort' => 10],
-            ['code' => 'chamber-b', 'class' => MembershipTier::CLASS_CHAMBER, 'name' => 'Category B', 'employee_band' => '11 – 30 employees', 'min_employees' => 11, 'max_employees' => 30, 'annual_fee' => 3000, 'sort' => 20],
-            ['code' => 'chamber-c', 'class' => MembershipTier::CLASS_CHAMBER, 'name' => 'Category C', 'employee_band' => '31 – 50 employees', 'min_employees' => 31, 'max_employees' => 50, 'annual_fee' => 3600, 'sort' => 30],
-            ['code' => 'chamber-d', 'class' => MembershipTier::CLASS_CHAMBER, 'name' => 'Category D', 'employee_band' => 'Above 50 employees', 'min_employees' => 51, 'max_employees' => null, 'annual_fee' => 6000, 'sort' => 40],
-        ];
-
-        foreach ($tiers as $tier) {
-            MembershipTier::firstOrCreate(['code' => $tier['code']], $tier + [
-                'description' => 'Individuals, companies, corporations or organisations engaged in industry, commerce or professional business (Constitution 7.1.1).',
-                'benefits' => $chamberBenefits,
+            [
+                'code' => 'tier-0',
+                'class' => MembershipTier::CLASS_CHAMBER,
+                'name' => 'Tier 0: Associate / Member',
+                'description' => 'Entry point for emerging professionals, freelancers, sole consultants, solo artisans, individual cooperative members, and enrolled students (0 employees).',
+                'employee_band' => '0 employees (Individual / Student / Freelancer)',
+                'min_employees' => 0,
+                'max_employees' => 0,
+                'annual_fee' => 300,
                 'has_voting_rights' => true,
                 'board_eligible' => true,
+                'max_event_delegates' => 1,
+                'max_active_opportunities' => 1,
+                'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
+                'features' => [
+                    'self_service_portal',
+                    'skills_clinics',
+                    'general_networking',
+                ],
+                'benefits' => [
+                    'Membership Certificate & digital business directory listing',
+                    'Baseline digital access & self-service portal',
+                    'Entry-level skills clinics & micro-credentialing',
+                    'Access to general networking sessions & community business forums',
+                    '1 individual delegate pass for Chamber events & general meetings',
+                    'AGM voting after 2 paid years (9.1) & Board eligibility after 3 paid years (10.1.4)',
+                ],
+                'sort' => 10,
+            ],
+            [
+                'code' => 'tier-1',
+                'class' => MembershipTier::CLASS_CHAMBER,
+                'name' => 'Tier 1: Enterprise Basic / MSME',
+                'description' => 'Sole proprietors, micro-enterprises, startups, youth-led businesses, and small cooperatives employing 1 to 10 workers.',
+                'employee_band' => '1 – 10 employees',
+                'min_employees' => 1,
+                'max_employees' => 10,
+                'annual_fee' => 600,
+                'has_voting_rights' => true,
+                'board_eligible' => true,
+                'max_event_delegates' => 2,
+                'max_active_opportunities' => 2,
+                'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
+                'features' => [
+                    'self_service_portal',
+                    'skills_clinics',
+                    'general_networking',
+                    'compliance_clinics',
+                    'local_clusters',
+                    'msme_expo_subsidy',
+                    'bds_baseline',
+                    'micro_loan_desk',
+                ],
+                'benefits' => [
+                    'All Tier 0 benefits',
+                    'Compliance clinics & tax desk advisory',
+                    'Local cluster network access & subsidized MSME EXPO exhibition booths',
+                    'Baseline Business Development Services (BDS) & digital readiness toolkits',
+                    'Pooled micro-loan eligibility desk',
+                    'Up to 2 designated delegates for general meetings, forums & EXPO booths',
+                    'Up to 2 active opportunity / job postings',
+                ],
+                'sort' => 20,
+            ],
+            [
+                'code' => 'tier-2',
+                'class' => MembershipTier::CLASS_CHAMBER,
+                'name' => 'Tier 2: Enterprise Standard / Professional',
+                'description' => 'Established SMEs, commercial operators, licensed professional practices, and medium-sized cooperative societies with 11 to 50 employees.',
+                'employee_band' => '11 – 50 employees',
+                'min_employees' => 11,
+                'max_employees' => 50,
+                'annual_fee' => 1200,
+                'has_voting_rights' => true,
+                'board_eligible' => true,
+                'max_event_delegates' => 4,
+                'max_active_opportunities' => 5,
+                'directory_placement' => MembershipTier::PLACEMENT_FEATURED,
+                'features' => [
+                    'self_service_portal',
+                    'skills_clinics',
+                    'general_networking',
+                    'compliance_clinics',
+                    'local_clusters',
+                    'msme_expo_subsidy',
+                    'bds_baseline',
+                    'micro_loan_desk',
+                    'bds_commercial',
+                    'b2b_matchmaking',
+                    'committee_priority',
+                    'climate_tech_grants',
+                    'directory_featured',
+                ],
+                'benefits' => [
+                    'All Tier 1 benefits',
+                    'Commercial BDS (bankable proposal preparation & trade readiness)',
+                    'B2B matchmaking & cross-border supplier links',
+                    'Prioritized sub-committee seats & climate-resilience / tech adoption grants',
+                    'Featured directory listing with priority placement',
+                    'Up to 4 official delegates for Chamber functions, B2B matchmaking & committees',
+                    'Up to 5 active opportunity / job postings',
+                ],
+                'sort' => 30,
+            ],
+            [
+                'code' => 'tier-3',
+                'class' => MembershipTier::CLASS_CHAMBER,
+                'name' => 'Tier 3: Enterprise Prime / Corporate',
+                'description' => 'Large corporations, commercial banks, major hotels, industrial processors, and major cooperative societies and unions with 51+ employees.',
+                'employee_band' => '51+ employees',
+                'min_employees' => 51,
+                'max_employees' => null,
+                'annual_fee' => 2700,
+                'has_voting_rights' => true,
+                'board_eligible' => true,
+                'max_event_delegates' => 8,
+                'max_active_opportunities' => null,
+                'directory_placement' => MembershipTier::PLACEMENT_ANCHOR,
+                'features' => [
+                    'self_service_portal',
+                    'skills_clinics',
+                    'general_networking',
+                    'compliance_clinics',
+                    'local_clusters',
+                    'msme_expo_subsidy',
+                    'bds_baseline',
+                    'micro_loan_desk',
+                    'bds_commercial',
+                    'b2b_matchmaking',
+                    'committee_priority',
+                    'climate_tech_grants',
+                    'directory_featured',
+                    'directory_anchor',
+                    'ppd_roundtables',
+                    'supplier_diversity',
+                    'premier_sponsorships',
+                    'vip_concierge',
+                ],
+                'benefits' => [
+                    'All Tier 2 benefits',
+                    'Quarterly Ministerial Public-Private Dialogue (PPD) roundtables',
+                    'Corporate-MSME supplier diversity & joint-venture matching',
+                    'Premier event sponsorship packages (EXPO, AGM Gala, Business Cruise)',
+                    'Dedicated account manager & VIP concierging',
+                    'Anchor / Premier directory placement & unlimited opportunity postings',
+                    'Up to 8 executive delegates including a dedicated reserved gala / PPD table',
+                ],
+                'sort' => 40,
+            ],
+            [
+                'code' => 'tier-4',
+                'class' => MembershipTier::CLASS_ASSOCIATE,
+                'name' => 'Tier 4: Institutional Affiliate',
+                'description' => 'Sector trade associations, statutory bodies, non-profits, and merchant bodies (e.g., LTA, LILOGA, LIFCS) with objectives aligned to the Chamber (Constitution 7.1.2).',
+                'employee_band' => 'Sector associations, NGOs & statutory bodies',
+                'min_employees' => null,
+                'max_employees' => null,
+                'annual_fee' => 1800,
+                'has_voting_rights' => false,
+                'board_eligible' => false,
+                'max_event_delegates' => 3,
+                'max_active_opportunities' => null,
+                'directory_placement' => MembershipTier::PLACEMENT_PARTNER,
+                'features' => [
+                    'self_service_portal',
+                    'general_networking',
+                    'cluster_cohost',
+                    'comanaged_grants',
+                    'joint_advocacy',
+                    'joint_research',
+                ],
+                'benefits' => [
+                    'Joint sector cluster co-hosting & combined regulatory policy advocacy',
+                    'Co-managed grant projects & development partner initiatives',
+                    'Shared administrative overheads, ecosystem resource pooling & joint research',
+                    'Up to 3 institutional observer delegates for general meetings & advocacy roundtables',
+                    'Non-voting observer status; ineligible for elective Board positions (7.1.2, 10.1.4(d))',
+                ],
+                'sort' => 50,
+            ],
+            [
+                'code' => 'honorary',
+                'class' => MembershipTier::CLASS_HONORARY,
+                'name' => 'Honorary',
+                'description' => 'Chamber Members elected at the AGM in recognition of their services to the Chamber. Membership is for life (Constitution 7.1.3).',
+                'employee_band' => null,
+                'min_employees' => null,
+                'max_employees' => null,
+                'annual_fee' => 0,
+                'has_voting_rights' => false,
+                'board_eligible' => false,
+                'max_event_delegates' => 2,
+                'max_active_opportunities' => null,
+                'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
+                'features' => [
+                    'self_service_portal',
+                    'general_networking',
+                ],
+                'benefits' => [
+                    'Life membership, no annual subscription',
+                    'Attend General Meetings',
+                    'Does not carry a vote (9.1.2) and is not eligible for elective positions (10.1.4(d))',
+                ],
+                'sort' => 60,
+            ],
+        ];
+
+        $created = [];
+        foreach ($tiers as $tier) {
+            $created[$tier['code']] = MembershipTier::firstOrCreate(
+                ['code' => $tier['code']],
+                $tier + ['is_active' => true],
+            );
+        }
+
+        // Backfill new entitlement fields on existing Honorary row if it predates this schema.
+        if (isset($created['honorary']) && $created['honorary']->max_event_delegates === null) {
+            $created['honorary']->update([
+                'max_event_delegates' => 2,
+                'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
+                'features' => ['self_service_portal', 'general_networking'],
             ]);
         }
 
-        MembershipTier::firstOrCreate(['code' => 'associate-affiliate'], [
-            'class' => MembershipTier::CLASS_ASSOCIATE,
-            'name' => 'Associate & Affiliate',
-            'description' => 'Trade or professional associations, institutions or bodies with objectives wholly or partly similar to those of the Chamber (Constitution 7.1.2).',
-            'annual_fee' => 1800,
-            'benefits' => [
-                'Receive notices of and attend General Meetings (6.2)',
-                'Annual Reports and Chamber publications',
-                'Partnership and networking platforms for member businesses',
-                'Not eligible for elective positions and does not vote (10.1.4(d))',
-            ],
-            'has_voting_rights' => false,
-            'board_eligible' => false,
-            'sort' => 50,
-        ]);
+        // Migrate any legacy Category A–D / associate-affiliate rows to the new Tier 0–4 structure.
+        $legacyToNew = [
+            'chamber-a' => 'tier-1',
+            'chamber-b' => 'tier-2',
+            'chamber-c' => 'tier-2',
+            'chamber-d' => 'tier-3',
+            'associate-affiliate' => 'tier-4',
+        ];
 
-        MembershipTier::firstOrCreate(['code' => 'honorary'], [
-            'class' => MembershipTier::CLASS_HONORARY,
-            'name' => 'Honorary',
-            'description' => 'Chamber Members elected at the AGM in recognition of their services to the Chamber. Membership is for life (Constitution 7.1.3).',
-            'annual_fee' => 0,
-            'benefits' => [
-                'Life membership, no annual subscription',
-                'Attend General Meetings',
-                'Does not carry a vote (9.1.2) and is not eligible for elective positions (10.1.4(d))',
-            ],
-            'has_voting_rights' => false,
-            'board_eligible' => false,
-            'sort' => 60,
-        ]);
+        foreach ($legacyToNew as $oldCode => $newCode) {
+            $old = MembershipTier::where('code', $oldCode)->first();
+            if (! $old || ! isset($created[$newCode])) {
+                continue;
+            }
+
+            BusinessProfile::withTrashed()
+                ->where('membership_tier_id', $old->id)
+                ->update([
+                    'membership_tier_id' => $created[$newCode]->id,
+                    'membership_class' => $created[$newCode]->class,
+                    'member_type' => $created[$newCode]->class_label,
+                    'member_category' => $created[$newCode]->option_label,
+                ]);
+
+            $old->update(['is_active' => false]);
+        }
+
+        // Harmonise member_type, member_category, and membership_class on every profile linked to a tier.
+        BusinessProfile::withTrashed()
+            ->whereNotNull('membership_tier_id')
+            ->with('membershipTier')
+            ->each(function (BusinessProfile $profile): void {
+                $tier = $profile->membershipTier;
+                if (! $tier) {
+                    return;
+                }
+
+                $profile->forceFill([
+                    'membership_class' => $tier->class,
+                    'member_type' => $tier->class_label,
+                    'member_category' => $tier->option_label,
+                ]);
+
+                if ($profile->isDirty()) {
+                    $profile->saveQuietly();
+                }
+            });
     }
 
     private function seedSiteContent(): void
@@ -172,7 +387,7 @@ class ChamberContentSeeder extends Seeder
             ],
             'leadership' => [
                 'hero' => [
-                    'badge' => 'Elected November 2024',
+                    'badge' => 'Elected December 2026',
                     'title' => 'Chamber Leadership',
                     'description' => 'The Board manages the business of the Chamber between Council meetings, supported by its sub-committees and the Secretariat.',
                 ],
@@ -247,22 +462,20 @@ class ChamberContentSeeder extends Seeder
             return;
         }
 
-        $termStart = '2024-11-01';
-        $termEnd = '2026-11-30';
+        $termStart = '2026-12-01';
+        $termEnd = '2028-11-30';
 
         $board = [
-            ['name' => 'Banwell Mwila', 'position' => 'president', 'gender' => 'male'],
-            ['name' => 'Anthony Ranjan', 'position' => 'vice_president_admin', 'gender' => 'male'],
-            ['name' => 'Peggy M. Hamukoma', 'position' => 'vice_president_commerce', 'gender' => 'female'],
-            ['name' => 'Kennedy Chaile', 'position' => 'treasurer', 'gender' => 'male'],
-            ['name' => 'Peter Katebe', 'position' => 'council_secretary', 'gender' => 'male'],
-            ['name' => 'Steven Mwiinga', 'position' => 'member_at_large', 'portfolio' => 'Vice Secretary', 'gender' => 'male'],
-            ['name' => 'Petronella Mbesha', 'position' => 'member_at_large', 'portfolio' => 'Marketing', 'gender' => 'female'],
-            ['name' => 'Isaac Kapya', 'position' => 'member_at_large', 'portfolio' => 'Membership', 'gender' => 'male'],
-            ['name' => 'Diana Chipasha', 'position' => 'member_at_large', 'portfolio' => 'Research', 'gender' => 'female'],
-            ['name' => 'Nyambe Mwangala', 'position' => 'trustee', 'gender' => 'male'],
-            ['name' => 'Dickson Mwika', 'position' => 'trustee', 'gender' => 'male'],
-            ['name' => 'Ruth Hansen', 'position' => 'trustee', 'gender' => 'female'],
+            ['name' => 'Anthony Ranjan', 'position' => 'president', 'gender' => 'male', 'photo_url' => '/images/leader/Ranjan.png'],
+            ['name' => 'Banwell Mwila', 'position' => 'immediate_past_president', 'gender' => 'male', 'photo_url' => '/images/leader/Banwell.jpeg'],
+            ['name' => 'Dickson Mwika', 'position' => 'vice_president_admin', 'gender' => 'male', 'photo_url' => '/images/leader/Dickson.png'],
+            ['name' => 'Ruth Hensen', 'position' => 'vice_president_commerce', 'gender' => 'female', 'photo_url' => '/images/leader/Ruth.png'],
+            ['name' => 'Jehoram Mwila', 'position' => 'council_secretary', 'gender' => 'male'],
+            ['name' => 'Mutale Kabamba', 'position' => 'treasurer', 'gender' => 'male', 'photo_url' => '/images/leader/Kabamba.JPG'],
+            ['name' => 'Alex Muketoi', 'position' => 'member_at_large', 'gender' => 'male'],
+            ['name' => 'Sydney Sinkamba', 'position' => 'member_at_large', 'gender' => 'male'],
+            ['name' => 'Fred Mubita', 'position' => 'member_at_large', 'gender' => 'male'],
+            ['name' => 'Peter Katebe', 'position' => 'member_at_large', 'gender' => 'male'],
         ];
 
         foreach ($board as $i => $member) {
@@ -292,7 +505,7 @@ class ChamberContentSeeder extends Seeder
             'heading' => 'Welcome from the President',
             'greeting' => 'Dear Members and Partners,',
             'message' => "It is with great pleasure that I welcome you to the Livingstone Chamber of Commerce and Industry. As the economic heartbeat of southern Zambia, our organization serves as a vital bridge between government, business, and communities.\n\nTogether, we champion policy reforms, facilitate trade missions, and empower entrepreneurs to achieve their dreams. Whether you're a startup, SME, or established corporation, we're here to support your growth journey.",
-            'photo_path' => '/images/leader/man2.png',
+            'photo_path' => $president?->photo_url ?? '/images/leader/Ranjan.png',
             'sort' => 0,
             'is_active' => true,
         ]);
@@ -359,7 +572,8 @@ class ChamberContentSeeder extends Seeder
         BusinessProfile::withTrashed()->whereNull('membership_tier_id')->each(function (BusinessProfile $profile) {
             $tier = MembershipTier::resolve($profile->member_category)
                 ?? MembershipTier::resolve($profile->membership_type)
-                ?? MembershipTier::where('code', 'chamber-a')->first();
+                ?? MembershipTier::where('code', 'tier-1')->first()
+                ?? MembershipTier::active()->where('class', MembershipTier::CLASS_CHAMBER)->first();
 
             $profile->forceFill([
                 'membership_tier_id' => $tier?->id,

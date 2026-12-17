@@ -31,7 +31,9 @@ class BusinessProfileController extends Controller
      */
     public function index(): Response
     {
-        $profiles = BusinessProfile::where('is_active', true)
+        $profiles = BusinessProfile::with('membershipTier')
+            ->where('is_active', true)
+            ->orderByRaw("COALESCE((SELECT CASE directory_placement WHEN 'anchor' THEN 1 WHEN 'featured' THEN 2 WHEN 'partner' THEN 3 ELSE 4 END FROM membership_tiers WHERE membership_tiers.id = business_profiles.membership_tier_id), 4)")
             ->orderBy('company_name', 'asc')
             ->get();
 

@@ -4,15 +4,18 @@ namespace App\Filament\Resources\BusinessProfiles\Schemas;
 
 use App\Filament\Support\RegistrationFields;
 use App\Models\BusinessProfile;
+use App\Models\MembershipTier;
+use App\Support\BusinessActivities;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
-use App\Support\BusinessActivities;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -40,7 +43,7 @@ class BusinessProfileForm
                                 TextInput::make('number_of_employees')
                                     ->label('Employees')
                                     ->numeric()
-                                    ->minValue(1),
+                                    ->minValue(0),
                                 Textarea::make('short_description')
                                     ->label('Nature of business')
                                     ->required()
@@ -149,19 +152,55 @@ class BusinessProfileForm
                                 TextInput::make('membership_id')
                                     ->label('Member no.')
                                     ->placeholder('Assigned on approval'),
-                                Select::make('membership_tier_id')
-                                    ->label('Category')
-                                    ->relationship('membershipTier', 'name')
-                                    ->native(false)
-                                    ->helperText('Sets the annual fee from the next renewal.'),
-                                TextInput::make('member_type')
+                                Select::make('membership_class')
                                     ->label('Membership type')
-                                    ->datalist(['Corporate', 'Ordinary', 'Associate', 'Cooperative'])
+                                    ->options(MembershipTier::CLASSES)
+                                    ->native(false)
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, Get $get, ?string $state): void {
+                                        if (! $state) {
+                                            return;
+                                        }
+                                        $set('member_type', MembershipTier::CLASSES[$state] ?? $state);
+                                        $current = MembershipTier::find($get('membership_tier_id'));
+                                        if (! $current || $current->class !== $state) {
+                                            $first = MembershipTier::active()->where('class', $state)->first();
+                                            $set('membership_tier_id', $first?->id);
+                                            $set('member_category', $first?->option_label ?? '');
+                                        }
+                                    })
                                     ->required(),
+                                Select::make('membership_tier_id')
+                                    ->label('Membership tier / category')
+                                    ->options(function (Get $get): array {
+                                        $class = $get('membership_class');
+                                        $query = MembershipTier::active();
+                                        if ($class) {
+                                            $query->where('class', $class);
+                                        }
+
+                                        return $query->pluck('name', 'id')->all();
+                                    })
+                                    ->native(false)
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, $state): void {
+                                        $tier = $state ? MembershipTier::find($state) : null;
+                                        if ($tier) {
+                                            $set('membership_class', $tier->class);
+                                            $set('member_type', $tier->class_label);
+                                            $set('member_category', $tier->option_label);
+                                        }
+                                    })
+                                    ->helperText('Linked to Membership Type. Sets annual fee, delegation cap, and portal entitlements.')
+                                    ->required(),
+                                TextInput::make('member_type')
+                                    ->label('Type label (auto-synced)')
+                                    ->readOnly()
+                                    ->dehydrated(),
                                 TextInput::make('member_category')
-                                    ->label('Category label')
-                                    ->helperText('Shown on invoices and in the directory.')
-                                    ->required(),
+                                    ->label('Category label (auto-synced)')
+                                    ->readOnly()
+                                    ->dehydrated(),
                             ]),
 
                         Section::make('Listing')

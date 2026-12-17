@@ -90,7 +90,7 @@ class AddBusinessAction
                             ]),
 
                         Section::make('Membership')
-                            ->description('Your category is based on the number of employees (LivCCI Constitution).')
+                            ->description('Your membership tier is linked to your membership type and employee count (LivCCI Constitution).')
                             ->icon(Heroicon::OutlinedIdentification)
                             ->compact()
                             ->columns(2)
@@ -99,41 +99,93 @@ class AddBusinessAction
                                     ->label('Membership type')
                                     ->placeholder('Choose a type')
                                     ->native(false)
-                                    ->options([
-                                        'Corporate' => 'Corporate',
-                                        'Ordinary' => 'Ordinary',
-                                        'Associate' => 'Associate',
-                                        'Cooperative' => 'Cooperative',
-                                    ])
+                                    ->options(fn (): array => array_combine(
+                                        array_values(MembershipTier::applicationClasses()),
+                                        array_values(MembershipTier::applicationClasses()),
+                                    ))
+                                    ->default(MembershipTier::CLASSES[MembershipTier::CLASS_CHAMBER])
+                                    ->live()
+                                    ->afterStateUpdated(function (Set $set, Get $get, ?string $state): void {
+                                        $class = MembershipTier::classForMemberType($state);
+                                        if (! $class) {
+                                            return;
+                                        }
+                                        $matching = self::tiers()->where('class', $class)->values();
+                                        if ($matching->isEmpty()) {
+                                            return;
+                                        }
+                                        if ($matching->count() === 1) {
+                                            $set('member_category', $matching->first()->option_label);
+                                            return;
+                                        }
+                                        $employees = $get('number_of_employees');
+                                        $tier = MembershipTier::forEmployeeCount(is_numeric($employees) ? (int) $employees : null)
+                                            ?? $matching->first();
+                                        if ($tier) {
+                                            $set('member_category', $tier->option_label);
+                                        }
+                                    })
                                     ->required(),
 
                                 TextInput::make('number_of_employees')
                                     ->label('Number of employees')
                                     ->numeric()
-                                    ->minValue(1)
+                                    ->minValue(0)
                                     ->default(1)
                                     ->suffix('staff')
+                                    ->helperText('Enter 0 for individual / freelancer / student (Tier 0).')
                                     ->required()
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(function (Set $set, $state): void {
+                                    ->afterStateUpdated(function (Set $set, Get $get, $state): void {
+                                        $class = MembershipTier::classForMemberType($get('member_type'));
+                                        if ($class && $class !== MembershipTier::CLASS_CHAMBER) {
+                                            return;
+                                        }
                                         $tier = MembershipTier::forEmployeeCount(is_numeric($state) ? (int) $state : null);
                                         if ($tier) {
+                                            $set('member_type', $tier->class_label);
                                             $set('member_category', $tier->option_label);
                                         }
                                     }),
 
                                 Radio::make('member_category')
-                                    ->label('Membership category')
-                                    ->helperText('Suggested from your employee count. You can change it.')
-                                    ->options(fn (): array => self::tiers()->mapWithKeys(fn (MembershipTier $tier) => [
-                                        $tier->option_label => $tier->name,
-                                    ])->all())
-                                    ->descriptions(fn (): array => self::tiers()->mapWithKeys(fn (MembershipTier $tier) => [
-                                        $tier->option_label => trim(($tier->employee_band ? $tier->employee_band . ' · ' : '') . 'ZMW ' . number_format((float) $tier->annual_fee) . ' per year'),
-                                    ])->all())
+                                    ->label('Membership tier / category')
+                                    ->helperText('Filtered by membership type and suggested from your employee count.')
+                                    ->options(function (Get $get): array {
+                                        $class = MembershipTier::classForMemberType($get('member_type'));
+                                        $tiers = $class
+                                            ? self::tiers()->where('class', $class)
+                                            : self::tiers();
+                                        if ($tiers->isEmpty()) {
+                                            $tiers = self::tiers();
+                                        }
+
+                                        return $tiers->mapWithKeys(fn (MembershipTier $tier) => [
+                                            $tier->option_label => $tier->name,
+                                        ])->all();
+                                    })
+                                    ->descriptions(function (Get $get): array {
+                                        $class = MembershipTier::classForMemberType($get('member_type'));
+                                        $tiers = $class
+                                            ? self::tiers()->where('class', $class)
+                                            : self::tiers();
+                                        if ($tiers->isEmpty()) {
+                                            $tiers = self::tiers();
+                                        }
+
+                                        return $tiers->mapWithKeys(fn (MembershipTier $tier) => [
+                                            $tier->option_label => trim(($tier->employee_band ? $tier->employee_band . ' · ' : '') . 'ZMW ' . number_format((float) $tier->annual_fee) . ' per year'),
+                                        ])->all();
+                                    })
                                     ->columns(2)
                                     ->gridDirection('row')
                                     ->live()
+                                    ->afterStateUpdated(function (Set $set, ?string $state): void {
+                                        $tier = MembershipTier::resolve($state);
+                                        if ($tier) {
+                                            $set('member_type', $tier->class_label);
+                                        }
+                                    })
                                     ->required()
                                     ->columnSpanFull(),
 
@@ -308,8 +360,8 @@ class AddBusinessAction
                         'user_id' => $userId,
                         'company_name' => $data['company_name'],
                         'industry_sector' => $data['industry_sector'],
-                        'member_type' => $data['member_type'],
-                        'member_category' => $data['member_category'],
+                        'member_type' => $tier?->class_label ?? $data['member_type'],
+                        'member_category' => $tier?->option_label ?? $data['member_category'],
                         'business_activities' => $data['business_activities'] ?? [],
                         'short_description' => $data['short_description'],
                         'logo_url' => ! empty($data['logo']) ? \App\Support\PublicFile::url($data['logo']) : null,

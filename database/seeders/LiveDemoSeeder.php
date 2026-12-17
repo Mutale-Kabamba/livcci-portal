@@ -69,7 +69,7 @@ class LiveDemoSeeder extends Seeder
             ['name' => 'Sample Member', 'password' => Hash::make(Str::random(40)), 'role' => 'member'],
         );
 
-        $tier = MembershipTier::where('code', 'chamber-a')->first();
+        $tier = MembershipTier::where('code', 'tier-1')->first();
 
         $samples = [
             'Tourism & Hospitality' => ['Victoria Falls River Lodge', 'Lodges & Hotels', 'Riverside lodge offering accommodation, sunset cruises and guided tours of the Victoria Falls.', 'Mosi-oa-Tunya Road, Livingstone'],
@@ -98,7 +98,7 @@ class LiveDemoSeeder extends Seeder
                 'industry_sector' => $sector,
                 'business_activities' => $activities,
                 'member_type' => 'Business',
-                'member_category' => 'chamber-a',
+                'member_category' => 'tier-1',
                 'membership_tier_id' => $tier?->id,
                 'membership_class' => $tier?->class ?? MembershipTier::CLASS_CHAMBER,
                 'membership_type' => 'Ordinary',

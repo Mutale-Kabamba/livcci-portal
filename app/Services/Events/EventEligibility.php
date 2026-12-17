@@ -35,6 +35,18 @@ class EventEligibility
             return $reason;
         }
 
+        $typeTiers = array_values(array_filter(array_map('intval', (array) $type->eligible_tier_ids)));
+        if ($type->audience_restriction === EventTicketType::RESTRICT_TIERS || $typeTiers !== []) {
+            if ($reason = $this->memberReason($user, $business)) {
+                return $reason;
+            }
+            if ($typeTiers !== [] && ! in_array((int) $business->membership_tier_id, $typeTiers, true)) {
+                return "The {$type->name} ticket is only available to eligible membership tiers.";
+            }
+
+            return null;
+        }
+
         return match ($type->audience_restriction) {
             EventTicketType::RESTRICT_MEMBERS => $this->memberReason($user, $business),
             EventTicketType::RESTRICT_SELECTED => $this->selectedReason($event, $user, $business),
@@ -46,7 +58,7 @@ class EventEligibility
     public function needsBusiness(ChamberEvent $event, ?EventTicketType $type = null): bool
     {
         return $event->audience !== ChamberEvent::AUDIENCE_PUBLIC
-            || ($type !== null && $type->audience_restriction !== null);
+            || ($type !== null && ($type->audience_restriction !== null || ! empty($type->eligible_tier_ids)));
     }
 
     /** The user's businesses that could book for this event (for the "booking for" picker). */

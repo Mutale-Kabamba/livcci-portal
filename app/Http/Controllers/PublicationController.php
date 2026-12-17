@@ -23,6 +23,7 @@ class PublicationController extends Controller
             ->orderByDesc('document_date')
             ->orderByDesc('id')
             ->get()
+            ->filter(fn (PortalDocument $d) => empty(array_filter((array) $d->eligible_tier_ids)))
             ->map(function (PortalDocument $d) use ($disk) {
                 $path = (string) $d->file_path;
                 $exists = $path !== '' && ! str_starts_with($path, 'http') && $disk->exists($path);

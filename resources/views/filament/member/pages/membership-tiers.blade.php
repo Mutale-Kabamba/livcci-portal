@@ -15,6 +15,19 @@
                         <p style="margin-top: 0.2rem; font-size: 0.75rem; font-weight: 600; color: #94a3b8;">
                             {{ $tier['class_label'] }}@if ($tier['employee_band']) · {{ $tier['employee_band'] }}@endif
                         </p>
+                        @if (! empty($tier['max_event_delegates']) || array_key_exists('max_active_opportunities', $tier))
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem;">
+                                @if (! empty($tier['max_event_delegates']))
+                                    <x-filament::badge color="gray">{{ $tier['max_event_delegates'] }} {{ $tier['max_event_delegates'] === 1 ? 'delegate' : 'delegates' }}/event</x-filament::badge>
+                                @endif
+                                <x-filament::badge color="gray">
+                                    {{ $tier['max_active_opportunities'] === null ? 'Unlimited' : $tier['max_active_opportunities'] }} opportunities
+                                </x-filament::badge>
+                                @if (($tier['directory_placement'] ?? 'standard') !== 'standard')
+                                    <x-filament::badge color="success">{{ ucfirst($tier['directory_placement']) }} directory</x-filament::badge>
+                                @endif
+                            </div>
+                        @endif
                         <ul style="margin-top: 0.6rem; font-size: 0.78rem; color: #64748b; line-height: 1.55; list-style: none; padding: 0;">
                             @foreach ($tier['benefits'] as $benefit)
                                 <li>✓ {{ $benefit }}</li>

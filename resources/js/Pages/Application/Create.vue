@@ -201,9 +201,9 @@
               <input
                 v-model.number="form.number_of_employees"
                 type="number"
-                min="1"
+                min="0"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                placeholder="Enter number of employees"
+                placeholder="Enter number of employees (0 for solo / individual)"
                 @blur="clearError('number_of_employees')"
               />
               <p v-if="errors.number_of_employees" class="text-[#DC2626] text-sm mt-1">{{ errors.number_of_employees }}</p>
@@ -229,10 +229,7 @@
                 @change="clearError('member_type')"
               >
                 <option value="">Select membership type</option>
-                <option>Corporate</option>
-                <option>Ordinary</option>
-                <option>Associate</option>
-                <option>Cooperative</option>
+                <option v-for="(label, key) in membershipTypeOptions" :key="key" :value="label">{{ label }}</option>
               </select>
               <p v-if="errors.member_type" class="text-[#DC2626] text-sm mt-1">{{ errors.member_type }}</p>
             </div>
@@ -372,13 +369,13 @@
 
           <div class="bg-blue-50 border border-blue-200 rounded p-4 mb-6">
             <p class="text-blue-800 text-sm">
-              Your membership category is automatically suggested based on employee count, but you can select a different category if needed.
+              Your membership tier is linked to your <strong>Membership Type</strong> and automatically suggested from your employee count for Chamber Members.
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label
-              v-for="tier in chamberTiers"
+              v-for="tier in availableTiers"
               :key="tier.id"
               class="flex items-center p-4 border rounded cursor-pointer hover:bg-gray-50"
               :class="{ 'border-[#1876C3] bg-blue-50': form.member_category === tier.label }"
@@ -508,12 +505,19 @@ import DocumentUpload from '@/Components/Application/DocumentUpload.vue'
 
 const props = defineProps({
   tiers: { type: Array, default: () => [] },
+  membershipTypes: { type: Object, default: () => ({ chamber: 'Chamber Member', associate_affiliate: 'Institutional Affiliate' }) },
   registrationFee: { type: Number, default: 0 },
   requirements: { type: Object, required: true },
   sectors: { type: Array, default: () => [] },
 })
 
+const membershipTypeOptions = computed(() => props.membershipTypes)
 const chamberTiers = computed(() => props.tiers.filter((t) => t.class === 'chamber'))
+const availableTiers = computed(() => {
+  if (!form.member_type) return props.tiers
+  const filtered = props.tiers.filter((t) => t.class_label === form.member_type)
+  return filtered.length ? filtered : props.tiers
+})
 const isSecondHalfOfYear = new Date().getMonth() >= 6
 const formatFee = (value) => Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })
 
@@ -622,16 +626,53 @@ watch(
   }
 )
 
-// Auto-suggest member category based on employee count
+const suggestChamberTier = (count) => {
+  if (count === '' || count === null || count === undefined) return null
+  const n = parseInt(count, 10)
+  if (Number.isNaN(n) || n < 0) return null
+  return chamberTiers.value.find((t) =>
+    (t.min_employees === null || n >= t.min_employees) && (t.max_employees === null || n <= t.max_employees)
+  ) || null
+}
+
+// Keep Membership Type and Membership Tier harmonised
+watch(
+  () => form.member_type,
+  (typeLabel) => {
+    if (!typeLabel) return
+    const matching = props.tiers.filter((t) => t.class_label === typeLabel)
+    if (!matching.length) return
+    if (matching.some((t) => t.label === form.member_category)) return
+    if (matching.length === 1) {
+      form.member_category = matching[0].label
+      return
+    }
+    const byEmployees = suggestChamberTier(form.number_of_employees)
+    form.member_category = byEmployees ? byEmployees.label : matching[0].label
+  }
+)
+
+// Auto-suggest member tier based on employee count (supports 0 for Tier 0)
 watch(
   () => form.number_of_employees,
   (count) => {
-    const n = parseInt(count)
-    if (!n || n < 1) return
-    const match = chamberTiers.value.find((t) =>
-      (t.min_employees === null || n >= t.min_employees) && (t.max_employees === null || n <= t.max_employees)
-    )
-    if (match) form.member_category = match.label
+    if (form.member_type && form.member_type !== membershipTypeOptions.value.chamber) return
+    const match = suggestChamberTier(count)
+    if (match) {
+      form.member_type = match.class_label
+      form.member_category = match.label
+    }
+  }
+)
+
+// Keep Membership Type synced when a tier radio card is picked directly
+watch(
+  () => form.member_category,
+  (categoryLabel) => {
+    const tier = props.tiers.find((t) => t.label === categoryLabel)
+    if (tier && form.member_type !== tier.class_label) {
+      form.member_type = tier.class_label
+    }
   }
 )
 
@@ -706,7 +747,9 @@ const validateClient = () => {
   need('contact_email', 'Business email is required.')
   need('phone', 'Business telephone is required.')
   need('industry_sector', 'Please select a business sector.')
-  need('number_of_employees', 'Number of employees is required.')
+  if (form.number_of_employees === '' || form.number_of_employees === null || form.number_of_employees < 0) {
+    e.number_of_employees = 'Number of employees is required.'
+  }
   need('turnover_bracket', 'Please select a turnover bracket.')
   need('member_type', 'Please select a membership type.')
   need('member_category', 'Please select a membership category.')

@@ -83,7 +83,7 @@ class EventCheckoutService
                     $this->fail($left === 0 ? "{$type->name} tickets are sold out." : "Only {$left} {$type->name} ticket(s) left.", "lines.$i.ticket_type_id");
                 }
 
-                if ($type->audience_restriction !== null || $event->audience !== ChamberEvent::AUDIENCE_PUBLIC) {
+                if ($type->audience_restriction !== null || ! empty($type->eligible_tier_ids) || $event->audience !== ChamberEvent::AUDIENCE_PUBLIC) {
                     $restrictedSeats += count($attendees);
                 }
 
@@ -166,15 +166,22 @@ class EventCheckoutService
         return $order->fresh(['tickets', 'event']);
     }
 
-    /** Member pricing is per business: seats on member / selected tickets are capped per business. */
+    /** Member pricing & delegation capacity are per business: seats on member / restricted tickets are capped. */
     private function checkBusinessLimit(ChamberEvent $event, ?BusinessProfile $business, int $newSeats): void
     {
-        if (! $business || ! $event->per_business_limit || $newSeats === 0) {
+        if (! $business || $newSeats === 0) {
+            return;
+        }
+
+        $limit = $business->eventDelegateLimit($event);
+        if (! $limit) {
             return;
         }
 
         $restrictedTypeIds = $event->audience === ChamberEvent::AUDIENCE_PUBLIC
-            ? $event->ticketTypes()->whereNotNull('audience_restriction')->pluck('id')
+            ? $event->ticketTypes()
+                ->where(fn ($q) => $q->whereNotNull('audience_restriction')->orWhereNotNull('eligible_tier_ids'))
+                ->pluck('id')
             : $event->ticketTypes()->pluck('id');
 
         $already = EventTicket::query()
@@ -184,11 +191,13 @@ class EventCheckoutService
             ->whereHas('order', fn ($q) => $q->where('business_profile_id', $business->id))
             ->count();
 
-        $limit = $event->per_business_limit;
         if ($already + $newSeats > $limit) {
             $left = max(0, $limit - $already);
+            $source = $event->per_business_limit !== null
+                ? "Each member business can book {$limit} member seat(s)"
+                : ($business->membershipTier?->name ?? 'Your membership tier') . " allows up to {$limit} delegate seat(s) per event";
             $this->fail(
-                "Each member business can book {$limit} member seat(s); {$business->company_name} has {$left} left."
+                "{$source}; {$business->company_name} has {$left} left."
                 . ($event->audience === ChamberEvent::AUDIENCE_PUBLIC ? ' Choose a standard ticket for extra people.' : ''),
                 'lines'
             );

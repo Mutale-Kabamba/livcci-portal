@@ -10,20 +10,23 @@ class EventTicketType extends Model
 {
     public const RESTRICT_MEMBERS = 'members';
     public const RESTRICT_SELECTED = 'selected';
+    public const RESTRICT_TIERS = 'tiers';
 
     public const RESTRICTIONS = [
         self::RESTRICT_MEMBERS => 'Member businesses only',
         self::RESTRICT_SELECTED => 'Selected members only (event rules)',
+        self::RESTRICT_TIERS => 'Selected membership tiers only',
     ];
 
     protected $fillable = [
         'chamber_event_id', 'name', 'description', 'price', 'quantity', 'audience_restriction',
-        'sales_start_at', 'sales_end_at', 'sort',
+        'eligible_tier_ids', 'sales_start_at', 'sales_end_at', 'sort',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'quantity' => 'integer',
+        'eligible_tier_ids' => 'array',
         'sales_start_at' => 'datetime',
         'sales_end_at' => 'datetime',
     ];

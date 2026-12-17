@@ -44,7 +44,9 @@ class DirectoryMemberResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with('membershipTier')
             ->where('status', 'approved')
+            ->orderByRaw("COALESCE((SELECT CASE directory_placement WHEN 'anchor' THEN 1 WHEN 'featured' THEN 2 WHEN 'partner' THEN 3 ELSE 4 END FROM membership_tiers WHERE membership_tiers.id = business_profiles.membership_tier_id), 4)")
             ->orderBy('company_name');
     }
 
@@ -58,7 +60,7 @@ class DirectoryMemberResource extends Resource
         return $schema->components([
             TextEntry::make('company_name')->label('Company Name'),
             TextEntry::make('industry_sector')->label('Sector')->badge(),
-            TextEntry::make('member_type')->label('Membership Tier')->badge()->color('info'),
+            TextEntry::make('membershipTier.name')->label('Membership Tier')->placeholder(fn (BusinessProfile $record) => $record->member_type)->badge()->color('info'),
             TextEntry::make('contact_email')->label('Email'),
             TextEntry::make('phone')->label('Phone'),
             TextEntry::make('website_url')->label('Website'),
@@ -92,6 +94,21 @@ class DirectoryMemberResource extends Resource
                                 ->searchable()
                                 ->color('gray')
                                 ->size('xs'),
+                            TextColumn::make('membershipTier.directory_placement')
+                                ->badge()
+                                ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                                    'anchor' => 'Anchor Member',
+                                    'featured' => 'Featured Member',
+                                    'partner' => 'Institutional Partner',
+                                    default => null,
+                                })
+                                ->color(fn (?string $state): string => match ($state) {
+                                    'anchor' => 'warning',
+                                    'featured' => 'info',
+                                    'partner' => 'success',
+                                    default => 'gray',
+                                })
+                                ->visible(fn (?BusinessProfile $record): bool => in_array($record?->directoryPlacement(), ['anchor', 'featured', 'partner'], true)),
                         ])->space(1),
                     ]),
                     TextColumn::make('short_description')

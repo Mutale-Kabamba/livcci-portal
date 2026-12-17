@@ -182,17 +182,30 @@
                                         {{ ($doc->document_date ?? $doc->created_at)?->format('d M Y') ?: '—' }}
                                     </td>
                                     <td style="text-align: right;">
-                                        <a
-                                            href="{{ \App\Support\PublicFile::url($doc->file_path) }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="liv-icon-download-btn"
-                                        >
-                                            <svg style="width: 0.9rem; height: 0.9rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                                            </svg>
-                                            Download
-                                        </a>
+                                        @if ($this->canAccessChamberDocument($doc))
+                                            <a
+                                                href="{{ \App\Support\PublicFile::url($doc->file_path) }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="liv-icon-download-btn"
+                                            >
+                                                <svg style="width: 0.9rem; height: 0.9rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                                </svg>
+                                                Download
+                                            </a>
+                                        @else
+                                            @php $requiredTiers = $doc->requiredTierNames(); @endphp
+                                            <span
+                                                title="Available to: {{ implode(', ', $requiredTiers) }}"
+                                                style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.65rem; border-radius: 0.5rem; font-size: 0.72rem; font-weight: 600; background: rgba(100, 116, 139, 0.12); color: #64748b;"
+                                            >
+                                                <svg style="width: 0.85rem; height: 0.85rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                                </svg>
+                                                {{ $requiredTiers ? $requiredTiers[0] . (count($requiredTiers) > 1 ? '+' : '') : 'Tier Restricted' }}
+                                            </span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach

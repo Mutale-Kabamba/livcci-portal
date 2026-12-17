@@ -43,6 +43,7 @@ class ApplicationController extends Controller
 
         return Inertia::render('Application/Create', [
             'tiers' => $chamber->applicationTiers(),
+            'membershipTypes' => MembershipTier::applicationClasses(),
             'registrationFee' => $chamber->registrationFee(),
             'requirements' => ApplicationRequirements::forFrontend(),
             'sectors' => array_keys(config('industries.sectors', [])),
@@ -116,6 +117,7 @@ class ApplicationController extends Controller
                 $validated['membership_class'] = $tier?->class ?? MembershipTier::CLASS_CHAMBER;
                 $validated['standing'] = BusinessProfile::STANDING_PENDING;
                 if ($tier) {
+                    $validated['member_type'] = $tier->class_label;
                     $validated['member_category'] = $tier->option_label;
                 }
                 $validated['total_paid'] = 0;

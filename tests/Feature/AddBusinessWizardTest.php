@@ -39,7 +39,7 @@ class AddBusinessWizardTest extends TestCase
     private function validDetails(array $overrides = []): array
     {
         return array_merge([
-            'company_name' => 'Test Co', 'industry_sector' => 'Trade & Commerce', 'member_type' => 'Corporate',
+            'company_name' => 'Test Co', 'industry_sector' => 'Trade & Commerce', 'member_type' => 'Chamber Member',
             'short_description' => 'We trade.', 'contact_email' => 'a@b.co', 'phone' => '0970000000',
             'address' => 'Mosi-oa-Tunya Rd', 'owner_director_name' => 'Jane', 'owner_director_phone' => '0970000001',
             'tpin' => '1234567890', 'contact_role' => 'Owner',

@@ -364,7 +364,7 @@ class EventController extends Controller
                 'price_label' => $t->priceLabel(),
                 'left' => $t->left(),
                 'on_sale' => $t->onSale(),
-                'restricted' => $t->audience_restriction !== null,
+                'restricted' => $t->audience_restriction !== null || ! empty($t->eligible_tier_ids),
             ])->values(),
             'locks' => $locks,
             'needs_login' => ! $user && $e->audience !== ChamberEvent::AUDIENCE_PUBLIC,

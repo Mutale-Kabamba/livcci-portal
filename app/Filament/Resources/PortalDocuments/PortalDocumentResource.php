@@ -6,6 +6,7 @@ use App\Filament\Resources\PortalDocuments\Pages\CreatePortalDocument;
 use App\Filament\Resources\PortalDocuments\Pages\EditPortalDocument;
 use App\Filament\Resources\PortalDocuments\Pages\ListPortalDocuments;
 use App\Models\BusinessProfile;
+use App\Models\MembershipTier;
 use App\Models\PortalDocument;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -114,6 +115,14 @@ class PortalDocumentResource extends Resource
                 ->helperText('Lists this document on the public Publications page, where anyone can download it. Switch off for minutes or anything members-only.')
                 ->default(true)
                 ->visible(fn (Get $get): bool => $get('scope') === 'chamber'),
+
+            Select::make('eligible_tier_ids')
+                ->label('Restrict to membership tiers')
+                ->multiple()
+                ->options(fn () => MembershipTier::active()->pluck('name', 'id')->all())
+                ->helperText('Leave empty for all members. Tier-restricted documents are hidden from the public Publications page.')
+                ->visible(fn (Get $get): bool => $get('scope') === 'chamber')
+                ->columnSpanFull(),
         ]);
     }
 

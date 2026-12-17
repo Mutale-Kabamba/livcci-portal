@@ -3,6 +3,11 @@
         @foreach ($groups as $group)
             <x-filament::section>
                 <x-slot name="heading">{{ $group['title'] }}</x-slot>
+                @if (empty($group['members']))
+                    <p style="font-size: 0.85rem; color: #64748b; font-style: italic; margin: 0;">
+                        {{ $group['empty_message'] ?? 'Awaiting appointment' }}
+                    </p>
+                @else
                 <div class="liv-grid-3">
                     @foreach ($group['members'] as $member)
                         @php
@@ -24,6 +29,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
             </x-filament::section>
         @endforeach
 
