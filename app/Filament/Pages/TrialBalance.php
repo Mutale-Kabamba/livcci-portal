@@ -6,7 +6,9 @@ use App\Filament\Resources\JournalEntries\JournalEntryResource;
 use App\Models\Account;
 use App\Models\FinancialYear;
 use App\Services\Finance\TrialBalanceService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
@@ -62,5 +64,32 @@ class TrialBalance extends Page
     public function ledgerUrl(Account $account): string
     {
         return JournalEntryResource::getUrl('index', ['filters' => ['account' => ['value' => $account->id]]]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('pdf')->label('PDF')->icon(Heroicon::OutlinedPrinter)->color('gray')
+                ->action(function () {
+                    $report = $this->getReport();
+                    $pdf = Pdf::loadView('pdfs.trial-balance', ['report' => $report, 'fy' => $this->getFinancialYear()])->setPaper('a4');
+
+                    return response()->streamDownload(fn () => print($pdf->output()), 'trial-balance-' . $report['as_at']->format('Y-m-d') . '.pdf');
+                }),
+            Action::make('csv')->label('CSV')->icon(Heroicon::OutlinedTableCells)->color('gray')
+                ->action(function () {
+                    $report = $this->getReport();
+
+                    return response()->streamDownload(function () use ($report) {
+                        $out = fopen('php://output', 'w');
+                        fputcsv($out, ['Code', 'Account', 'Type', 'Debit', 'Credit']);
+                        foreach ($report['rows'] as $row) {
+                            fputcsv($out, [$row['account']?->code, $row['account']?->name ?? $row['label'], $row['type'], $row['debit'] ?: '', $row['credit'] ?: '']);
+                        }
+                        fputcsv($out, ['', 'Total', '', $report['debit'], $report['credit']]);
+                        fclose($out);
+                    }, 'trial-balance-' . $report['as_at']->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
+                }),
+        ];
     }
 }
