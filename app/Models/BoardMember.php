@@ -25,7 +25,7 @@ class BoardMember extends Model
 
     protected $fillable = [
         'name', 'position', 'portfolio', 'bio', 'gender', 'contact', 'photo_url',
-        'term_start', 'term_end', 'user_id', 'sort', 'is_active',
+        'term_start', 'term_end', 'user_id', 'sort', 'is_active', 'is_bank_signatory',
     ];
 
     protected function casts(): array
@@ -35,6 +35,7 @@ class BoardMember extends Model
             'term_end' => 'date',
             'contact' => 'array',
             'is_active' => 'boolean',
+            'is_bank_signatory' => 'boolean',
         ];
     }
 

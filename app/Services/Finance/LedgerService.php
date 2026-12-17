@@ -170,7 +170,7 @@ class LedgerService
             ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
             ->where('journal_lines.account_id', $account->id)
             ->whereIn('journal_entries.status', [JournalEntry::POSTED, JournalEntry::REVERSED])
-            ->when($to, fn ($q) => $q->where('journal_entries.entry_date', '<=', $to->toDateString()))
+            ->when($to, fn ($q) => $q->where('journal_entries.entry_date', '<', $to->copy()->addDay()->toDateString()))
             ->when($from, fn ($q) => $q->where('journal_entries.entry_date', '>=', $from->toDateString()))
             ->when($businessProfileId, fn ($q) => $q->where('journal_lines.business_profile_id', $businessProfileId))
             ->selectRaw('COALESCE(SUM(journal_lines.debit), 0) as dr, COALESCE(SUM(journal_lines.credit), 0) as cr')

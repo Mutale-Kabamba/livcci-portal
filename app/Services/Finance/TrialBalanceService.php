@@ -30,7 +30,7 @@ class TrialBalanceService
             ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->tap($posted)
-            ->where('journal_entries.entry_date', '<=', $asAt->toDateString())
+            ->where('journal_entries.entry_date', '<', $asAt->copy()->addDay()->toDateString())
             ->where(fn ($q) => $q->whereIn('accounts.type', ['asset', 'liability', 'equity'])
                 ->orWhere('journal_entries.entry_date', '>=', $from->toDateString()))
             ->groupBy('journal_lines.account_id')
