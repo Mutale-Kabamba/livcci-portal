@@ -79,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage_finance', function (User $user): bool {
-            return $user->isSuperAdmin() || $user->hasAnyRole(['finance', 'finance_officer']);
+            return $user->isSuperAdmin() || $user->hasAnyRole(User::FINANCE_ROLES);
         });
 
         Gate::define('manage_content', function (User $user): bool {
@@ -91,7 +91,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('view_reports', function (User $user): bool {
-            return $user->isSuperAdmin() || $user->hasAnyRole(['finance', 'finance_officer']);
+            return $user->isSuperAdmin() || $user->hasAnyRole(User::FINANCE_ROLES);
         });
 
         Gate::define('manage_accounts', function (User $user): bool {
@@ -99,6 +99,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->defineEventGates();
+        $this->registerLedgerPostings();
 
         Event::listen(
             PaymentThresholdReached::class,
@@ -148,6 +149,42 @@ class AppServiceProvider extends ServiceProvider
      * Events: the global "Events manager" role (and super admins) run every event; anyone else works only
      * on the events they are assigned to, as event manager, front desk (payments + check-in) or check-in.
      */
+    /**
+     * Books of account: post to the ledger whenever money is billed or received anywhere in the portal.
+     * Runs after the surrounding transaction commits, so a ledger problem never undoes a payment;
+     * anything that fails is logged and picked up by `php artisan finance:backfill`.
+     */
+    private function registerLedgerPostings(): void
+    {
+        $post = function (\Illuminate\Database\Eloquent\Model $source, string $event, string $method): void {
+            \Illuminate\Support\Facades\DB::afterCommit(function () use ($source, $event, $method) {
+                $postings = app(\App\Services\Finance\AutoPostingService::class);
+                $postings->safely(fn () => $postings->{$method}($source->fresh() ?? $source), $source, $event);
+            });
+        };
+
+        \App\Models\Invoice::created(fn ($invoice) => $post($invoice, 'issued', 'postInvoice'));
+
+        \App\Models\BusinessPayment::saved(function ($payment) use ($post) {
+            if ($payment->status === 'verified' && ($payment->wasRecentlyCreated || $payment->wasChanged('status'))) {
+                $post($payment, 'received', 'postPayment');
+            }
+        });
+
+        \App\Models\EventOrder::saved(function ($order) use ($post) {
+            if (! $order->wasRecentlyCreated && ! $order->wasChanged('status')) {
+                return;
+            }
+            if ($order->status === \App\Models\EventOrder::STATUS_PAID) {
+                $post($order, 'paid', 'postEventOrderPaid');
+            } elseif ($order->status === \App\Models\EventOrder::STATUS_REFUNDED) {
+                $post($order, 'refunded', 'postEventOrderRefund');
+            }
+        });
+
+        \App\Models\EventPrintCharge::created(fn ($charge) => $post($charge, 'received', 'postPrintCharge'));
+    }
+
     private function defineEventGates(): void
     {
         $staffRole = function (User $user, \App\Models\ChamberEvent $event): ?string {
@@ -161,7 +198,7 @@ class AppServiceProvider extends ServiceProvider
             || ($user->is_admin && $staffRole($user, $event) === \App\Models\EventStaff::MANAGER));
 
         Gate::define('take_event_payments', fn (User $user, \App\Models\ChamberEvent $event): bool => Gate::forUser($user)->allows('manage_event', $event)
-            || ($user->is_admin && $user->hasAnyRole(['finance', 'finance_officer']))
+            || ($user->is_admin && $user->hasAnyRole(User::FINANCE_ROLES))
             || ($user->is_admin && $staffRole($user, $event) === \App\Models\EventStaff::FRONT_DESK));
 
         Gate::define('check_in_event', fn (User $user, \App\Models\ChamberEvent $event): bool => Gate::forUser($user)->allows('take_event_payments', $event)

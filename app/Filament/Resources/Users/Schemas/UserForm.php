@@ -15,7 +15,7 @@ class UserForm
     /** Roles recognised by the gates in AppServiceProvider. */
     public const ROLES = [
         'super_admin' => 'Super Admin',
-        'finance_officer' => 'Finance Officer',
+        'treasurer' => 'Treasurer',
         'media_officer' => 'Media & Communication',
         'secretariat' => 'Secretariat',
         'events_manager' => 'Events Manager',

@@ -23,7 +23,7 @@ class RoleSwitchTest extends TestCase
     {
         $user = $this->tester();
 
-        $this->actingAs($user)->post('/switch-role', ['role' => 'finance'])->assertRedirect('/admin');
+        $this->actingAs($user)->post('/switch-role', ['role' => 'treasurer'])->assertRedirect('/admin');
         $user->refresh();
         $this->assertTrue($user->is_admin);
         $this->assertTrue(Gate::forUser($user)->allows('manage_finance'));
@@ -56,9 +56,9 @@ class RoleSwitchTest extends TestCase
         $this->assertFalse($member->refresh()->is_admin);
         $this->actingAs($member)->get('/dashboard')->assertOk()->assertDontSee('liv-role-switch', false);
 
-        $admin = User::factory()->create(['email_verified_at' => now(), 'is_admin' => true, 'role' => 'finance']);
+        $admin = User::factory()->create(['email_verified_at' => now(), 'is_admin' => true, 'role' => 'treasurer']);
         $this->actingAs($admin)->post('/switch-role', ['role' => 'super_admin'])->assertForbidden();
-        $this->assertSame('finance', $admin->refresh()->role);
+        $this->assertSame('treasurer', $admin->refresh()->role);
     }
 
     public function test_switch_flag_cannot_be_mass_assigned(): void

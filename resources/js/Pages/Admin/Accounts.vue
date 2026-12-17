@@ -14,7 +14,7 @@ const roleForm = useForm({
 
 const roleOptions = [
     { label: 'Super Admin', value: 'super_admin' },
-    { label: 'Finance', value: 'finance' },
+    { label: 'Treasurer', value: 'treasurer' },
     { label: 'Media', value: 'media' },
     { label: 'Secretariat', value: 'secretariat' },
 ];

@@ -61,11 +61,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public const SWITCHABLE_ROLES = [
         'super_admin' => 'Super admin',
         'secretariat' => 'Secretariat',
-        'finance' => 'Finance officer',
+        'treasurer' => 'Treasurer',
         'media' => 'Media & communications',
         'events' => 'Events manager',
         'member' => 'Member',
     ];
+
+    /** Roles with full finance rights. The Treasurer replaced the Finance officer; the old names still work. */
+    public const FINANCE_ROLES = ['treasurer', 'finance', 'finance_officer'];
 
     public function currentSwitchRole(): string
     {

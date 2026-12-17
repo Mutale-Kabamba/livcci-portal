@@ -40,7 +40,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'is_admin' => 'required|boolean',
-            'role' => 'nullable|in:super_admin,finance,finance_officer,media,media_officer,media_communication,secretariat',
+            'role' => 'nullable|in:super_admin,treasurer,finance,finance_officer,media,media_officer,media_communication,secretariat',
         ]);
 
         if ((int) $user->id === (int) auth()->id() && !$validated['is_admin']) {

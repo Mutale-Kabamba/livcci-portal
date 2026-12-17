@@ -27,7 +27,7 @@ class UsersTable
                     ->formatStateUsing(fn (?string $state): string => \App\Filament\Resources\Users\Schemas\UserForm::ROLES[$state] ?? ($state ? ucwords(str_replace('_', ' ', $state)) : 'Member'))
                     ->color(fn (?string $state): string => match ($state) {
                         'super_admin' => 'danger',
-                        'finance', 'finance_officer' => 'success',
+                        'treasurer', 'finance', 'finance_officer' => 'success',
                         'media', 'media_officer', 'media_communication' => 'info',
                         'secretariat' => 'warning',
                         'events', 'events_manager', 'event_staff' => 'primary',

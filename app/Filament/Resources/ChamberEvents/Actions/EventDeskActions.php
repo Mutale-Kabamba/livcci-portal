@@ -229,7 +229,7 @@ class EventDeskActions
     {
         $user = auth()->user();
 
-        return Gate::allows('manage_event', $event) || ($user?->is_admin && $user->hasAnyRole(['finance', 'finance_officer']));
+        return Gate::allows('manage_event', $event) || ($user?->is_admin && $user->hasAnyRole(\App\Models\User::FINANCE_ROLES));
     }
 
     // ── Ticket actions ───────────────────────────────────────
