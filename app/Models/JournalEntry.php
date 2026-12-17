@@ -140,6 +140,9 @@ class JournalEntry extends Model
             $source instanceof EventOrder => 'Event order ' . $source->reference,
             $source instanceof EventPrintCharge => 'Ticket print fee #' . $source->id,
             $source instanceof PaymentVoucher => 'Payment voucher ' . $source->number,
+            $source instanceof SalesInvoice => 'Sales invoice ' . $source->number,
+            $source instanceof SalesReceipt => 'Receipt ' . $source->number,
+            $source instanceof Grant => 'Grant: ' . $source->title,
             $source instanceof BankStatementLine => 'Bank statement line of ' . $source->transaction_date?->format('d M Y'),
             default => null,
         };
