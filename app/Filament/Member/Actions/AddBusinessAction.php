@@ -37,8 +37,9 @@ class AddBusinessAction
         return Action::make($name)
             ->label($label ?? function (): string {
                 $count = BusinessProfile::where('user_id', auth()->id())->count();
+                $limit = BusinessProfile::profileLimitFor(auth()->id());
 
-                return "Add Business ({$count}/4)";
+                return "Add Business ({$count}/{$limit})";
             })
             ->icon(Heroicon::OutlinedPlus)
             ->color('gray')
@@ -47,7 +48,7 @@ class AddBusinessAction
             ->modalIcon(Heroicon::OutlinedBuildingOffice2)
             ->modalWidth('4xl')
             ->modalSubmitActionLabel('Submit Business Profile')
-            ->visible(fn (): bool => BusinessProfile::where('user_id', auth()->id())->count() < 4)
+            ->visible(fn (): bool => BusinessProfile::canAddProfile(auth()->id()))
             ->steps([
                 Step::make('Business')
                     ->description('Company & membership')
@@ -336,9 +337,10 @@ class AddBusinessAction
             ->action(function (array $data): void {
                 $userId = auth()->id();
 
-                if (BusinessProfile::where('user_id', $userId)->count() >= 4) {
+                if (! BusinessProfile::canAddProfile($userId)) {
+                    $limit = BusinessProfile::profileLimitFor($userId);
                     Notification::make()
-                        ->title('Maximum of 4 business profiles reached.')
+                        ->title("Your membership tier allows {$limit} business " . str('profile')->plural($limit) . '.')
                         ->danger()
                         ->send();
 

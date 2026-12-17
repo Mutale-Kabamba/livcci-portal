@@ -92,6 +92,14 @@ class MembershipTierResource extends Resource
                         ->numeric()
                         ->minValue(0)
                         ->helperText('Leave empty for unlimited; 0 disables posting.'),
+                    TextInput::make('max_business_profiles')
+                        ->label('Max business profiles per account')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->default(1)
+                        ->required()
+                        ->helperText('How many businesses a member on this tier may list under one login.'),
                     Select::make('directory_placement')
                         ->label('Directory placement')
                         ->options(MembershipTier::DIRECTORY_PLACEMENTS)
@@ -117,6 +125,9 @@ class MembershipTierResource extends Resource
                     ->formatStateUsing(fn (string $state) => MembershipTier::CLASSES[$state] ?? $state),
                 TextColumn::make('employee_band'),
                 TextColumn::make('annual_fee')->money('ZMW')->sortable(),
+                TextColumn::make('max_business_profiles')
+                    ->label('Businesses')
+                    ->alignCenter(),
                 TextColumn::make('max_event_delegates')
                     ->label('Delegates')
                     ->placeholder('-')

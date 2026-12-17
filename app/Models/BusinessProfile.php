@@ -672,6 +672,26 @@ class BusinessProfile extends Model
         return $tierLimit !== null ? (int) $tierLimit : null;
     }
 
+    /**
+     * How many business profiles a member account may list: the highest allowance among the tiers
+     * of the businesses it already has (Tier 0: 1, Tier 1: 2, Tier 2: 3, Tier 3: 4, Tier 4: 1).
+     * An account with no business yet may always register its first one.
+     */
+    public static function profileLimitFor(?int $userId): int
+    {
+        $limit = MembershipTier::query()
+            ->whereIn('id', static::where('user_id', $userId)->whereNotNull('membership_tier_id')->select('membership_tier_id'))
+            ->max('max_business_profiles');
+
+        return max(1, (int) $limit);
+    }
+
+    /** Whether the member account may register another business profile. */
+    public static function canAddProfile(?int $userId): bool
+    {
+        return static::where('user_id', $userId)->count() < static::profileLimitFor($userId);
+    }
+
     /** Maximum active job/opportunity listings allowed by this business's tier (null = unlimited). */
     public function maxActiveOpportunities(): ?int
     {

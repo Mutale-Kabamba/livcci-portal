@@ -142,6 +142,7 @@ class ChamberContentService
                 'board_eligible' => $t->board_eligible,
                 'max_event_delegates' => $t->max_event_delegates,
                 'max_active_opportunities' => $t->max_active_opportunities,
+                'max_business_profiles' => $t->max_business_profiles,
                 'directory_placement' => $t->directory_placement,
                 'features' => $t->features ?? [],
             ])

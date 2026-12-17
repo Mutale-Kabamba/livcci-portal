@@ -47,11 +47,11 @@ class BusinessProfileController extends Controller
      */
     public function create(): Response|RedirectResponse
     {
-        $profileCount = BusinessProfile::where('user_id', auth()->id())->count();
+        if (! BusinessProfile::canAddProfile(auth()->id())) {
+            $limit = BusinessProfile::profileLimitFor(auth()->id());
 
-        if ($profileCount >= 4) {
             return redirect()->route('dashboard')
-                ->with('error', 'You have reached the maximum of 4 business profiles.');
+                ->with('error', "Your membership tier allows {$limit} business " . str('profile')->plural($limit) . '.');
         }
 
         return Inertia::render('BusinessProfile/Create');
@@ -62,6 +62,13 @@ class BusinessProfileController extends Controller
      */
     public function store(StoreBusinessProfileRequest $request): RedirectResponse
     {
+        if (! BusinessProfile::canAddProfile(auth()->id())) {
+            $limit = BusinessProfile::profileLimitFor(auth()->id());
+
+            return redirect()->route('dashboard')
+                ->with('error', "Your membership tier allows {$limit} business " . str('profile')->plural($limit) . '.');
+        }
+
         try {
             $validated = $request->validated();
 

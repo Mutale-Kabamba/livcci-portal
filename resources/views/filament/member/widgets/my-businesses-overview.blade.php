@@ -37,7 +37,7 @@
                 </button>
             @endif
 
-            @if ($businesses->count() < 4)
+            @if (\App\Models\BusinessProfile::canAddProfile(auth()->id()))
                 {{ $this->addBusinessAction }}
             @endif
         </div>

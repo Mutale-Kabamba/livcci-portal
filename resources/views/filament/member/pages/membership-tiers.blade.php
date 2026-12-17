@@ -23,6 +23,9 @@
                                 <x-filament::badge color="gray">
                                     {{ $tier['max_active_opportunities'] === null ? 'Unlimited' : $tier['max_active_opportunities'] }} opportunities
                                 </x-filament::badge>
+                                @if (! empty($tier['max_business_profiles']))
+                                    <x-filament::badge color="gray">{{ $tier['max_business_profiles'] }} {{ $tier['max_business_profiles'] === 1 ? 'business' : 'businesses' }}</x-filament::badge>
+                                @endif
                                 @if (($tier['directory_placement'] ?? 'standard') !== 'standard')
                                     <x-filament::badge color="success">{{ ucfirst($tier['directory_placement']) }} directory</x-filament::badge>
                                 @endif

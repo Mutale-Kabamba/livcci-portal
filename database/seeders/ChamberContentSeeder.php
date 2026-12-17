@@ -67,6 +67,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => true,
                 'max_event_delegates' => 1,
                 'max_active_opportunities' => 1,
+                'max_business_profiles' => 1,
                 'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
                 'features' => [
                     'self_service_portal',
@@ -96,6 +97,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => true,
                 'max_event_delegates' => 2,
                 'max_active_opportunities' => 2,
+                'max_business_profiles' => 2,
                 'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
                 'features' => [
                     'self_service_portal',
@@ -131,6 +133,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => true,
                 'max_event_delegates' => 4,
                 'max_active_opportunities' => 5,
+                'max_business_profiles' => 3,
                 'directory_placement' => MembershipTier::PLACEMENT_FEATURED,
                 'features' => [
                     'self_service_portal',
@@ -171,6 +174,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => true,
                 'max_event_delegates' => 8,
                 'max_active_opportunities' => null,
+                'max_business_profiles' => 4,
                 'directory_placement' => MembershipTier::PLACEMENT_ANCHOR,
                 'features' => [
                     'self_service_portal',
@@ -216,6 +220,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => false,
                 'max_event_delegates' => 3,
                 'max_active_opportunities' => null,
+                'max_business_profiles' => 1,
                 'directory_placement' => MembershipTier::PLACEMENT_PARTNER,
                 'features' => [
                     'self_service_portal',
@@ -247,6 +252,7 @@ class ChamberContentSeeder extends Seeder
                 'board_eligible' => false,
                 'max_event_delegates' => 2,
                 'max_active_opportunities' => null,
+                'max_business_profiles' => 1,
                 'directory_placement' => MembershipTier::PLACEMENT_STANDARD,
                 'features' => [
                     'self_service_portal',

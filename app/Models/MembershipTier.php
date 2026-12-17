@@ -94,7 +94,7 @@ class MembershipTier extends Model
     protected $fillable = [
         'class', 'code', 'name', 'description', 'employee_band', 'min_employees', 'max_employees',
         'annual_fee', 'benefits', 'has_voting_rights', 'board_eligible',
-        'max_event_delegates', 'max_active_opportunities', 'directory_placement', 'features',
+        'max_event_delegates', 'max_active_opportunities', 'max_business_profiles', 'directory_placement', 'features',
         'sort', 'is_active',
     ];
 
@@ -108,6 +108,7 @@ class MembershipTier extends Model
             'board_eligible' => 'boolean',
             'max_event_delegates' => 'integer',
             'max_active_opportunities' => 'integer',
+            'max_business_profiles' => 'integer',
             'is_active' => 'boolean',
         ];
     }
