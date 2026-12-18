@@ -128,7 +128,7 @@ const resetFilters = () => { search.value = ''; category.value = 'All'; year.val
                                 <p class="font-semibold">Looking for something else?</p>
                                 <p class="text-sm text-site-muted">Members find invoices, receipts, minutes and forms in the member portal.</p>
                             </div>
-                            <a href="mailto:livcci@yahoo.com" class="text-sm font-semibold text-site-blue hover:text-site-navy">Ask the Secretariat →</a>
+                            <a href="mailto:livcci2019@gmail.com" class="text-sm font-semibold text-site-blue hover:text-site-navy">Ask the Secretariat →</a>
                         </div>
                     </div>
                 </div>

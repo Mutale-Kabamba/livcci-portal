@@ -60,7 +60,7 @@
             </td>
             <td>
                 <div class="org">Livingstone Chamber of Commerce &amp; Industry</div>
-                <div class="org-sub">Room 1, Old Civic Centre, Mosi-oa-Tunya Road · PO Box 4037, Livingstone<br>livcci@yahoo.com · +260 977 105068 / +260 977 885959</div>
+                <div class="org-sub">Room 1, Old Civic Centre, Mosi-oa-Tunya Road · PO Box 4037, Livingstone<br>livcci2019@gmail.com · +260 977 105068 / +260 977 885959</div>
             </td>
             <td class="doc-title">
                 <h1>RECEIPT</h1>

@@ -104,16 +104,67 @@ const defaultMembershipBenefits = [
     },
 ];
 
+const tierThemes = {
+    'tier-0': {
+        card: 'bg-slate-50/90 border-slate-200 border-t-[#475569]',
+        badge: 'bg-slate-200/80 text-slate-700',
+        title: 'text-slate-800',
+        price: 'text-slate-800',
+        check: 'text-slate-600',
+        divider: 'border-slate-200/80',
+        button: 'bg-slate-700 hover:bg-slate-800 text-white',
+    },
+    'tier-1': {
+        card: 'bg-teal-50/75 border-teal-200 border-t-[#0F766E]',
+        badge: 'bg-teal-100 text-teal-800',
+        title: 'text-teal-900',
+        price: 'text-teal-800',
+        check: 'text-teal-600',
+        divider: 'border-teal-200/70',
+        button: 'bg-teal-700 hover:bg-teal-800 text-white',
+    },
+    'tier-2': {
+        card: 'bg-sky-50/80 border-sky-200 border-t-[#1876C3]',
+        badge: 'bg-sky-100 text-[#1876C3]',
+        title: 'text-[#1D2A68]',
+        price: 'text-[#1876C3]',
+        check: 'text-[#1876C3]',
+        divider: 'border-sky-200/80',
+        button: 'bg-[#1876C3] hover:bg-[#1360a0] text-white',
+    },
+    'tier-3': {
+        card: 'bg-amber-50/75 border-amber-300 border-t-[#1D2A68]',
+        badge: 'bg-[#1D2A68] text-[#F4B223]',
+        title: 'text-[#1D2A68]',
+        price: 'text-[#1D2A68]',
+        check: 'text-amber-600',
+        divider: 'border-amber-200/80',
+        button: 'bg-[#1D2A68] hover:bg-[#141e4c] text-white',
+    },
+    'tier-4': {
+        card: 'bg-violet-50/75 border-violet-200 border-t-[#5B21B6]',
+        badge: 'bg-violet-100 text-violet-800',
+        title: 'text-violet-950',
+        price: 'text-violet-800',
+        check: 'text-violet-600',
+        divider: 'border-violet-200/70',
+        button: 'bg-violet-700 hover:bg-violet-800 text-white',
+    },
+};
+const fallbackThemeKeys = ['tier-0', 'tier-1', 'tier-2', 'tier-3', 'tier-4'];
+
 // Value-based tiers from the admin-managed membership_tiers table (Honorary is conferred, not purchased).
 const membershipTiers = props.tiers
     .filter((tier) => tier.class !== 'honorary')
     .map((tier, i) => ({
+        code: tier.code,
         category: tier.name,
+        classLabel: tier.class_label,
         description: tier.employee_band ? `${tier.class_label} · ${tier.employee_band}` : tier.class_label,
         amount: Number(tier.annual_fee),
         currency: 'ZMW',
         features: tier.benefits || [],
-        tone: i % 3,
+        theme: tierThemes[tier.code] || tierThemes[fallbackThemeKeys[i % fallbackThemeKeys.length]],
     }));
 const membershipBenefits = props.content.benefits || defaultMembershipBenefits;
 const membershipHero = props.content.hero || {
@@ -163,20 +214,23 @@ const onRegistrationImageError = () => {
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <div
                         v-for="(tier, index) in membershipTiers"
-                        :key="index"
-                        class="bg-white rounded-xl border border-gray-200 border-t-4 shadow-sm p-6 flex flex-col justify-between"
-                        :class="tier.tone === 0 ? 'border-t-[#1D2A68]' : tier.tone === 1 ? 'border-t-[#1876C3]' : 'border-t-[#F4B223]'"
+                        :key="tier.code || index"
+                        class="rounded-xl border border-t-4 shadow-sm p-6 flex flex-col justify-between transition hover:shadow-md"
+                        :class="tier.theme.card"
                     >
                         <div>
-                            <h3 class="text-lg font-bold text-[#1D2A68]">{{ tier.category }}</h3>
-                            <p class="text-xs text-gray-500 mt-1">{{ tier.description }}</p>
-                            <p class="mt-4 text-2xl font-extrabold text-gray-900">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide" :class="tier.theme.badge">
+                                {{ tier.classLabel }}
+                            </span>
+                            <h3 class="mt-2.5 text-lg font-bold" :class="tier.theme.title">{{ tier.category }}</h3>
+                            <p class="text-xs text-gray-600 mt-1">{{ tier.description }}</p>
+                            <p class="mt-4 text-2xl font-extrabold" :class="tier.theme.price">
                                 {{ tier.currency }} {{ Number(tier.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
                                 <span class="text-xs font-medium text-gray-500">/ year</span>
                             </p>
-                            <ul class="mt-4 space-y-2 border-t border-gray-100 pt-4">
-                                <li v-for="(feature, fIndex) in tier.features" :key="fIndex" class="flex items-start gap-2 text-xs text-gray-600">
-                                    <span class="text-green-600 font-bold">✓</span>
+                            <ul class="mt-4 space-y-2 border-t pt-4" :class="tier.theme.divider">
+                                <li v-for="(feature, fIndex) in tier.features" :key="fIndex" class="flex items-start gap-2 text-xs text-gray-700">
+                                    <span class="font-bold" :class="tier.theme.check">✓</span>
                                     <span>{{ feature }}</span>
                                 </li>
                             </ul>
@@ -248,22 +302,26 @@ const onRegistrationImageError = () => {
                 </div>
 
                 <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <article v-for="(tier, index) in membershipTiers" :key="index"
-                             class="flex flex-col rounded-lg border border-site-line bg-white p-6 shadow-card transition-shadow hover:shadow-md md:p-8">
-                        <h3 class="font-display text-xl font-bold">{{ tier.category }}</h3>
+                    <article v-for="(tier, index) in membershipTiers" :key="tier.code || index"
+                             class="flex flex-col rounded-xl border border-t-4 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md md:p-8"
+                             :class="tier.theme.card">
+                        <span class="w-fit rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide" :class="tier.theme.badge">
+                            {{ tier.classLabel }}
+                        </span>
+                        <h3 class="mt-3 font-display text-xl font-bold" :class="tier.theme.title">{{ tier.category }}</h3>
                         <p class="mt-1 text-sm text-site-muted">{{ tier.description }}</p>
                         <p class="mt-6 flex items-baseline gap-2">
-                            <span class="font-display text-4xl font-extrabold tracking-tight text-site-navy">{{ formatAmount(tier.amount) }}</span>
+                            <span class="font-display text-4xl font-extrabold tracking-tight" :class="tier.theme.price">{{ formatAmount(tier.amount) }}</span>
                             <span class="text-sm text-site-muted">{{ tier.currency }} / year</span>
                         </p>
-                        <ul v-if="tier.features.length" class="mt-6 flex-1 space-y-2.5 border-t border-site-line pt-6 text-sm">
+                        <ul v-if="tier.features.length" class="mt-6 flex-1 space-y-2.5 border-t pt-6 text-sm" :class="tier.theme.divider">
                             <li v-for="(feature, fIndex) in tier.features" :key="fIndex" class="flex gap-2.5">
-                                <svg class="mt-0.5 h-4 w-4 shrink-0 text-site-blue" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                <span class="text-site-muted">{{ feature }}</span>
+                                <svg class="mt-0.5 h-4 w-4 shrink-0" :class="tier.theme.check" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                <span class="text-gray-700">{{ feature }}</span>
                             </li>
                         </ul>
                         <div v-else class="flex-1"></div>
-                        <Link :href="route('application.create')" class="site-btn-primary mt-8 w-full">Join Now</Link>
+                        <Link :href="route('application.create')" class="mt-8 inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold tracking-wide transition" :class="tier.theme.button">Join Now</Link>
                     </article>
                 </div>
             </div>

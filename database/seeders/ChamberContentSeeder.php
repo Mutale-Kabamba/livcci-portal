@@ -367,7 +367,7 @@ class ChamberContentSeeder extends Seeder
                 'headquarters' => [
                     'address' => 'Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone',
                     'postal' => 'PO Box 4037, Livingstone',
-                    'email' => 'livcci@yahoo.com',
+                    'email' => 'livcci2019@gmail.com',
                     'phone' => '+260 977 105068 / +260 977 885959',
                 ],
             ],
@@ -478,7 +478,7 @@ class ChamberContentSeeder extends Seeder
             ['name' => 'Ruth Hensen', 'position' => 'vice_president_commerce', 'gender' => 'female', 'photo_url' => '/images/leader/Ruth.png'],
             ['name' => 'Jehoram Mwila', 'position' => 'council_secretary', 'gender' => 'male'],
             ['name' => 'Mutale Kabamba', 'position' => 'treasurer', 'gender' => 'male', 'photo_url' => '/images/leader/Kabamba.JPG'],
-            ['name' => 'Alex Muketoi', 'position' => 'member_at_large', 'gender' => 'male'],
+            ['name' => 'Alex Muketoi', 'position' => 'member_at_large', 'gender' => 'male', 'photo_url' => '/images/leader/Alex.png'],
             ['name' => 'Sydney Sinkamba', 'position' => 'member_at_large', 'gender' => 'male'],
             ['name' => 'Fred Mubita', 'position' => 'member_at_large', 'gender' => 'male'],
             ['name' => 'Peter Katebe', 'position' => 'member_at_large', 'gender' => 'male'],

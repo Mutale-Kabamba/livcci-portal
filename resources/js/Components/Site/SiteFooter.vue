@@ -63,7 +63,7 @@ const usefulLinks = [
                     </p>
                     <ul class="mt-8 space-y-2 text-[15px] text-site-muted">
                         <li><span class="font-semibold text-site-ink">Address:</span> PO Box 4037, Livingstone</li>
-                        <li><span class="font-semibold text-site-ink">Email:</span> <a href="mailto:livcci@yahoo.com" class="hover:text-site-blue">livcci@yahoo.com</a></li>
+                        <li><span class="font-semibold text-site-ink">Email:</span> <a href="mailto:livcci2019@gmail.com" class="hover:text-site-blue">livcci2019@gmail.com</a></li>
                         <li><span class="font-semibold text-site-ink">Tel:</span> <a href="tel:+260977105068" class="hover:text-site-blue">+260 977 105068</a> · <a href="tel:+260977885959" class="hover:text-site-blue">+260 977 885959</a></li>
                     </ul>
                     <div class="mt-6 flex gap-2">

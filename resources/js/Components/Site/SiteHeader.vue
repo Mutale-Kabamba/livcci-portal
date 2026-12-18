@@ -74,7 +74,7 @@ const linkClass = (key) => [
                     </a>
                     <span class="mx-1 hidden h-4 w-px bg-white/20 sm:block"></span>
                     <a href="tel:+260977105068" class="hidden text-xs text-white/70 transition-colors hover:text-white sm:inline">+260 977 105068</a>
-                    <a href="mailto:livcci@yahoo.com" class="hidden text-xs text-white/70 transition-colors hover:text-white md:inline">livcci@yahoo.com</a>
+                    <a href="mailto:livcci2019@gmail.com" class="hidden text-xs text-white/70 transition-colors hover:text-white md:inline">livcci2019@gmail.com</a>
                 </div>
                 <Link :href="route('directory.index')"
                       :class="['inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide transition-colors', active === 'directory' ? 'text-site-gold' : 'text-white/85 hover:text-site-gold']">

@@ -26,7 +26,7 @@ const keyInitiatives = computed(() => props.content.key_initiatives?.items || []
 const headquarters = computed(() => props.content.headquarters || {
     address: 'Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone',
     postal: 'PO Box 4037, Livingstone',
-    email: 'livcci@yahoo.com',
+    email: 'livcci2019@gmail.com',
     phone: '+260 977 105068 / +260 977 885959',
 });
 

@@ -16,7 +16,7 @@
 <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Please upload a clear proof of payment again from <strong>My Payments</strong> in the Member Portal, or pay online.</p>
 <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;"><a href="{{ url('/dashboard/my-payments') }}" style="color:#1876C3;font-weight:bold;">Go to My Payments</a></p>
 <p style="margin:20px 0 0 0;font-size:15px;line-height:1.6;">Regards,<br><strong>LivCCI Secretariat</strong></p>
-<p style="margin:16px 0 0 0;font-size:12px;line-height:1.6;color:#6b7280;">Room 1, Old Civic Centre, Mosi-oa-Tunya Road | PO Box 4037, Livingstone | livcci@yahoo.com | +260 977 105068 / +260 977 885959</p>
+<p style="margin:16px 0 0 0;font-size:12px;line-height:1.6;color:#6b7280;">Room 1, Old Civic Centre, Mosi-oa-Tunya Road | PO Box 4037, Livingstone | livcci2019@gmail.com | +260 977 105068 / +260 977 885959</p>
 </td></tr></table></td></tr></table>
 </body>
 </html>

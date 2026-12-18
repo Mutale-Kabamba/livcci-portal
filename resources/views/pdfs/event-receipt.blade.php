@@ -46,7 +46,7 @@
             <td style="width: 62px; vertical-align: middle;">@if (file_exists($logo))<img src="{{ $logo }}" alt="LiVCCI" style="width: 54px; height: 54px;">@endif</td>
             <td style="vertical-align: middle;">
                 <div class="org">Livingstone Chamber of Commerce &amp; Industry</div>
-                <div class="org-sub">Room 1, Old Civic Centre, Mosi-oa-Tunya Road · PO Box 4037, Livingstone<br>livcci@yahoo.com · +260 977 105068 / +260 977 885959</div>
+                <div class="org-sub">Room 1, Old Civic Centre, Mosi-oa-Tunya Road · PO Box 4037, Livingstone<br>livcci2019@gmail.com · +260 977 105068 / +260 977 885959</div>
             </td>
             <td class="doc-title" style="vertical-align: middle;">
                 <h1>RECEIPT</h1>

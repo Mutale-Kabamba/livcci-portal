@@ -31,7 +31,7 @@ class ContactPageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Contact')
-                ->where('contact.email', 'livcci@yahoo.com')
+                ->where('contact.email', 'livcci2019@gmail.com')
                 ->has('contact.phones', 2)
                 ->has('contact.map_query')
                 ->has('subjects.membership'));
@@ -49,7 +49,7 @@ class ContactPageTest extends TestCase
         $this->assertSame('mwila@example.com', $inquiry->email);
         $this->assertNull($inquiry->read_at);
 
-        Mail::assertSent(ContactInquiryMail::class, fn (ContactInquiryMail $mail) => $mail->hasTo('livcci@yahoo.com')
+        Mail::assertSent(ContactInquiryMail::class, fn (ContactInquiryMail $mail) => $mail->hasTo('livcci2019@gmail.com')
             && $mail->hasReplyTo('mwila@example.com'));
     }
 

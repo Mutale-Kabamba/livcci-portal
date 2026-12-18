@@ -15,7 +15,7 @@ use Inertia\Response;
 
 class ContactController extends Controller
 {
-    public const INBOX = 'livcci@yahoo.com';
+    public const INBOX = 'livcci2019@gmail.com';
 
     public function show(ChamberContentService $chamber): Response
     {

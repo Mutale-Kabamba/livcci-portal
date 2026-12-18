@@ -60,7 +60,7 @@
                 <tr><td class="k">Booking</td><td class="v">{{ $t->order->reference }}</td></tr>
             </table>
         </div>
-        <div class="foot">Valid for one entry. Present this ticket or its QR code at the door. Issued by LiVCCI · livcci@yahoo.com</div>
+        <div class="foot">Valid for one entry. Present this ticket or its QR code at the door. Issued by LiVCCI · livcci2019@gmail.com</div>
     </div>
     @if (! $loop->last)<div class="page-break"></div>@endif
 @endforeach
