@@ -133,6 +133,7 @@ class SimulatedYearSeeder extends Seeder
         }
 
         $this->at($end);
+        $this->call(UpcomingActivitiesSeeder::class); // the 2027 calendar and open opportunities
         file_put_contents(storage_path('logs/simulated-year.log'), "Simulated year run " . date('c') . "\n" . implode("\n", $this->failures) . "\n");
         $this->command?->info('Done. ' . count($this->failures) . ' step(s) failed (see storage/logs/simulated-year.log).');
         foreach ($this->failures as $f) {
