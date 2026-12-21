@@ -524,6 +524,7 @@ class BusinessProfile extends Model
             $items = [...$items, ...($uploaded ?: [[
                 'key' => 'one_of',
                 'label' => 'One of: ' . collect($req['one_of'])->map($label)->implode(', '),
+                'options' => collect($req['one_of'])->map($label)->values()->all(),
                 'url' => null, 'ext' => null, 'required' => true,
             ]])];
         }

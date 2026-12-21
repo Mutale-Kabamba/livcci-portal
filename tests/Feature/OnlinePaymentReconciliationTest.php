@@ -315,7 +315,7 @@ class OnlinePaymentReconciliationTest extends TestCase
             ->get(\App\Filament\Resources\BusinessProfiles\BusinessProfileResource::getUrl('view', ['record' => $profile], panel: 'admin'))
             ->assertOk()
             ->assertSee('href="/storage/documents/tpin.pdf"', false)
-            ->assertSee('Not uploaded')
+            ->assertSee('Missing')
             ->assertSee('Changes requested')
             ->assertSee('Balance due by');
 

@@ -1351,70 +1351,94 @@
 .dark .liv-fees-note { color: #fde68a; }
 
 /* Documents */
-.liv-docs-warning {
-    margin-bottom: 0.75rem;
-    font-size: 0.78rem;
+.liv-docs { display: grid; gap: 0.75rem; }
+.liv-docs-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: #b45309;
 }
-.dark .liv-docs-warning { color: #fcd34d; }
-.liv-docs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-    gap: 0.6rem;
+.liv-docs-summary.is-incomplete { color: #92400e; background: color-mix(in oklab, #f59e0b 12%, transparent); }
+.liv-docs-summary.is-complete { color: #047857; background: color-mix(in oklab, #10b981 12%, transparent); }
+.dark .liv-docs-summary.is-incomplete { color: #fcd34d; }
+.dark .liv-docs-summary.is-complete { color: #6ee7b7; }
+.liv-docs-count { font-variant-numeric: tabular-nums; opacity: 0.85; }
+.liv-docs-list {
     margin: 0;
     padding: 0;
     list-style: none;
-}
-.liv-doc-tile {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    height: 100%;
-    padding: 0.7rem 0.8rem;
     border: 1px solid var(--livcci-border);
     border-radius: 0.8rem;
+    overflow: hidden;
     background: var(--livcci-surface);
+}
+.liv-docs-list > li + li { border-top: 1px solid var(--livcci-border); }
+.liv-doc-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
     text-decoration: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    color: inherit;
+    transition: background-color 0.15s;
 }
-a.liv-doc-tile:hover {
-    border-color: var(--primary-600);
-    box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--primary-600) 45%, transparent);
-}
-.liv-doc-tile.is-missing { border-style: dashed; opacity: 0.75; }
+a.liv-doc-row:hover { background: color-mix(in oklab, var(--primary-600) 6%, transparent); }
 .liv-doc-ext {
     flex: none;
     display: inline-grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.2rem;
+    height: 2.2rem;
     border-radius: 0.55rem;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     color: #475569;
     background: color-mix(in oklab, #94a3b8 18%, transparent);
 }
+.liv-doc-ext svg { width: 1.1rem; height: 1.1rem; }
 .liv-doc-ext--pdf { color: #dc2626; background: color-mix(in oklab, #ef4444 12%, transparent); }
 .liv-doc-ext--img { color: #0369a1; background: color-mix(in oklab, #0ea5e9 14%, transparent); }
 .liv-doc-ext--doc { color: #1d4ed8; background: color-mix(in oklab, #3b82f6 14%, transparent); }
+.liv-doc-ext--missing { color: #94a3b8; background: color-mix(in oklab, #94a3b8 12%, transparent); }
 .dark .liv-doc-ext { color: #cbd5e1; }
 .dark .liv-doc-ext--pdf { color: #fca5a5; }
 .dark .liv-doc-ext--img { color: #7dd3fc; }
 .dark .liv-doc-ext--doc { color: #93c5fd; }
-.liv-doc-name { flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
-.liv-doc-open {
+.dark .liv-doc-ext--missing { color: #64748b; }
+.liv-doc-body { flex: 1; min-width: 0; display: grid; gap: 0.35rem; }
+.liv-doc-name { font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+.liv-doc-options { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.liv-doc-options span {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #475569;
+    background: color-mix(in oklab, #94a3b8 14%, transparent);
+}
+.dark .liv-doc-options span { color: #cbd5e1; }
+.liv-doc-status {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     font-size: 0.74rem;
     font-weight: 600;
-    color: var(--primary-600);
 }
-.liv-doc-tile.is-missing .liv-doc-open { color: #94a3b8; }
-.liv-doc-open svg { width: 0.85rem; height: 0.85rem; }
+.liv-doc-status.is-open { color: var(--primary-600); }
+.liv-doc-status.is-missing {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    color: #b45309;
+    background: color-mix(in oklab, #f59e0b 12%, transparent);
+}
+.dark .liv-doc-status.is-missing { color: #fcd34d; }
+.liv-doc-status svg { width: 0.85rem; height: 0.85rem; }
 
 /* Member business card money block */
 .liv-card-money { display: grid; gap: 0.45rem; width: 100%; }
