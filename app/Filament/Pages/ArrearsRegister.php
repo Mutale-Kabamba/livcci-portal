@@ -58,6 +58,22 @@ class ArrearsRegister extends Page
         return app(ArrearsService::class)->rows($this->filters());
     }
 
+    public function clearFilters(): void
+    {
+        $this->standing = null;
+        $this->search = null;
+    }
+
+    /** Members and amount per standing, ignoring the standing filter (for the filter chips). */
+    public function getStandingCounts(): array
+    {
+        $rows = app(ArrearsService::class)->rows(['standing' => null] + $this->filters());
+
+        return collect($rows)->groupBy('standing')
+            ->map(fn ($group) => ['members' => $group->count(), 'amount' => round($group->sum('total'), 2)])
+            ->all() + ['_all' => ['members' => count($rows), 'amount' => round(collect($rows)->sum('total'), 2)]];
+    }
+
     public static function standingOptions(): array
     {
         return collect(BusinessProfile::STANDINGS)->except([BusinessProfile::STANDING_HONORARY, BusinessProfile::STANDING_GOOD])->all();
