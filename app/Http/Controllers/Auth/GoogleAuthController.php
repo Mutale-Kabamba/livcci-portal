@@ -81,6 +81,10 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
+        if ($challenge = TwoFactorChallengeController::intercept($request, $user, true, route('portal.mode.choose'))) {
+            return $challenge;
+        }
+
         if ($user->is_admin) {
             return redirect()->route('portal.mode.choose');
         }

@@ -98,6 +98,10 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $target = $user?->is_admin ? '/admin' : '/dashboard';
 
+        if ($user && ($challenge = TwoFactorChallengeController::intercept($request, $user, $request->boolean('remember'), $target, inertia: true))) {
+            return $challenge;
+        }
+
         return Inertia::location($target);
     }
 

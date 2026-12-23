@@ -36,6 +36,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('2.25rem')
             ->profile()
+            // Optional: staff turn it on from their profile page; the challenge runs on /login.
+            ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->brandName('LiVCCI Admin')])
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 'panels::user-menu.before',
