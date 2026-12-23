@@ -23,6 +23,7 @@ class AddBusinessWizardTest extends TestCase
     {
         Mail::fake();
         Storage::fake('public');
+        Storage::fake('local');
         foreach ([['chamber-a', 'Category A', 'Up to 10 employees', null, 10, 1800], ['chamber-b', 'Category B', '11–30 employees', 11, 30, 3000]] as [$code, $name, $band, $min, $max, $fee]) {
             MembershipTier::create(['class' => 'chamber', 'code' => $code, 'name' => $name, 'employee_band' => $band, 'min_employees' => $min, 'max_employees' => $max, 'annual_fee' => $fee, 'is_active' => true]);
         }
@@ -77,7 +78,7 @@ class AddBusinessWizardTest extends TestCase
             $p->documents()->pluck('document_type')->all()
         );
         foreach ($p->documents as $doc) {
-            Storage::disk('public')->assertExists($doc->path);
+            Storage::disk('local')->assertExists($doc->path);
         }
         $this->assertSame([], $p->missingDocuments());
     }

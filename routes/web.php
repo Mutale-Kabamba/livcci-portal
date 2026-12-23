@@ -74,6 +74,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/event-desk/tickets/{ticket}/print', [EventController::class, 'adminTicketPdf'])->name('events.admin.ticket-pdf');
     Route::get('/my-tickets/{order}', [EventController::class, 'memberOrder'])->name('events.member.order');
+
+    // Member documents and proofs of payment: signed, expiring links only (App\Support\PrivateFiles).
+    Route::get('/files/{path}', fn (string $path) => \App\Support\PrivateFiles::response($path))
+        ->where('path', '.*')->middleware('signed:relative')->name('files.show');
 });
 
 Route::get('/directory/{profile:slug}', [BusinessProfileController::class, 'show'])->name('directory.show');

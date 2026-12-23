@@ -36,6 +36,7 @@ class BusinessApprovalTest extends TestCase
         parent::setUp();
         Mail::fake();
         Storage::fake('public');
+        Storage::fake('local');
         Carbon::setTestNow('2027-03-10 10:00');
 
         $this->admin = User::factory()->create(['is_admin' => true, 'role' => 'super_admin', 'email_verified_at' => now()]);

@@ -133,14 +133,14 @@ class BusinessProfileController extends Controller
                 }
 
                 if ($request->hasFile('proof_of_payment')) {
-                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', 'public');
+                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', \App\Support\PrivateFiles::disk());
                 }
 
                 // Handle document uploads (same as unified application)
                 $documentPaths = [];
                 foreach (['certificate_of_incorporation', 'tpin_certificate', 'zra_tax_clearance', 'napsa_certificate', 'wcfcb_certificate', 'company_profile'] as $doc) {
                     if ($request->hasFile($doc)) {
-                        $documentPaths[$doc] = $request->file($doc)->store('documents', 'public');
+                        $documentPaths[$doc] = $request->file($doc)->store('documents', \App\Support\PrivateFiles::disk());
                     }
                 }
                 if (!empty($documentPaths)) {
@@ -252,10 +252,11 @@ class BusinessProfileController extends Controller
 
                 if ($request->hasFile('proof_of_payment')) {
                     if (!empty($profile->proof_of_payment_path)) {
+                        \App\Support\PrivateFiles::storage()->delete($profile->proof_of_payment_path);
                         Storage::disk('public')->delete($profile->proof_of_payment_path);
                     }
 
-                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', 'public');
+                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', \App\Support\PrivateFiles::disk());
                 }
 
                 unset($validated['logo'], $validated['proof_of_payment']);

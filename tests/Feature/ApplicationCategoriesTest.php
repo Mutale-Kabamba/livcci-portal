@@ -20,6 +20,7 @@ class ApplicationCategoriesTest extends TestCase
         parent::setUp();
         Mail::fake();
         Storage::fake('public');
+        Storage::fake('local');
         MembershipTier::create(['class' => 'chamber', 'code' => 'chamber-a', 'name' => 'Category A', 'employee_band' => 'Up to 10 employees', 'min_employees' => null, 'max_employees' => 10, 'annual_fee' => 1800, 'is_active' => true]);
     }
 
@@ -153,7 +154,7 @@ class ApplicationCategoriesTest extends TestCase
         ]);
 
         $items = collect($profile->documentItems())->keyBy('key');
-        $this->assertStringEndsWith('documents/old-tpin.pdf', $items['tpin_certificate']['url']);
+        $this->assertStringStartsWith('/files/documents/old-tpin.pdf?expires=', $items['tpin_certificate']['url']);
         $this->assertNull($items['certificate_of_incorporation']['url']);
     }
 }

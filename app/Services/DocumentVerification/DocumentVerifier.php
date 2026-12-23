@@ -31,7 +31,7 @@ class DocumentVerifier
     public function verifyDocument(BusinessDocument $document, ?BusinessProfile $profile = null): BusinessDocument
     {
         $profile ??= $document->business;
-        $fullPath = Storage::disk('public')->path($document->path);
+        $fullPath = \App\Support\PrivateFiles::localPath($document->path) ?? Storage::disk(\App\Support\PrivateFiles::disk())->path($document->path);
 
         $context = $profile ? [
             'company_name' => $profile->company_name,

@@ -107,7 +107,8 @@ class RegistrationFields
 
                     return $hint;
                 })
-                ->disk(BusinessDocumentService::DISK)
+                ->disk(BusinessDocumentService::disk())
+                ->visibility('private')
                 ->directory('documents')
                 ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                 ->maxSize(Req::MAX_FILE_KB)

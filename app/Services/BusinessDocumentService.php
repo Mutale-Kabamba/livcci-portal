@@ -5,13 +5,18 @@ namespace App\Services;
 use App\Models\BusinessDocument;
 use App\Models\BusinessProfile;
 use App\Services\DocumentVerification\DocumentVerifier;
+use App\Support\PrivateFiles;
 use App\Support\ApplicationRequirements;
 use Illuminate\Http\UploadedFile;
 
 /** Stores registration documents for a business, one row per file. */
 class BusinessDocumentService
 {
-    public const DISK = 'public';
+    /** Disk the documents are stored on (private). */
+    public static function disk(): string
+    {
+        return PrivateFiles::disk();
+    }
 
     /**
      * Save uploads keyed by document type, e.g. ['lcc_levy_receipt' => [UploadedFile, ...]].
@@ -37,7 +42,7 @@ class BusinessDocumentService
     {
         $document = $profile->documents()->create([
             'document_type' => $type,
-            'path' => $file->store("documents/{$profile->id}", self::DISK),
+            'path' => $file->store("documents/{$profile->id}", self::disk()),
             'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
@@ -47,7 +52,7 @@ class BusinessDocumentService
     }
 
     /**
-     * Sync files already on the public disk (e.g. from a Filament FileUpload) for each type:
+     * Sync files already on the documents disk (e.g. from a Filament FileUpload) for each type:
      * keeps listed paths, adds new ones and removes the rest. Types not in $byType are untouched.
      *
      * @param  array<string, string|list<string>|null>  $byType

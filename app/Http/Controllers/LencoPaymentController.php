@@ -197,7 +197,7 @@ class LencoPaymentController extends Controller
                 ->first();
         }
 
-        $path = $request->file('proof_of_payment')->store('proof-of-payments', 'public');
+        $path = $request->file('proof_of_payment')->store('proof-of-payments', \App\Support\PrivateFiles::disk());
 
         $this->settlement->submitManualPayment(
             profile: $profile,

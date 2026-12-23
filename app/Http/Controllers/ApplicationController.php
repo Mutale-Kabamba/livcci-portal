@@ -112,7 +112,7 @@ class ApplicationController extends Controller
                 }
 
                 if ($request->hasFile('proof_of_payment')) {
-                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', 'public');
+                    $validated['proof_of_payment_path'] = $request->file('proof_of_payment')->store('proof-payments', \App\Support\PrivateFiles::disk());
                 }
 
                 $documentUploads = $request->file('documents', []);

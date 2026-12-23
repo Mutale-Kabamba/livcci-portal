@@ -83,7 +83,8 @@ class MyPayments extends Page
                         ->required(),
                     FileUpload::make('proof_of_payment_path')
                         ->label('Proof of Payment (PDF, JPG, PNG)')
-                        ->disk('public')
+                        ->disk(\App\Support\PrivateFiles::disk())
+                        ->visibility('private')
                         ->directory('proof-of-payments')
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                         ->maxSize(5120)

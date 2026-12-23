@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Support\ApplicationRequirements;
-use App\Support\PublicFile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -61,7 +60,7 @@ class BusinessDocument extends Model
 
     public function getUrlAttribute(): string
     {
-        return PublicFile::url($this->path);
+        return (string) \App\Support\PrivateFiles::url($this->path);
     }
 
     public function getExtensionAttribute(): ?string

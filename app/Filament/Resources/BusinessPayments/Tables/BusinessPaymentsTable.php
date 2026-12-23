@@ -86,7 +86,7 @@ class BusinessPaymentsTable
                     ->icon(Heroicon::OutlinedPaperClip)
                     ->color('gray')
                     ->visible(fn (BusinessPayment $record): bool => ! blank($record->proof_of_payment_path))
-                    ->url(fn (BusinessPayment $record): string => (string) \App\Support\PublicFile::url($record->proof_of_payment_path))
+                    ->url(fn (BusinessPayment $record): string => (string) \App\Support\PrivateFiles::url($record->proof_of_payment_path))
                     ->openUrlInNewTab(),
 
                 Action::make('verify')

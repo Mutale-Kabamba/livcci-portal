@@ -127,7 +127,7 @@ class ApprovalActions
 
                 return self::canApprovePayment() && $payment && ! blank($payment->proof_of_payment_path);
             })
-            ->url(fn (BusinessProfile $record): string => (string) \App\Support\PublicFile::url(self::pendingPayment($record)?->proof_of_payment_path))
+            ->url(fn (BusinessProfile $record): string => (string) \App\Support\PrivateFiles::url(self::pendingPayment($record)?->proof_of_payment_path))
             ->openUrlInNewTab();
     }
 

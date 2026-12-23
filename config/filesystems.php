@@ -28,6 +28,13 @@ return [
     |
     */
 
+    /*
+    | Disk for member documents and proofs of payment (App\Support\PrivateFiles).
+    | Must not be publicly reachable. On Laravel Cloud use an attached private bucket.
+    */
+
+    'documents_disk' => env('DOCUMENTS_DISK', 'local'),
+
     'disks' => [
 
         'local' => [

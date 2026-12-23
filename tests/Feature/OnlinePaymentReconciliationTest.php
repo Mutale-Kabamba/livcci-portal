@@ -314,7 +314,7 @@ class OnlinePaymentReconciliationTest extends TestCase
         $this->actingAs($this->admin)
             ->get(\App\Filament\Resources\BusinessProfiles\BusinessProfileResource::getUrl('view', ['record' => $profile], panel: 'admin'))
             ->assertOk()
-            ->assertSee('href="/storage/documents/tpin.pdf"', false)
+            ->assertSee('/files/documents/tpin.pdf?expires=', false)
             ->assertSee('Missing')
             ->assertSee('Changes requested')
             ->assertSee('Balance due by');
@@ -322,14 +322,14 @@ class OnlinePaymentReconciliationTest extends TestCase
         $this->actingAs($this->admin)
             ->get(\App\Filament\Resources\BusinessProfiles\BusinessProfileResource::getUrl('edit', ['record' => $profile], panel: 'admin'))
             ->assertOk()
-            ->assertSee('href="/storage/documents/tpin.pdf"', false);
+            ->assertSee('/files/documents/tpin.pdf?expires=', false);
 
         $this->actingAs($user)
             ->get(\App\Filament\Member\Resources\MyBusinessResource::getUrl('view', ['record' => $profile], panel: 'member'))
             ->assertOk()
             ->assertSee('What the Secretariat needs from you')
             ->assertSee('Upload a clear TPIN certificate.')
-            ->assertSee('href="/storage/documents/tpin.pdf"', false)
+            ->assertSee('/files/documents/tpin.pdf?expires=', false)
             ->assertSee('ZMW 1,000.00');
 
         Filament::setCurrentPanel('member');
