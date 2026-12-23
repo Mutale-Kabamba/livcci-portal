@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactInquiryConfirmationMail;
 use App\Mail\ContactInquiryMail;
 use App\Models\ContactMessage;
 use App\Services\ChamberContentService;
@@ -56,11 +57,19 @@ class ContactController extends Controller
 
         $inquiry = ContactMessage::create($data + ['ip_address' => $request->ip()]);
 
+        $inbox = (string) config('mail.contact_inbox', self::INBOX);
+
         try {
-            Mail::to(self::INBOX)->send(new ContactInquiryMail($inquiry));
+            Mail::to($inbox)->send(new ContactInquiryMail($inquiry));
         } catch (\Throwable $e) {
             // The message is saved for the admin inbox either way.
             Log::warning('Contact inquiry email failed', ['id' => $inquiry->id, 'error' => $e->getMessage()]);
+        }
+
+        try {
+            Mail::to($inquiry->email)->send(new ContactInquiryConfirmationMail($inquiry));
+        } catch (\Throwable $e) {
+            Log::warning('Contact confirmation email failed', ['id' => $inquiry->id, 'error' => $e->getMessage()]);
         }
 
         return back()->with('success', 'Thank you. Your message has been sent to the Chamber secretariat.');

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ContactInquiryConfirmationMail;
 use App\Mail\ContactInquiryMail;
 use App\Models\ContactMessage;
 use App\Models\User;
@@ -51,6 +52,8 @@ class ContactPageTest extends TestCase
 
         Mail::assertSent(ContactInquiryMail::class, fn (ContactInquiryMail $mail) => $mail->hasTo('livcci2019@gmail.com')
             && $mail->hasReplyTo('mwila@example.com'));
+
+        Mail::assertSent(ContactInquiryConfirmationMail::class, fn (ContactInquiryConfirmationMail $mail) => $mail->hasTo('mwila@example.com'));
     }
 
     public function test_invalid_inquiries_are_rejected(): void

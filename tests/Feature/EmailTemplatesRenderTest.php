@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AssetInsuranceAlertMail;
 use App\Mail\BusinessVerificationMail;
+use App\Mail\ContactInquiryConfirmationMail;
 use App\Mail\ContactInquiryMail;
 use App\Mail\EventOrderNoticeMail;
 use App\Mail\EventReminderMail;
@@ -164,6 +165,7 @@ class EmailTemplatesRenderTest extends TestCase
                 ['title' => 'AGM Notice', 'type' => 'Announcement', 'event_date' => now()->toDateString(), 'description' => 'Annual General Meeting details.'],
             ]),
             new ContactInquiryMail($inquiry),
+            new ContactInquiryConfirmationMail($inquiry),
             new AssetInsuranceAlertMail(new Collection([$asset])),
             new EventOrderNoticeMail($order, 'pay_at_office'),
             new EventOrderNoticeMail($order, 'cancelled'),

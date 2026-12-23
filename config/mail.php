@@ -120,4 +120,6 @@ return [
         'name' => env('MAIL_REPLY_TO_NAME', 'LivCCI Secretariat'),
     ],
 
+    'contact_inbox' => env('MAIL_CONTACT_INBOX', env('MAIL_REPLY_TO_ADDRESS', 'livcci2019@gmail.com')),
+
 ];
