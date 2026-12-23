@@ -37,6 +37,11 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // Search and sharing tags; detail pages pass their own "seo" prop (App\Support\Seo).
             'seo' => fn () => \App\Support\Seo::defaults(),
+            // Route list for route() during server-side rendering (see config/ziggy.php).
+            'ziggy' => fn () => [
+                ...(new \Tighten\Ziggy\Ziggy)->toArray(),
+                'location' => $request->url(),
+            ],
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error'   => $request->session()->get('error'),

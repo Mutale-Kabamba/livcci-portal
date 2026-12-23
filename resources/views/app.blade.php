@@ -9,6 +9,9 @@
         <link rel="icon" type="image/png" href="/images/icon-192.png" sizes="192x192">
         <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 
+        {{-- With SSR on, @inertiaHead prints the page's tags (SeoHead.vue) and the block below is skipped. --}}
+        @inertiaHead
+        @if (empty($__inertiaSsrResponse))
         @php($seo = $page['props']['seo'] ?? \App\Support\Seo::defaults())
         {{-- Search and sharing tags, rendered here so crawlers see them without running JavaScript.
              The "inertia" attributes let SeoHead.vue replace them on client-side navigation. --}}
@@ -30,6 +33,7 @@
         @foreach ($seo['json_ld'] ?? [] as $i => $ld)
             <script type="application/ld+json" inertia="ld-{{ $i }}">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @endforeach
+        @endif
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -38,7 +42,6 @@
         <!-- Scripts -->
         @routes
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
-        @inertiaHead
     </head>
     <body class="font-sans antialiased">
         @inertia
