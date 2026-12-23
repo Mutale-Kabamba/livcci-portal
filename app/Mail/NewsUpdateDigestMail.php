@@ -21,7 +21,7 @@ class NewsUpdateDigestMail extends Mailable
     {
         return new Envelope(
             subject: 'LivCCI Updates - News & Events Digest',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 

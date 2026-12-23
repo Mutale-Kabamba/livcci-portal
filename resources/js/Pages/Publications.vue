@@ -33,7 +33,7 @@ const resetFilters = () => { search.value = ''; category.value = 'All'; year.val
 </script>
 
 <template>
-    <Head title="Publications - LiVCCI" />
+    <Head title="Publications - LivCCI" />
 
     <div class="site-public flex min-h-screen flex-col bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="publications" />

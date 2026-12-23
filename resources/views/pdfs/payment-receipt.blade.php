@@ -55,7 +55,7 @@
         <tr>
             <td style="width: 62px;">
                 @if (file_exists($logo))
-                    <img src="{{ $logo }}" alt="LiVCCI" style="width: 54px; height: 54px;">
+                    <img src="{{ $logo }}" alt="LivCCI" style="width: 54px; height: 54px;">
                 @endif
             </td>
             <td>

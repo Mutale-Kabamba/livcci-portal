@@ -108,13 +108,13 @@ const formattedDues = computed(() =>
 );
 
 const resourceLinks = [
-    { label: 'Member Directory', desc: 'Browse approved LiVCCI businesses', href: route('directory.index', { portal: 1 }), icon: Users },
+    { label: 'Member Directory', desc: 'Browse approved LivCCI businesses', href: route('directory.index', { portal: 1 }), icon: Users },
     { label: 'Membership Tiers & Benefits', desc: 'Annual dues & included benefits', href: route('membership', { portal: 1 }), icon: Award },
     { label: 'News & Events', desc: 'Workshops, expos & announcements', href: route('news', { portal: 1 }), icon: Newspaper },
     { label: 'Strategic Goals', desc: '2026–2030 Chamber roadmap', href: route('strategic-goals', { portal: 1 }), icon: Target },
     { label: 'Business Sectors', desc: 'Key economic sectors & BDS', href: route('sectors', { portal: 1 }), icon: Briefcase },
     { label: 'Chamber Leadership', desc: 'Board of Directors directory', href: route('leadership', { portal: 1 }), icon: UserCheck },
-    { label: 'About LiVCCI', desc: 'Mission, vision & secretariat', href: route('about', { portal: 1 }), icon: Info },
+    { label: 'About LivCCI', desc: 'Mission, vision & secretariat', href: route('about', { portal: 1 }), icon: Info },
 ];
 </script>
 
@@ -135,7 +135,7 @@ const resourceLinks = [
                             Welcome back, {{ userName }}
                         </h1>
                         <p class="mt-1 text-sm text-gray-500">
-                            Manage your LiVCCI business profiles, invoices, certificates, and chamber resources.
+                            Manage your LivCCI business profiles, invoices, certificates, and chamber resources.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -279,7 +279,7 @@ const resourceLinks = [
                             <Building2 class="h-6 w-6" />
                         </div>
                         <h3 class="mt-3 text-sm font-semibold text-gray-950">No business profiles yet</h3>
-                        <p class="mt-1 text-xs text-gray-500">Register your business to appear in the LiVCCI member directory and receive your membership certificate.</p>
+                        <p class="mt-1 text-xs text-gray-500">Register your business to appear in the LivCCI member directory and receive your membership certificate.</p>
                         <Link
                             :href="route('profile.business.create')"
                             class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#1D2A68] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#15204f] transition"

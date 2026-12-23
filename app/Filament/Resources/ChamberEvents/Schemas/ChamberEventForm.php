@@ -148,7 +148,7 @@ class ChamberEventForm
                     ]),
 
                 Section::make('Partner organisation')
-                    ->description('The organiser runs registration and tickets. LiVCCI promotes the event and collects "I\'m going" sign-ups for reminders.')
+                    ->description('The organiser runs registration and tickets. LivCCI promotes the event and collects "I\'m going" sign-ups for reminders.')
                     ->icon(Heroicon::OutlinedUserGroup)
                     ->columns(2)
                     ->columnSpanFull()

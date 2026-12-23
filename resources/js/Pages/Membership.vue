@@ -168,15 +168,15 @@ const membershipTiers = props.tiers
     }));
 const membershipBenefits = props.content.benefits || defaultMembershipBenefits;
 const membershipHero = props.content.hero || {
-    badge: 'Join LiVCCI',
-    title: 'Membership at LiVCCI',
+    badge: 'Join LivCCI',
+    title: 'Membership at LivCCI',
     description: 'Choose the membership category that best fits your business needs and unlock unprecedented opportunities.'
 };
 const registrationFee = props.content.registration_fee || {
     label: 'One-Time Fee',
     amount: `${formatAmount(props.registrationFee)} ZMW`,
     subtitle: 'Registration Fee for All New Members',
-    description: 'A one-time registration fee applies to all new members upon joining LiVCCI. This fee is separate from your annual membership subscription.'
+    description: 'A one-time registration fee applies to all new members upon joining LivCCI. This fee is separate from your annual membership subscription.'
 };
 
 const defaultRegistrationImage = 'https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-1.2.1&auto=format&fit=crop&w=1400&q=80';
@@ -192,7 +192,7 @@ const onRegistrationImageError = () => {
 </script>
 
 <template>
-    <Head title="Membership - LiVCCI" />
+    <Head title="Membership - LivCCI" />
 
     <PortalOrPublicLayout title="Membership Tiers & Benefits" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">
@@ -380,7 +380,7 @@ const onRegistrationImageError = () => {
         <section class="border-t border-site-line bg-white py-16 md:py-20">
             <div class="site-container">
                 <p class="eyebrow text-site-blue">Benefits</p>
-                <h2 class="mt-2 font-display text-3xl font-bold tracking-tight">Why Choose LiVCCI?</h2>
+                <h2 class="mt-2 font-display text-3xl font-bold tracking-tight">Why Choose LivCCI?</h2>
                 <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                     <div v-for="(benefit, index) in membershipBenefits" :key="index" class="flex gap-4">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-base bg-site-canvas font-display text-sm font-bold text-site-blue ring-1 ring-site-line">

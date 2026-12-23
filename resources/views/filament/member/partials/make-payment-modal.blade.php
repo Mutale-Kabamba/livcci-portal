@@ -35,30 +35,36 @@
             <button
                 type="button"
                 id="liv-pay-online-btn"
-                onclick="window.livcciStartOnlineCheckout()"
-                style="width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 0.85rem; border: 1.5px solid #1876c3; background: #eff6ff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;"
+                onclick="window.livcciShowOnlineComingSoon()"
+                style="width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 0.85rem; border: 1px dashed var(--livcci-border, #cbd5e1); background: var(--livcci-subtle, #f8fafc); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; opacity: 0.88;"
             >
                 <div>
-                    <div id="liv-pay-online-label" style="font-size: 0.92rem; font-weight: 800; color: #1d2a68;">Pay Online (Mobile Money / Card)</div>
-                    <div style="font-size: 0.75rem; color: #475569; margin-top: 0.2rem;">
-                        Powered by Lenco · Instant receipt &amp; automatic membership approval
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem;">
+                        <span id="liv-pay-online-label" style="font-size: 0.92rem; font-weight: 800; color: #475569;">Pay Online (Mobile Money / Card)</span>
+                        <span style="display: inline-flex; align-items: center; padding: 0.12rem 0.5rem; border-radius: 9999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;">Coming Soon</span>
+                    </div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.2rem;">
+                        Online payments are coming soon. Please use Bank Deposit for now.
                     </div>
                 </div>
-                <span style="font-weight: 800; color: #1876c3; font-size: 1.1rem;">→</span>
+                <span style="font-weight: 700; color: #94a3b8; font-size: 0.95rem;">ℹ</span>
             </button>
 
             <button
                 type="button"
                 onclick="window.livcciShowBankDetails()"
-                style="width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 0.85rem; border: 1px solid var(--livcci-border, #e2e8f0); background: var(--livcci-subtle, #f8fafc); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;"
+                style="width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 0.85rem; border: 1.5px solid #1876c3; background: #eff6ff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;"
             >
                 <div>
-                    <div style="font-size: 0.92rem; font-weight: 800;">Bank Deposit</div>
-                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.2rem;">
-                        View LiVCCI bank account details, make your deposit, then upload Proof of Payment
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem;">
+                        <span style="font-size: 0.92rem; font-weight: 800; color: #1d2a68;">Bank Deposit</span>
+                        <span style="display: inline-flex; align-items: center; padding: 0.12rem 0.5rem; border-radius: 9999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #dcfce7; color: #166534; border: 1px solid #86efac;">Available Now</span>
+                    </div>
+                    <div style="font-size: 0.75rem; color: #475569; margin-top: 0.2rem;">
+                        View LivCCI bank account details, make your deposit, then upload Proof of Payment
                     </div>
                 </div>
-                <span style="font-weight: 800; color: #64748b; font-size: 1.1rem;">→</span>
+                <span style="font-weight: 800; color: #1876c3; font-size: 1.1rem;">→</span>
             </button>
         </div>
 
@@ -181,11 +187,19 @@ window.livcciSetPayAlert = function (message, type = 'error') {
         box.style.background = '#ecfdf5';
         box.style.color = '#065f46';
         box.style.border = '1px solid #a7f3d0';
+    } else if (type === 'info') {
+        box.style.background = '#fffbeb';
+        box.style.color = '#92400e';
+        box.style.border = '1px solid #fcd34d';
     } else {
         box.style.background = '#fef2f2';
         box.style.color = '#991b1b';
         box.style.border = '1px solid #fecaca';
     }
+};
+
+window.livcciShowOnlineComingSoon = function () {
+    window.livcciSetPayAlert('Online payments (Mobile Money & Card) are coming soon. For now, please select Bank Deposit below to make your payment and upload your Proof of Payment.', 'info');
 };
 
 window.livcciHideAllPaySteps = function () {

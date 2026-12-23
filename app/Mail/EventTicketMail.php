@@ -55,7 +55,7 @@ class EventTicketMail extends Mailable
 
         return new Envelope(
             subject: $subject,
-            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LiVCCI Events'),
+            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LivCCI Events'),
         );
     }
 

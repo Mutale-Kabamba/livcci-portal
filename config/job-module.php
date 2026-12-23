@@ -109,7 +109,7 @@ return [
         'grant' => 'Grant / Funding',
         'event' => 'Hackathon / Event',
         'consultancy' => 'Consultancy / Contract',
-        // LiVCCI's own post types, carried over from the earlier Opportunities section.
+        // LivCCI's own post types, carried over from the earlier Opportunities section.
         'training' => 'Training',
         'tender' => 'Tender',
         'other' => 'Other',

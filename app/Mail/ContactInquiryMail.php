@@ -22,7 +22,7 @@ class ContactInquiryMail extends Mailable
     {
         return new Envelope(
             subject: 'Website inquiry: ' . $this->inquiry->subject_label . ' from ' . $this->inquiry->name,
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Website'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Website'),
             replyTo: [new Address($this->inquiry->email, $this->inquiry->name)],
         );
     }

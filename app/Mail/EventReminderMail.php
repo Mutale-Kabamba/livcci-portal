@@ -22,7 +22,7 @@ class EventReminderMail extends Mailable
     {
         return new Envelope(
             subject: 'Reminder: ' . $this->event->title . ' is tomorrow',
-            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LiVCCI Events'),
+            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LivCCI Events'),
         );
     }
 

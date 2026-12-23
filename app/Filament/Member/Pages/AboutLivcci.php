@@ -13,9 +13,9 @@ class AboutLivcci extends Page
 
     protected static ?string $slug = 'about-livcci';
 
-    protected static ?string $navigationLabel = 'About LiVCCI';
+    protected static ?string $navigationLabel = 'About LivCCI';
 
-    protected static ?string $title = 'About LiVCCI & Secretariat';
+    protected static ?string $title = 'About LivCCI & Secretariat';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInformationCircle;
 

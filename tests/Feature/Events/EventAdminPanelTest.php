@@ -91,7 +91,7 @@ class EventAdminPanelTest extends TestCase
                 'type' => 'Training',
                 'starts_at' => '2027-06-10 09:00',
                 'ends_at' => '2027-06-10 13:00',
-                'venue' => 'LiVCCI Boardroom',
+                'venue' => 'LivCCI Boardroom',
                 'description' => 'Meet the banks.',
                 'audience' => ChamberEvent::AUDIENCE_MEMBERS,
                 'rsvp_status' => ChamberEvent::RSVP_OPEN,

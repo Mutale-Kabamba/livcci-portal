@@ -69,7 +69,7 @@ const submit = () => {
         <div class="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-[#dbe5f6] bg-white shadow-2xl shadow-[#1D2A68]/10">
             <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] px-6 py-8 text-white">
                 <h1 class="text-2xl font-black tracking-tight">Welcome Back</h1>
-                <p class="mt-1 text-sm text-blue-100">Sign in to access your LiVCCI member portal.</p>
+                <p class="mt-1 text-sm text-blue-100">Sign in to access your LivCCI member portal.</p>
             </div>
 
             <div class="px-6 py-6">

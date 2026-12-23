@@ -178,7 +178,7 @@ const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-si
                         <p v-if="opportunity.closed" class="mt-6 rounded-base bg-site-canvas p-3 text-center text-sm font-semibold text-site-muted">Applications have closed.</p>
                         <template v-else-if="apply.mode === 'platform_form'">
                             <a v-if="apply.accepting" href="#apply" class="site-btn-primary mt-6 w-full" @click="showForm = true">Apply now</a>
-                            <p class="mt-3 text-xs leading-relaxed text-site-muted">Apply here on the LiVCCI website. You'll get a reference code to track your application.</p>
+                            <p class="mt-3 text-xs leading-relaxed text-site-muted">Apply here on the LivCCI website. You'll get a reference code to track your application.</p>
                         </template>
                         <template v-else-if="apply.mode === 'email'">
                             <a :href="apply.email_href" class="site-btn-primary mt-6 w-full">Apply by email</a>

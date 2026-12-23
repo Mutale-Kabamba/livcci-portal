@@ -48,7 +48,7 @@ const aboutVision = computed(() => props.content.vision || {
 
 const aboutWhoWeAre = computed(() => props.content.who_we_are || {
     title: 'Who We Are',
-    paragraph_one: 'The Livingstone Chamber of Commerce and Industry (LiVCCI) is a vibrant, member-led organization representing businesses and entrepreneurs across diverse sectors in Livingstone and the Southern Region of Zambia. Established as a beacon of economic collaboration, we unite businesses to harness opportunities, overcome challenges, and drive sustainable growth.',
+    paragraph_one: 'The Livingstone Chamber of Commerce and Industry (LivCCI) is a vibrant, member-led organization representing businesses and entrepreneurs across diverse sectors in Livingstone and the Southern Region of Zambia. Established as a beacon of economic collaboration, we unite businesses to harness opportunities, overcome challenges, and drive sustainable growth.',
     paragraph_two: "With Livingstone's strategic position at the epicenter of tourism, cross-border trade, and agricultural commerce, the Chamber serves as a critical bridge between government, business, civil society, and international partners-amplifying the voice of business and building an enabling environment for enterprise success."
 });
 
@@ -71,9 +71,9 @@ const joinBenefits = [
 </script>
 
 <template>
-    <Head title="About Us - LiVCCI" />
+    <Head title="About Us - LivCCI" />
 
-    <PortalOrPublicLayout title="About LiVCCI" v-slot="{ isPortal }">
+    <PortalOrPublicLayout title="About LivCCI" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <!-- Filament Page Header -->
@@ -249,7 +249,7 @@ const joinBenefits = [
             <div class="site-container grid gap-10 lg:grid-cols-[1fr_2fr]">
                 <div>
                     <p class="eyebrow text-site-gold">Membership</p>
-                    <h2 class="mt-2 font-display text-3xl font-bold tracking-tight">Why Join LiVCCI?</h2>
+                    <h2 class="mt-2 font-display text-3xl font-bold tracking-tight">Why Join LivCCI?</h2>
                     <Link :href="route('membership')" class="site-btn-outline-light mt-8 !h-11">See membership tiers</Link>
                 </div>
                 <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2">

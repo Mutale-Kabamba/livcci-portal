@@ -115,7 +115,7 @@ class BusinessProfile extends Model
     {
         static::saving(function (BusinessProfile $profile): void {
             if ($profile->membership_tier_id && (
-                $profile->isDirty('membership_tier_id')
+                ($profile->exists && $profile->isDirty('membership_tier_id'))
                 || blank($profile->membership_class)
                 || blank($profile->member_type)
                 || blank($profile->member_category)
@@ -125,9 +125,15 @@ class BusinessProfile extends Model
                     : MembershipTier::find($profile->membership_tier_id);
 
                 if ($tier) {
-                    $profile->membership_class = $tier->class;
-                    $profile->member_type = $tier->class_label;
-                    $profile->member_category = $tier->option_label;
+                    if ($profile->exists && $profile->isDirty('membership_tier_id') && ! $profile->isDirty('membership_class') || blank($profile->membership_class)) {
+                        $profile->membership_class = $tier->class;
+                    }
+                    if ($profile->exists && $profile->isDirty('membership_tier_id') && ! $profile->isDirty('member_type') || blank($profile->member_type)) {
+                        $profile->member_type = $tier->class_label;
+                    }
+                    if ($profile->exists && $profile->isDirty('membership_tier_id') && ! $profile->isDirty('member_category') || blank($profile->member_category)) {
+                        $profile->member_category = $tier->option_label;
+                    }
                 }
             }
 
@@ -289,9 +295,15 @@ class BusinessProfile extends Model
         return self::PAYMENT_STATES[$this->paymentApprovalState()];
     }
 
+    public function hasAllRequiredDocuments(): bool
+    {
+        return $this->missingDocuments() === [];
+    }
+
     public function isListed(): bool
     {
         return $this->isEntityApproved()
+            && $this->hasAllRequiredDocuments()
             && $this->isPaymentApproved()
             && ! in_array($this->standing, [self::STANDING_SUSPENDED, self::STANDING_TERMINATED], true)
             && ! in_array($this->status, ['suspended', 'deactivated'], true) // set by an admin or the standing rules
@@ -302,6 +314,10 @@ class BusinessProfile extends Model
     public function listingBlockers(): array
     {
         $blockers = [];
+        $missing = $this->missingDocuments();
+        if ($missing !== []) {
+            $blockers[] = 'Upload all required documents (' . count($missing) . ' missing: ' . implode(', ', $missing) . ')';
+        }
         if (! $this->isEntityApproved()) {
             $blockers[] = match ($this->verification_status) {
                 self::VERIFICATION_CHANGES => 'Update your details as requested and resubmit',
@@ -502,6 +518,12 @@ class BusinessProfile extends Model
                 'url' => $doc->url,
                 'ext' => $doc->extension,
                 'required' => $required,
+                'check_status' => $doc->check_status ?: BusinessDocument::CHECK_PENDING,
+                'check_label' => $doc->check_label,
+                'check_notes' => $doc->check_notes ?? [],
+                'extracted_data' => $doc->extracted_data ?? [],
+                'expires_at' => $doc->expires_at?->format('d M Y'),
+                'verify_url' => $type === 'napsa_certificate' ? \App\Services\DocumentVerification\DocumentVerifier::NAPSA_VERIFY_URL : null,
             ])->all();
         };
 
@@ -525,6 +547,7 @@ class BusinessProfile extends Model
                 'key' => 'one_of',
                 'label' => 'One of: ' . collect($req['one_of'])->map($label)->implode(', '),
                 'options' => collect($req['one_of'])->map($label)->values()->all(),
+                'options_map' => collect($req['one_of'])->mapWithKeys(fn (string $t) => [$t => $label($t)])->all(),
                 'url' => null, 'ext' => null, 'required' => true,
             ]])];
         }

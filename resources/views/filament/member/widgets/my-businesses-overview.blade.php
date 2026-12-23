@@ -10,7 +10,7 @@
     <div class="liv-hero-banner">
         <div>
             <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">
-                LiVCCI Member Workspace
+                LivCCI Member Workspace
             </p>
             <h2 style="margin-top: 0.2rem; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em;">
                 Welcome back, {{ $userName }}

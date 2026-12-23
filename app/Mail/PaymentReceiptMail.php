@@ -28,7 +28,7 @@ class PaymentReceiptMail extends Mailable
     {
         return new Envelope(
             subject: 'LivCCI Payment Receipt - ' . $this->profile->company_name,
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -49,14 +49,39 @@ class PaymentReceiptMail extends Mailable
     public function attachments(): array
     {
         $disk = collect(['local', 'public'])->first(fn (string $d): bool => filled($this->receiptPdfPath) && \Illuminate\Support\Facades\Storage::disk($d)->exists($this->receiptPdfPath));
-        if (! $disk) {
-            return [];
+        if ($disk) {
+            return [
+                \Illuminate\Mail\Mailables\Attachment::fromStorageDisk($disk, $this->receiptPdfPath)
+                    ->as('payment-receipt.pdf')
+                    ->withMime('application/pdf'),
+            ];
         }
 
         return [
-            \Illuminate\Mail\Mailables\Attachment::fromStorageDisk($disk, $this->receiptPdfPath)
-                ->as('payment-receipt.pdf')
-                ->withMime('application/pdf'),
+            \Illuminate\Mail\Mailables\Attachment::fromData(function (): string {
+                $payment = $this->profile->payments()
+                    ->where('status', 'verified')
+                    ->latest('id')
+                    ->first();
+
+                if (! $payment) {
+                    $payment = new \App\Models\BusinessPayment([
+                        'profile_id' => $this->profile->id,
+                        'amount' => $this->amount,
+                        'payment_method' => $this->paymentMethod,
+                        'reference' => $this->reference,
+                        'payment_date' => now()->toDateString(),
+                        'status' => 'verified',
+                    ]);
+                    $payment->receipt_number = 'RCP-' . now()->format('Y') . '-' . str_pad((string) $this->profile->id, 4, '0', STR_PAD_LEFT);
+                    $payment->verified_at = now();
+                }
+
+                return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdfs.payment-receipt', [
+                    'profile' => $this->profile,
+                    'payment' => $payment,
+                ])->setPaper('a4', 'portrait')->output();
+            }, 'payment-receipt.pdf')->withMime('application/pdf'),
         ];
     }
 }

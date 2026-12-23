@@ -7,15 +7,25 @@ use App\Models\BusinessProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Level 1 approval: the Secretariat checks a business's details and documents.
- * Approval alone does not list the business; payment approval is also required (BusinessProfile::syncListing).
+ * Approval requires all required documents to be uploaded — not even an admin can approve
+ * while required documents are missing. Approval alone does not list the business;
+ * payment approval is also required (BusinessProfile::syncListing).
  */
 class BusinessVerificationService
 {
     public function approve(BusinessProfile $profile, ?User $admin = null): BusinessProfile
     {
+        $missing = $profile->missingDocuments();
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'documents' => 'Cannot approve business listing while required documents are missing: ' . implode(', ', $missing) . '.',
+            ]);
+        }
+
         $profile->forceFill([
             'verification_status' => BusinessProfile::VERIFICATION_APPROVED,
             'verification_feedback' => null,

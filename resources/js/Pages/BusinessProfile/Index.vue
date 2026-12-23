@@ -167,7 +167,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <Head title="Member Directory - LiVCCI" />
+    <Head title="Member Directory - LivCCI" />
 
     <PortalOrPublicLayout title="Member Directory" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">
@@ -176,7 +176,7 @@ onUnmounted(() => {
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-gray-950">Member Directory</h1>
-                    <p class="mt-1 text-sm text-gray-500">Connect with {{ profiles.length }} approved LiVCCI member businesses.</p>
+                    <p class="mt-1 text-sm text-gray-500">Connect with {{ profiles.length }} approved LivCCI member businesses.</p>
                 </div>
                 <div class="w-full md:w-80">
                     <input
@@ -406,7 +406,7 @@ onUnmounted(() => {
             </div>
         </section>
 
-        <JoinBand title="Grow your business with the Chamber" text="Join LiVCCI to be listed in the directory and connect with businesses across Livingstone." cta="Join the Chamber" />
+        <JoinBand title="Grow your business with the Chamber" text="Join LivCCI to be listed in the directory and connect with businesses across Livingstone." cta="Join the Chamber" />
 
         <SiteFooter v-if="!isPortal" />
     </div>

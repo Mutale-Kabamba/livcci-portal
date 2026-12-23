@@ -717,6 +717,14 @@ const docProps = (type, required) => ({
   error: docError(type),
   maxMb: req.max_file_mb,
   maxFiles: req.max_files,
+  context: {
+    company_name: form.company_name,
+    tpin: form.tpin,
+    pacra_reg_no: form.pacra_reg_no,
+    business_reg_number: form.business_reg_number,
+    napsa_reg_number: form.napsa_reg_number,
+    owner_director_name: form.full_name,
+  },
 })
 const clearDocError = (type) => {
   Object.keys(errors.value).forEach((k) => {

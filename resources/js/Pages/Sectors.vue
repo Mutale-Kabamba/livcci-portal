@@ -51,7 +51,7 @@ const programmes = [
     {
         title: 'Business Development Services',
         paragraphs: [
-            'LiVCCI delivers comprehensive Business Development Services (BDS) to enhance enterprise competitiveness. We provide mentorship, training, consultancy, market linkage facilitation, and access to digital tools. Our services support businesses at every stage—from startups to established enterprises—helping them improve operational efficiency, access markets, and achieve financial sustainability.',
+            'LivCCI delivers comprehensive Business Development Services (BDS) to enhance enterprise competitiveness. We provide mentorship, training, consultancy, market linkage facilitation, and access to digital tools. Our services support businesses at every stage—from startups to established enterprises—helping them improve operational efficiency, access markets, and achieve financial sustainability.',
             "Through strategic partnerships with sector associations, government agencies, and private providers, we connect entrepreneurs with financial institutions, technology providers, and international markets to accelerate growth and position Livingstone's business community as a hub of innovation and enterprise excellence.",
         ],
         focusLabel: 'Key Focus Areas:',
@@ -60,7 +60,7 @@ const programmes = [
     {
         title: 'Business Incubation Program',
         paragraphs: [
-            'LiVCCI is establishing a comprehensive Business Incubation Center to support MSMEs and startups during their critical early stages. We provide shared infrastructure, specialized business services, mentorship, financing access, and a supportive ecosystem where entrepreneurs can develop viable businesses and scale successfully.',
+            'LivCCI is establishing a comprehensive Business Incubation Center to support MSMEs and startups during their critical early stages. We provide shared infrastructure, specialized business services, mentorship, financing access, and a supportive ecosystem where entrepreneurs can develop viable businesses and scale successfully.',
             "Our incubation model focuses on three core pillars: business services (accounting, legal, administrative support), finance access and investor linkage, and networking between entrepreneurs, service providers, government agencies, and investors. This integrated approach strengthens Livingstone's economic base, creates employment, and attracts investment to the region.",
         ],
         focusLabel: 'Strategic Focus:',
@@ -140,7 +140,7 @@ onUnmounted(() => {
                     <div>
                         <h2 class="text-base font-bold text-[#1D2A68]">Transport &amp; Logistics</h2>
                         <p class="mt-2 text-sm text-gray-600 leading-relaxed">
-                            With strategic access to the Kazungula Bridge and regional borders, LiVCCI supports freight forwarders, transport fleets, and supply chain operators to streamline cross-border trade.
+                            With strategic access to the Kazungula Bridge and regional borders, LivCCI supports freight forwarders, transport fleets, and supply chain operators to streamline cross-border trade.
                         </p>
                     </div>
                     <Link :href="route('directory.index', { portal: 1 })" class="mt-4 inline-flex items-center text-xs font-bold text-[#1876C3] hover:text-[#1D2A68]">

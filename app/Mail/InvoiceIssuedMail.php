@@ -23,7 +23,7 @@ class InvoiceIssuedMail extends Mailable
     {
         return new Envelope(
             subject: 'LivCCI Invoice Issued - ' . $this->invoice->invoice_number,
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -40,6 +40,13 @@ class InvoiceIssuedMail extends Mailable
 
     public function attachments(): array
     {
-        return [];
+        $filename = 'Invoice-' . preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $this->invoice->invoice_number) . '.pdf';
+
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(
+                fn (): string => app(\App\Services\InvoiceService::class)->renderInvoicePdf($this->profile, $this->invoice),
+                $filename,
+            )->withMime('application/pdf'),
+        ];
     }
 }

@@ -461,7 +461,7 @@ class EventRsvpTest extends TestCase
     public function test_order_page_pdfs_and_emails_render(): void
     {
         $event = $this->event([], [['name' => 'Delegate', 'price' => 120]]);
-        $event->sessions()->create(['title' => 'Welcome remarks', 'starts_at' => now()->addDays(10)->setTime(7, 0), 'speaker' => 'LiVCCI President']);
+        $event->sessions()->create(['title' => 'Welcome remarks', 'starts_at' => now()->addDays(10)->setTime(7, 0), 'speaker' => 'LivCCI President']);
         $staff = User::factory()->create(['is_admin' => true, 'role' => 'super_admin']);
         $order = $this->checkout()->start($event, $this->buyer(), $this->lines($event, 2), payWith: 'office');
         $order = $this->payments()->recordOfficePayment($order, EventOrder::METHOD_CASH, $staff);

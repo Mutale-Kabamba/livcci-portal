@@ -21,7 +21,7 @@ class AssetInsuranceAlertMail extends Mailable
     {
         return new Envelope(
             subject: 'Asset insurance: ' . $this->assets->count() . ' ' . str('policy')->plural($this->assets->count()) . ' to renew',
-            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LiVCCI Finance'),
+            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LivCCI Finance'),
         );
     }
 

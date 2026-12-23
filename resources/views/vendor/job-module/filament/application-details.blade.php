@@ -1,4 +1,4 @@
-{{-- LiVCCI override of thinker/laravel-job-module's application details modal. Styled in public/css/livcci-filament.css (.jm-*). --}}
+{{-- LivCCI override of thinker/laravel-job-module's application details modal. Styled in public/css/livcci-filament.css (.jm-*). --}}
 @php
     $status = $application->status;
     $answers = $application->displayAnswers();

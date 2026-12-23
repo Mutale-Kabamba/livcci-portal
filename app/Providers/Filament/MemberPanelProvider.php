@@ -32,7 +32,7 @@ class MemberPanelProvider extends PanelProvider
         return $panel
             ->id('member')
             ->path('dashboard')
-            ->brandName('LiVCCI Member Portal')
+            ->brandName('LivCCI Member Portal')
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('2.25rem')
             ->profile()

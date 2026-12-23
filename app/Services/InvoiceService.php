@@ -52,6 +52,22 @@ class InvoiceService
         return $invoice;
     }
 
+    public function renderInvoicePdf(BusinessProfile $profile, ?Invoice $invoice = null, ?float $overrideAmount = null): string
+    {
+        $invoice ??= $profile->invoices()->latest('id')->first();
+        $amount = $overrideAmount ?? (float) ($invoice?->amount ?? $profile->annual_fee ?? 0);
+        $invoiceNumber = $invoice?->invoice_number ?? ('INV-' . now()->format('Y') . '-' . str_pad((string) $profile->id, 3, '0', STR_PAD_LEFT));
+        $invoiceDate = $invoice?->created_at ?? now();
+
+        return Pdf::loadView('pdfs.premium-invoice', [
+            'profile' => $profile,
+            'invoiceNumber' => $invoiceNumber,
+            'invoiceDate' => $invoiceDate,
+            'annualFee' => $amount,
+            'minimumToActivate' => $amount * 0.5,
+        ])->setPaper('a4', 'portrait')->output();
+    }
+
     public function nextInvoiceNumber(): string
     {
         $year = now()->format('Y');

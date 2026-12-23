@@ -32,11 +32,11 @@
                         $logoPath = public_path('images/logo.png');
                     @endphp
                     @if(file_exists($logoPath))
-                        <img class="logo" src="{{ $logoPath }}" alt="LiVCCI Logo">
+                        <img class="logo" src="{{ $logoPath }}" alt="LivCCI Logo">
                     @endif
                 </td>
                 <td class="title-cell">
-                    <div class="org">Livingstone Chamber of Commerce and Industry (LiVCCI)</div>
+                    <div class="org">Livingstone Chamber of Commerce and Industry (LivCCI)</div>
                     <div class="addr">Address: PO Box 4037, Livingstone</div>
                     <div class="addr">Email: livcci2019@gmail.com</div>
                     <div class="addr">Tel: +260 977 105068 / +260 977 885959</div>

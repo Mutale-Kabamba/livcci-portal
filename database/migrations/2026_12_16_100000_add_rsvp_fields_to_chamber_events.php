@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('chamber_events', function (Blueprint $table) {
-            // news = a post only (what every existing row is); chamber = run and ticketed by LiVCCI;
+            // news = a post only (what every existing row is); chamber = run and ticketed by LivCCI;
             // partner = another organisation's event the chamber helps fill.
             $table->string('kind')->default('news')->after('type')->index();
             $table->dateTime('starts_at')->nullable()->after('event_end_date');

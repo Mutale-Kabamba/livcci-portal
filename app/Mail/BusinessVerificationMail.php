@@ -27,7 +27,7 @@ class BusinessVerificationMail extends Mailable
             subject: $this->kind === self::APPROVED
                 ? 'LivCCI: Your business details have been approved'
                 : 'LivCCI: Please update your business details',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 

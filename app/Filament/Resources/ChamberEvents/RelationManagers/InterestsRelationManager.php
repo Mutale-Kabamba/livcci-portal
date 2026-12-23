@@ -12,7 +12,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
-/** Partner events: the people LiVCCI mobilised (they register with the organiser). */
+/** Partner events: the people LivCCI mobilised (they register with the organiser). */
 class InterestsRelationManager extends RelationManager
 {
     protected static string $relationship = 'interests';

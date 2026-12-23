@@ -53,7 +53,7 @@ const form = useForm({
     buyer: { name: e.value.buyer?.name || '', email: e.value.buyer?.email || '', phone: '' },
     business_profile_id: null,
     lines: [],
-    pay_with: e.value.lenco ? 'lenco' : 'office',
+    pay_with: 'office',
     website: '',
 });
 // The first seat follows the buyer's name until it is edited.
@@ -161,7 +161,7 @@ const fallback = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?a
                                     <p class="font-semibold">{{ event.partner?.name || event.organiser }}</p>
                                 </div>
                             </div>
-                            <p class="mt-4 text-sm leading-relaxed text-site-muted">LiVCCI is helping {{ event.partner?.name || 'our partner' }} reach the business community. Registration and tickets are handled by the organiser.</p>
+                            <p class="mt-4 text-sm leading-relaxed text-site-muted">LivCCI is helping {{ event.partner?.name || 'our partner' }} reach the business community. Registration and tickets are handled by the organiser.</p>
                             <a v-if="event.partner?.registration_url && !event.ended" :href="event.partner.registration_url" target="_blank" rel="noopener noreferrer"
                                class="site-btn-primary mt-5 !h-11 w-full justify-center">Register with {{ event.partner?.name || 'the organiser' }} ↗</a>
                             <p v-if="event.partner?.contact" class="mt-3 text-xs text-site-muted">Enquiries: {{ event.partner.contact }}</p>
@@ -197,7 +197,7 @@ const fallback = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?a
                         <div v-if="!event.rsvp.open" class="p-6 text-sm text-site-muted">{{ event.rsvp.reason }}</div>
 
                         <div v-else-if="event.needs_login" class="p-6">
-                            <p class="text-sm leading-relaxed text-site-muted">This event is for {{ event.audience === 'members' ? 'LiVCCI members' : 'selected LiVCCI members' }}. Sign in with your member account to register.</p>
+                            <p class="text-sm leading-relaxed text-site-muted">This event is for {{ event.audience === 'members' ? 'LivCCI members' : 'selected LivCCI members' }}. Sign in with your member account to register.</p>
                             <a :href="event.login_url" class="site-btn-primary mt-4 !h-11 w-full justify-center">Sign in to register</a>
                             <p class="mt-3 text-center text-xs text-site-muted">Not a member? <Link :href="route('membership')" class="font-semibold text-site-blue hover:underline">Join the Chamber</Link></p>
                         </div>
@@ -256,13 +256,19 @@ const fallback = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?a
 
                                 <div v-if="total > 0" class="mt-5 space-y-2">
                                     <p class="text-xs font-semibold uppercase tracking-wider text-site-muted">Payment</p>
-                                    <label v-if="event.lenco" :class="['flex cursor-pointer gap-3 rounded-base border p-3', form.pay_with === 'lenco' ? 'border-site-blue bg-site-blue/5' : 'border-site-line']">
-                                        <input v-model="form.pay_with" type="radio" value="lenco" class="mt-0.5 text-site-blue focus:ring-site-blue">
-                                        <span><span class="block text-sm font-semibold">Pay online now</span><span class="block text-xs text-site-muted">Mobile money or card. Tickets and receipt are emailed straight away.</span></span>
-                                    </label>
+                                    <div class="flex cursor-not-allowed gap-3 rounded-base border border-dashed border-site-line bg-site-canvas/70 p-3 opacity-80">
+                                        <input type="radio" disabled class="mt-0.5 text-site-muted">
+                                        <span>
+                                            <span class="flex flex-wrap items-center gap-2 text-sm font-semibold text-site-muted">
+                                                Pay online now
+                                                <span class="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Coming Soon</span>
+                                            </span>
+                                            <span class="block text-xs text-site-muted">Mobile money &amp; card payments are coming soon. Please use bank deposit for now.</span>
+                                        </span>
+                                    </div>
                                     <label :class="['flex cursor-pointer gap-3 rounded-base border p-3', form.pay_with === 'office' ? 'border-site-blue bg-site-blue/5' : 'border-site-line']">
                                         <input v-model="form.pay_with" type="radio" value="office" class="mt-0.5 text-site-blue focus:ring-site-blue">
-                                        <span><span class="block text-sm font-semibold">Pay at the LiVCCI office</span><span class="block text-xs text-site-muted">Cash or a bank deposit slip. We hold your seats for 48 hours.</span></span>
+                                        <span><span class="block text-sm font-semibold">Bank deposit / Pay at the LivCCI office</span><span class="block text-xs text-site-muted">Bank deposit slip or cash at the office. We hold your seats for 48 hours.</span></span>
                                     </label>
                                     <p v-if="form.errors.pay_with" class="text-xs text-red-600">{{ form.errors.pay_with }}</p>
                                 </div>

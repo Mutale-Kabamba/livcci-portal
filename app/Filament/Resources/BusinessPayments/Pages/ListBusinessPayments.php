@@ -35,7 +35,7 @@ class ListBusinessPayments extends ListRecords
                         ->required(),
                     TextInput::make('reference')
                         ->label('Lenco reference')
-                        ->placeholder('e.g. LIVCCI-4-20261211083012-AB12')
+                        ->placeholder('e.g. LivCCI-4-20261211083012-AB12')
                         ->required()
                         ->maxLength(120),
                 ])

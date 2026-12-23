@@ -22,7 +22,7 @@ class WelcomeApprovedMember extends Mailable
     {
         return new Envelope(
             subject: 'Welcome to LivCCI - Membership Approved',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -38,6 +38,17 @@ class WelcomeApprovedMember extends Mailable
 
     public function attachments(): array
     {
-        return [];
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(function (): string {
+                $issueDate = now();
+                $validUntil = now()->endOfYear();
+
+                return \Barryvdh\DomPDF\Facade\Pdf::loadView('emails.certificate', [
+                    'profile' => $this->profile,
+                    'issueDate' => $issueDate,
+                    'validUntil' => $validUntil,
+                ])->setPaper('a4', 'landscape')->output();
+            }, 'LivCCI-Membership-Certificate.pdf')->withMime('application/pdf'),
+        ];
     }
 }

@@ -22,7 +22,7 @@ class RenewalReminderMail extends Mailable
     {
         return new Envelope(
             subject: 'LivCCI Membership Renewal Reminder',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -39,6 +39,11 @@ class RenewalReminderMail extends Mailable
 
     public function attachments(): array
     {
-        return [];
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(
+                fn (): string => app(\App\Services\InvoiceService::class)->renderInvoicePdf($this->profile),
+                'LivCCI-Renewal-Invoice.pdf',
+            )->withMime('application/pdf'),
+        ];
     }
 }

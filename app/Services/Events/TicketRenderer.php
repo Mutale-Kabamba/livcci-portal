@@ -93,7 +93,7 @@ class TicketRenderer
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//LiVCCI//Events//EN',
+            'PRODID:-//LivCCI//Events//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',

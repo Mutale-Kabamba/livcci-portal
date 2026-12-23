@@ -33,7 +33,7 @@ class MembershipStandingNoticeMail extends Mailable
             subject: $this->notice === self::TERMINATED
                 ? 'LivCCI Membership Terminated: Reinstatement Window Open'
                 : 'LivCCI Notice of Subscription Default and Suspension',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -47,5 +47,19 @@ class MembershipStandingNoticeMail extends Mailable
                 'outstanding' => $this->outstanding,
             ],
         );
+    }
+
+    public function attachments(): array
+    {
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(
+                fn (): string => app(\App\Services\InvoiceService::class)->renderInvoicePdf(
+                    $this->profile,
+                    null,
+                    $this->outstanding > 0 ? $this->outstanding : null,
+                ),
+                'LivCCI-Outstanding-Invoice.pdf',
+            )->withMime('application/pdf'),
+        ];
     }
 }

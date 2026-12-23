@@ -74,6 +74,13 @@ class MembershipStandingTest extends TestCase
             'is_active' => true,
         ], $attributes));
 
+        foreach (array_keys(BusinessProfile::REQUIRED_DOCUMENTS) as $type) {
+            $profile->documents()->create([
+                'document_type' => $type,
+                'path' => "documents/{$type}.pdf",
+            ]);
+        }
+
         foreach ($paidYears as $year) {
             MembershipSubscription::create([
                 'business_profile_id' => $profile->id,
@@ -173,7 +180,7 @@ class MembershipStandingTest extends TestCase
         $this->assertSame('2027-12-31', $profile->subscription_expiry->toDateString());
     }
 
-    public function test_paying_after_the_reinstatement_window_does_not_reinstate(): void
+    public function test_paying_in_the_same_year_cycle_reinstates_even_after_ninety_days(): void
     {
         $profile = $this->member();
         foreach (['2027-01-01', '2027-04-01', '2027-05-02'] as $day) {
@@ -184,8 +191,31 @@ class MembershipStandingTest extends TestCase
         $this->service()->applyPayment($profile->fresh(), 1800);
         $profile = $this->service()->refresh($profile->fresh());
 
+        $this->assertSame(BusinessProfile::STANDING_GOOD, $profile->standing);
+        $this->assertSame('approved', $profile->status);
+        $this->assertTrue($profile->is_active);
+        $this->assertNull($profile->terminated_at);
+    }
+
+    public function test_paying_in_a_new_year_cycle_does_not_auto_reinstate_but_manual_reinstate_works(): void
+    {
+        $profile = $this->member();
+        foreach (['2027-01-01', '2027-04-01', '2027-05-02'] as $day) {
+            $this->runOn($day);
+        }
+
+        Carbon::setTestNow('2028-01-15 10:00');
+        $this->service()->applyPayment($profile->fresh(), 1800);
+        $profile = $this->service()->refresh($profile->fresh());
+
         $this->assertSame(BusinessProfile::STANDING_TERMINATED, $profile->standing);
         $this->assertTrue(MembershipStandingService::eligibleForRemovalQuery()->whereKey($profile->id)->exists());
+
+        $profile = $this->service()->reinstate($profile);
+        $this->assertSame(BusinessProfile::STANDING_GOOD, $profile->standing);
+        $this->assertSame('approved', $profile->status);
+        $this->assertTrue($profile->is_active);
+        $this->assertNull($profile->terminated_at);
     }
 
     public function test_partial_payment_does_not_restore_good_standing(): void

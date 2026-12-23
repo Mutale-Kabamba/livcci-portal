@@ -211,14 +211,14 @@ class LiveDemoSeeder extends Seeder
             ['name' => 'Member delegate', 'price' => 0, 'audience_restriction' => 'members', 'description' => 'Two free passes per member business'],
             ['name' => 'Exhibitor stand (3 x 3 m)', 'price' => 1500, 'quantity' => 40],
         ], [
-            ['09:00', 'Official opening', 'LiVCCI President'],
+            ['09:00', 'Official opening', 'LivCCI President'],
             ['10:30', 'B2B matchmaking sessions', null],
             ['14:00', 'Tourism investment panel', 'Zambia Tourism Agency'],
         ]);
 
         $upgrade('MSME Financial Management Workshop', [
             '_start' => '08:30', '_end' => '12:30',
-            'venue' => 'LiVCCI Boardroom, Old Civic Centre',
+            'venue' => 'LivCCI Boardroom, Old Civic Centre',
             'audience' => ChamberEvent::AUDIENCE_MEMBERS,
             'capacity' => 40,
             'waitlist_enabled' => true,
@@ -233,7 +233,7 @@ class LiveDemoSeeder extends Seeder
 
         $upgrade('Quarterly General Members Meeting', [
             '_start' => '14:00', '_end' => '16:30',
-            'venue' => 'LiVCCI Boardroom, Old Civic Centre',
+            'venue' => 'LivCCI Boardroom, Old Civic Centre',
             'audience' => ChamberEvent::AUDIENCE_SELECTED,
             'require_good_standing' => true,
         ], [
@@ -247,7 +247,7 @@ class LiveDemoSeeder extends Seeder
             'starts_at' => $at($forumDay, '08:30'),
             'ends_at' => $at($forumDay, '16:00'),
             'venue' => 'Avani Victoria Falls Resort',
-            'description' => "Investors, operators and government meet to discuss tourism projects in the Southern Province.\n\nOrganised by the Zambia Development Agency. LiVCCI members are encouraged to attend.",
+            'description' => "Investors, operators and government meet to discuss tourism projects in the Southern Province.\n\nOrganised by the Zambia Development Agency. LivCCI members are encouraged to attend.",
             'image_url' => 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1600&q=80',
             'partner_name' => 'Zambia Development Agency',
             'partner_registration_url' => 'https://www.zda.org.zm/',

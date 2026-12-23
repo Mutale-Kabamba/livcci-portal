@@ -7,7 +7,7 @@
             ['icon' => '📊', 'title' => 'Business Sectors', 'sub' => 'Key industries & BDS support', 'href' => \App\Filament\Member\Pages\BusinessSectors::getUrl()],
             ['icon' => '🎯', 'title' => 'Strategic Goals', 'sub' => '2026–2030 Chamber roadmap', 'href' => \App\Filament\Member\Pages\StrategicGoals::getUrl()],
             ['icon' => '🏛', 'title' => 'Chamber Leadership', 'sub' => 'Elected Board of Directors', 'href' => \App\Filament\Member\Pages\ChamberLeadership::getUrl()],
-            ['icon' => 'ℹ', 'title' => 'About LiVCCI', 'sub' => 'Mission, vision & secretariat', 'href' => \App\Filament\Member\Pages\AboutLivcci::getUrl()],
+            ['icon' => 'ℹ', 'title' => 'About LivCCI', 'sub' => 'Mission, vision & secretariat', 'href' => \App\Filament\Member\Pages\AboutLivcci::getUrl()],
         ];
     @endphp
 

@@ -27,7 +27,7 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll));
 </script>
 
 <template>
-    <Head :title="`${profile.company_name} - Member Directory - LiVCCI`" />
+    <Head :title="`${profile.company_name} - Member Directory - LivCCI`" />
 
     <div class="site-public min-h-screen flex flex-col bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="directory" />

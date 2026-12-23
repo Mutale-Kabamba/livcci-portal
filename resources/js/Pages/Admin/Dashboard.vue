@@ -552,7 +552,7 @@ const saveMemberSpotlight = () => {
     <AuthenticatedLayout>
         <template #header>
             <div class="flex justify-between items-center">
-                <h2 class="font-semibold text-xl text-[#1D2A68] leading-tight">LiVCCI {{ formattedRole }} Dashboard</h2>
+                <h2 class="font-semibold text-xl text-[#1D2A68] leading-tight">LivCCI {{ formattedRole }} Dashboard</h2>
                 <div class="flex items-center gap-3">
                     <Link v-if="canViewReports" :href="route('admin.reports.index')" class="bg-[#1D2A68] text-white text-sm font-bold py-2 px-4 rounded hover:bg-[#15204f] shadow-sm transition">
                         Reports Center
@@ -959,7 +959,7 @@ const saveMemberSpotlight = () => {
                     <div class="bg-white shadow sm:rounded-lg overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                             <h3 class="text-lg font-bold text-[#1D2A68]">Strategic Plan Tracker</h3>
-                            <p class="text-sm text-gray-500 mt-1">Drag the slider or enter percentages for each LiVCCI strategic goal.</p>
+                            <p class="text-sm text-gray-500 mt-1">Drag the slider or enter percentages for each LivCCI strategic goal.</p>
                         </div>
                         <div class="p-6 space-y-5">
                             <div v-for="goal in strategicGoals" :key="goal.key" class="rounded-lg border border-gray-200 p-4">

@@ -48,7 +48,7 @@ class BusinessApprovalTest extends TestCase
     }
 
     /** A freshly registered business: details under review, unpaid invoice, open subscription. */
-    private function applicant(float $fee = 1800): array
+    private function applicant(float $fee = 1800, bool $withDocuments = true): array
     {
         $tier = MembershipTier::firstOrCreate(['code' => 'chamber-a'], [
             'class' => 'chamber', 'name' => 'Category A', 'annual_fee' => $fee, 'is_active' => true,
@@ -60,6 +60,14 @@ class BusinessApprovalTest extends TestCase
             'total_paid' => 0,
             'status' => 'pending',
         ]);
+        if ($withDocuments) {
+            foreach (array_keys(BusinessProfile::REQUIRED_DOCUMENTS) as $type) {
+                $profile->documents()->create([
+                    'document_type' => $type,
+                    'path' => "documents/{$type}.pdf",
+                ]);
+            }
+        }
         $invoice = Invoice::create([
             'profile_id' => $profile->id, 'amount' => $fee, 'status' => 'Unpaid',
             'invoice_number' => 'INV-' . $profile->id, 'due_date' => '2027-04-09',
@@ -90,6 +98,46 @@ class BusinessApprovalTest extends TestCase
         $this->assertSame(BusinessProfile::VERIFICATION_PENDING, $profile->fresh()->verification_status);
         $this->assertFalse($profile->fresh()->isListed());
         $this->assertSame(BusinessProfile::PAYMENT_UNPAID, $profile->fresh()->paymentApprovalState());
+    }
+
+    public function test_admin_cannot_approve_or_list_when_required_documents_are_missing(): void
+    {
+        [$profile, $invoice] = $this->applicant(1800, withDocuments: false);
+
+        // Even with full payment, cannot approve details while required documents are missing.
+        $this->onlinePayment($profile, $invoice, 1800);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        app(BusinessVerificationService::class)->approve($profile->fresh(), $this->admin);
+    }
+
+    public function test_business_cannot_be_listed_without_all_required_documents_even_if_approved_and_paid(): void
+    {
+        [$profile, $invoice] = $this->applicant(1800, withDocuments: false);
+        $profile->forceFill([
+            'verification_status' => BusinessProfile::VERIFICATION_APPROVED,
+        ])->save();
+
+        // Missing all 4 required documents.
+        $this->onlinePayment($profile->fresh(), $invoice, 1800);
+        $profile->refresh();
+        $this->assertFalse($profile->hasAllRequiredDocuments());
+        $this->assertFalse($profile->isListed());
+        $this->assertFalse($profile->is_active);
+        $this->assertSame('pending', $profile->status);
+
+        // Adding only 3 of the 4 still blocks listing.
+        foreach (array_slice(array_keys(BusinessProfile::REQUIRED_DOCUMENTS), 0, 3) as $type) {
+            $profile->documents()->create(['document_type' => $type, 'path' => "documents/{$type}.pdf"]);
+        }
+        $profile->refresh()->syncListing();
+        $this->assertFalse($profile->fresh()->isListed());
+
+        // Adding the 4th required document allows listing.
+        $last = array_slice(array_keys(BusinessProfile::REQUIRED_DOCUMENTS), 3, 1)[0];
+        $profile->documents()->create(['document_type' => $last, 'path' => "documents/{$last}.pdf"]);
+        $profile->refresh()->syncListing();
+        $this->assertTrue($profile->fresh()->isListed());
     }
 
     public function test_online_payment_is_auto_approved_but_does_not_list_without_details_approval(): void

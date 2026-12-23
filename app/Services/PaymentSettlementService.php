@@ -23,7 +23,7 @@ class PaymentSettlementService
         ?Invoice $invoice,
         float $amount
     ): BusinessPayment {
-        $reference = 'LIVCCI-' . $profile->id . '-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
+        $reference = 'LivCCI-' . $profile->id . '-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
 
         return BusinessPayment::create([
             'profile_id' => $profile->id,

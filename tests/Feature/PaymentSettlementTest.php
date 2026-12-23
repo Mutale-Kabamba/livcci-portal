@@ -48,6 +48,13 @@ class PaymentSettlementTest extends TestCase
             'total_paid' => 0,
         ]);
 
+        foreach (array_keys(BusinessProfile::REQUIRED_DOCUMENTS) as $type) {
+            $profile->documents()->create([
+                'document_type' => $type,
+                'path' => "documents/{$type}.pdf",
+            ]);
+        }
+
         $invoice = Invoice::create([
             'profile_id' => $profile->id, 'amount' => 1800, 'status' => 'Unpaid',
             'invoice_number' => 'INV-TEST-001', 'due_date' => now()->addDays(30)->toDateString(),

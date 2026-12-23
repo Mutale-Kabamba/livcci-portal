@@ -12,11 +12,32 @@
 }
 
 .dark {
-    --livcci-bg: #0f1117;
-    --livcci-surface: #18181b;
-    --livcci-subtle: rgba(255, 255, 255, 0.04);
-    --livcci-border: rgba(255, 255, 255, 0.1);
-    --livcci-border-hover: rgba(96, 165, 250, 0.45);
+    --livcci-bg: #1e2638;
+    --livcci-surface: #263044;
+    --livcci-subtle: rgba(255, 255, 255, 0.07);
+    --livcci-border: rgba(148, 163, 184, 0.22);
+    --livcci-border-hover: rgba(96, 165, 250, 0.55);
+}
+
+/* Soften Filament's built-in near-black dark mode chrome & panels */
+.dark .fi-topbar,
+.dark .fi-sidebar,
+.dark .fi-section,
+.dark .fi-ta-ctn,
+.dark .fi-modal-window,
+.dark .fi-dropdown-panel {
+    background-color: var(--livcci-surface) !important;
+    border-color: var(--livcci-border) !important;
+}
+
+.dark .fi-ta-header-cell,
+.dark .fi-section-header {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark .fi-input-wrp {
+    background-color: rgba(15, 23, 42, 0.28) !important;
+    border-color: var(--livcci-border) !important;
 }
 
 /* Global flat canvas & zero shadows across Filament chrome and widgets */

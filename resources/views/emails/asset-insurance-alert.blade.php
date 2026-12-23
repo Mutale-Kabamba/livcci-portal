@@ -1,29 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>Asset insurance</title></head>
-<body style="margin:0;padding:24px 0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
-<table role="presentation" width="640" align="center" cellspacing="0" cellpadding="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
-<tr><td style="background:#1D2A68;padding:20px 26px;border-bottom:4px solid #F4B223;">
-    <p style="margin:0 0 4px 0;color:#F4B223;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">LiVCCI Finance</p>
-    <h1 style="margin:0;color:#ffffff;font-size:20px;">Asset insurance to renew</h1>
-</td></tr>
-<tr><td style="padding:22px 26px;">
-    <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;">The insurance on these assets has lapsed or lapses within 30 days:</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;border-collapse:collapse;">
-        <tr style="background:#f3f4f6;"><th align="left" style="padding:6px 8px;">Asset</th><th align="left" style="padding:6px 8px;">Insurer / policy</th><th align="left" style="padding:6px 8px;">Cover ends</th></tr>
-        @foreach ($assets as $asset)
-            <tr>
-                <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;">{{ $asset->tag }} · {{ $asset->name }}</td>
-                <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;">{{ $asset->insurer ?: '-' }}{{ $asset->policy_number ? ' · ' . $asset->policy_number : '' }}</td>
-                <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;color:{{ $asset->insurance_expires_on->isPast() ? '#b91c1c' : '#111827' }};">
-                    {{ $asset->insurance_expires_on->format('d M Y') }}{{ $asset->insurance_expires_on->isPast() ? ' (lapsed)' : '' }}
-                </td>
+@extends('emails.layouts.base', ['theme' => 'warning'])
+
+@section('title', 'Asset Insurance Renewal Alert — LivCCI')
+@section('badge', 'INSURANCE')
+@section('heading', 'Asset insurance to renew')
+@section('subheading', 'The insurance cover on these Chamber assets has lapsed or expires within 30 days.')
+@section('preheader', 'One or more LivCCI assets require insurance renewal.')
+
+@section('content')
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px 0;font-size:13px;border-collapse:collapse;">
+        <thead>
+            <tr style="background-color:#f8fafc;">
+                <th align="left" style="padding:9px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:700;">Asset</th>
+                <th align="left" style="padding:9px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:700;">Insurer / Policy</th>
+                <th align="left" style="padding:9px 10px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:700;">Cover Ends</th>
             </tr>
-        @endforeach
+        </thead>
+        <tbody>
+            @foreach ($assets as $asset)
+                <tr>
+                    <td style="padding:9px 10px;border-bottom:1px solid #eef2f6;color:#111827;font-weight:600;">{{ $asset->tag }} &middot; {{ $asset->name }}</td>
+                    <td style="padding:9px 10px;border-bottom:1px solid #eef2f6;color:#475569;">{{ $asset->insurer ?: '-' }}{{ $asset->policy_number ? ' · ' . $asset->policy_number : '' }}</td>
+                    <td style="padding:9px 10px;border-bottom:1px solid #eef2f6;font-weight:700;color:{{ $asset->insurance_expires_on->isPast() ? '#B91C1C' : '#111827' }};">
+                        {{ $asset->insurance_expires_on->format('d M Y') }}{{ $asset->insurance_expires_on->isPast() ? ' (lapsed)' : '' }}
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
     </table>
-    <p style="margin:18px 0 0 0;"><a href="{{ $url }}" style="display:inline-block;background:#1876c3;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:11px 18px;border-radius:8px;">Open the asset register</a></p>
-    <p style="margin:14px 0 0 0;font-size:12px;color:#6b7280;">Once renewed, update the cover end date on each asset to stop these reminders.</p>
-</td></tr>
-</table>
-</body>
-</html>
+
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
+        <tr>
+            <td style="border-radius:999px;background-color:#B45309;">
+                <a href="{{ $url }}" style="display:inline-block;padding:13px 28px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;border-radius:999px;">Open Asset Register</a>
+            </td>
+        </tr>
+    </table>
+@endsection
+
+@section('after_card')
+    <p style="margin:0 0 4px 0;font-weight:700;color:#78350F;">Internal LivCCI Finance Reminder</p>
+    <p style="margin:0;">Once renewed, update the cover end date on each asset to stop these reminders.</p>
+@endsection

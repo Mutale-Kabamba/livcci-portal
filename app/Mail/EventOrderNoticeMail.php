@@ -27,11 +27,11 @@ class EventOrderNoticeMail extends Mailable
 
         return new Envelope(
             subject: match ($this->kind) {
-                self::PAY_AT_OFFICE => 'Seats held, please pay at the LiVCCI office: ' . $title,
+                self::PAY_AT_OFFICE => 'Seats held, please pay at the LivCCI office: ' . $title,
                 self::REFUNDED => 'Refund recorded: ' . $title,
                 default => 'Booking cancelled: ' . $title,
             },
-            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LiVCCI Events'),
+            from: new Address(config('mail.from.address', 'livcci@oristudiozm.com'), 'LivCCI Events'),
         );
     }
 

@@ -326,7 +326,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <Head title="News & Events - LiVCCI" />
+    <Head title="News & Events - LivCCI" />
 
     <PortalOrPublicLayout title="News & Events" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">

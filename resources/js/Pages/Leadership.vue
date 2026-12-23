@@ -106,7 +106,7 @@ const getContactLink = (member, type) => {
 const leadershipHero = props.content.hero || {
     badge: 'Board of Directors',
     title: 'Chamber Leadership',
-    description: 'Meet the elected board of directors guiding LiVCCI (Elected November 2024)'
+    description: 'Meet the elected board of directors guiding LivCCI (Elected November 2024)'
 };
 // Board cards: photo, role, bio excerpt; "Read more" opens the full biography.
 const activeMember = ref(null);
@@ -149,7 +149,7 @@ const memberLinks = (member) => {
 </script>
 
 <template>
-    <Head title="Leadership - LiVCCI" />
+    <Head title="Leadership - LivCCI" />
 
     <PortalOrPublicLayout title="Chamber Leadership" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">

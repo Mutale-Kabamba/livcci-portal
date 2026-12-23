@@ -166,7 +166,7 @@ class MyBusinessResource extends Resource
 
                     Section::make('Documents')
                         ->icon(Heroicon::OutlinedPaperClip)
-                        ->description('To replace a file, choose "Edit" and upload the new one.')
+                        ->description('Upload missing documents or replace existing ones directly here (PDF, JPG, or PNG, max 10 MB).')
                         ->schema([
                             View::make('filament.shared.document-list'),
                         ]),

@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/business/{profile}/invoice', [BusinessProfileController::class, 'downloadInvoice'])->name('profile.business.invoice.download');
     Route::get('/dashboard/business/{profile}/certificate', [BusinessProfileController::class, 'downloadMemberCertificate'])->name('profile.business.certificate.download');
     Route::get('/dashboard/business/receipt/{payment}', [BusinessProfileController::class, 'downloadReceipt'])->name('profile.business.receipt.download');
+    Route::post('/dashboard/business/{profile}/documents', [BusinessProfileController::class, 'uploadDocument'])->name('profile.business.documents.upload');
 
     Route::post('/dashboard/payments/lenco/initiate', [LencoPaymentController::class, 'initiate'])->name('payments.lenco.initiate');
     Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');

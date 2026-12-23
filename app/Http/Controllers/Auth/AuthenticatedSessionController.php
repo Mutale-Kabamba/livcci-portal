@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the main LiVCCI login view.
+     * Display the main LivCCI login view.
      */
     public function create(): Response
     {

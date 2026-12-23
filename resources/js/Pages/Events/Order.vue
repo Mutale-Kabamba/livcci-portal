@@ -72,7 +72,11 @@ const pay = async () => {
     }
 };
 
-onMounted(() => { if (props.autoPay) pay(); });
+onMounted(() => {
+    if (props.autoPay) {
+        payMessage.value = 'Online payments are coming soon. For now, please pay via bank deposit and quote your booking reference.';
+    }
+});
 
 const resending = ref(false);
 const resend = () => {
@@ -117,17 +121,22 @@ const statusTone = {
                     <!-- Waiting for payment -->
                     <div v-if="order.status === 'pending'" class="rounded-xl border border-amber-200 bg-amber-50 p-6">
                         <template v-if="order.method === 'lenco'">
-                            <p class="font-semibold text-amber-900">Your seats are held for a few minutes while you pay.</p>
-                            <p class="mt-1 text-sm text-amber-900/80">Pay {{ money(order.total) }} by mobile money or card. Your tickets and receipt are emailed as soon as the payment is confirmed.</p>
-                            <button type="button" class="site-btn-primary mt-4 !h-11" :disabled="paying" @click="pay">{{ paying ? 'Opening…' : `Pay ${money(order.total)} now` }}</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="font-semibold text-amber-900">Online payments are coming soon</p>
+                                <span class="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Coming Soon</span>
+                            </div>
+                            <p class="mt-1 text-sm leading-relaxed text-amber-900/80">
+                                For now, please pay <strong>{{ money(order.total) }}</strong> via <strong>bank deposit</strong> (or cash at the LivCCI office) and quote <strong class="font-mono">{{ order.reference }}</strong>. We'll email your tickets once payment is confirmed.
+                            </p>
+                            <p class="mt-3 text-sm text-amber-900/80">LivCCI, Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone · +260 977 105068</p>
                         </template>
                         <template v-else>
-                            <p class="font-semibold text-amber-900">Pay at the LiVCCI office to confirm</p>
+                            <p class="font-semibold text-amber-900">Pay at the LivCCI office to confirm</p>
                             <p class="mt-1 text-sm leading-relaxed text-amber-900/80">
                                 Your seats are held until <strong>{{ order.expires_at }}</strong>. Pay <strong>{{ money(order.total) }}</strong> in cash at the office,
                                 or bring a bank deposit slip, and quote <strong class="font-mono">{{ order.reference }}</strong>. We'll email your tickets once payment is recorded.
                             </p>
-                            <p class="mt-3 text-sm text-amber-900/80">LiVCCI, Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone · +260 977 105068</p>
+                            <p class="mt-3 text-sm text-amber-900/80">LivCCI, Room 1, Old Civic Centre, Mosi-oa-Tunya Road, Livingstone · +260 977 105068</p>
                         </template>
                         <p v-if="payMessage" class="mt-3 text-sm font-semibold text-amber-900">{{ payMessage }}</p>
                     </div>

@@ -7,8 +7,6 @@ use App\Services\PaymentSettlementService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\Layout\Split;
-use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -28,44 +26,34 @@ class RecentInvoicesTable extends TableWidget
                 Invoice::query()
                     ->with('businessProfile')
                     ->latest('id')
-                    ->limit(10)
             )
-            ->contentGrid([
-                'md' => 2,
-                'xl' => 3,
-            ])
+            ->defaultPaginationPageOption(10)
+            ->paginationPageOptions([10, 25])
             ->columns([
-                Stack::make([
-                    Split::make([
-                        TextColumn::make('invoice_number')
-                            ->searchable()
-                            ->weight('bold')
-                            ->size('md'),
-                        TextColumn::make('status')
-                            ->badge()
-                            ->grow(false)
-                            ->color(fn (?string $state): string => match (strtolower((string) $state)) {
-                                'paid' => 'success',
-                                'unpaid' => 'warning',
-                                default => 'gray',
-                            }),
-                    ]),
-                    TextColumn::make('businessProfile.company_name')
-                        ->color('primary')
-                        ->size('xs')
-                        ->searchable(),
-                    Split::make([
-                        TextColumn::make('amount')
-                            ->money('ZMW')
-                            ->weight('bold')
-                            ->size('sm'),
-                        TextColumn::make('due_date')
-                            ->date()
-                            ->prefix('Due ')
-                            ->size('xs')
-                            ->color('gray'),
-                    ]),
-                ])->space(2),
+                TextColumn::make('invoice_number')
+                    ->label('Invoice')
+                    ->searchable()
+                    ->weight('semibold'),
+                TextColumn::make('businessProfile.company_name')
+                    ->label('Business')
+                    ->searchable()
+                    ->limit(35),
+                TextColumn::make('amount')
+                    ->label('Amount')
+                    ->money('ZMW')
+                    ->alignEnd(),
+                TextColumn::make('due_date')
+                    ->label('Due')
+                    ->date('M j, Y')
+                    ->color('gray'),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (?string $state): string => match (strtolower((string) $state)) {
+                        'paid' => 'success',
+                        'unpaid' => 'warning',
+                        default => 'gray',
+                    }),
             ])
             ->recordActions([
                 Action::make('markPaid')

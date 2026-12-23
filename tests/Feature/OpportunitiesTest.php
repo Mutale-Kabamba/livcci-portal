@@ -24,7 +24,7 @@ use App\Filament\JobModule\Pages\ListJobListings;
 use Thinker\JobModule\Models\JobApplication;
 use Thinker\JobModule\Models\JobListing;
 
-/** Opportunities run on thinker/laravel-job-module; these cover how LiVCCI wires it up. */
+/** Opportunities run on thinker/laravel-job-module; these cover how LivCCI wires it up. */
 class OpportunitiesTest extends TestCase
 {
     use RefreshDatabase;

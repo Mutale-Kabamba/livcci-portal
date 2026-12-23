@@ -1,22 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>LivCCI</title></head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,sans-serif;color:#111827;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:24px 0;"><tr><td align="center">
-<table role="presentation" width="640" cellspacing="0" cellpadding="0" style="max-width:640px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;">
-<tr><td style="background:#1D2A68;padding:20px 24px;"><h1 style="margin:0;color:#ffffff;font-size:22px;">Payment not approved</h1></td></tr>
-<tr><td style="padding:24px;">
-<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Dear {{ $profile->company_name }},</p>
-<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">We could not approve the payment you submitted:</p>
-<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;"><strong>Amount:</strong> ZMW {{ number_format((float) $payment->amount, 2) }}<br>
-<strong>Method:</strong> {{ $payment->payment_method }}<br>
-<strong>Reference:</strong> {{ $payment->reference ?: '—' }}<br>
-<strong>Date:</strong> {{ optional($payment->payment_date)->format('d M Y') }}</p>
-<div style="margin:0 0 12px 0;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;font-size:15px;line-height:1.6;white-space:pre-line;"><strong>Reason:</strong> {{ $payment->rejection_reason }}</div>
-<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Please upload a clear proof of payment again from <strong>My Payments</strong> in the Member Portal, or pay online.</p>
-<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;"><a href="{{ url('/dashboard/my-payments') }}" style="color:#1876C3;font-weight:bold;">Go to My Payments</a></p>
-<p style="margin:20px 0 0 0;font-size:15px;line-height:1.6;">Regards,<br><strong>LivCCI Secretariat</strong></p>
-<p style="margin:16px 0 0 0;font-size:12px;line-height:1.6;color:#6b7280;">Room 1, Old Civic Centre, Mosi-oa-Tunya Road | PO Box 4037, Livingstone | livcci2019@gmail.com | +260 977 105068 / +260 977 885959</p>
-</td></tr></table></td></tr></table>
-</body>
-</html>
+@extends('emails.layouts.base', ['theme' => 'danger'])
+
+@section('title', 'Payment Needs Attention')
+@section('badge', 'RE-UPLOAD')
+@section('heading', 'Payment proof not approved')
+@section('subheading', 'We reviewed the proof of payment of ZMW ' . number_format((float) $payment->amount, 2) . ' for ' . $profile->company_name . ' and could not approve it yet.')
+@section('preheader', 'Your submitted proof of payment needs attention. Please re-upload a clear bank deposit slip.')
+
+@section('content')
+    @if (filled($payment->rejection_reason))
+        <div style="margin:0 0 20px 0;padding:14px 16px;background-color:#fef2f2;border-left:3px solid #B91C1C;border-radius:8px;font-size:14px;color:#7f1d1d;">
+            <strong>Reason:</strong> {{ $payment->rejection_reason }}
+        </div>
+    @endif
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px 0;">
+        <tr>
+            <td valign="top" style="width:32px;padding:4px 0 10px 0;">
+                <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:999px;background-color:#B91C1C;color:#ffffff;font-size:12px;font-weight:700;">1</span>
+            </td>
+            <td valign="top" style="padding:4px 0 10px 8px;font-size:14px;color:#1e293b;">Open <strong>My Payments</strong> in the Member Portal</td>
+        </tr>
+        <tr>
+            <td valign="top" style="width:32px;padding:4px 0 0 0;">
+                <span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:999px;background-color:#B91C1C;color:#ffffff;font-size:12px;font-weight:700;">2</span>
+            </td>
+            <td valign="top" style="padding:4px 0 0 8px;font-size:14px;color:#1e293b;">Upload a clear bank deposit slip or updated proof of payment</td>
+        </tr>
+    </table>
+
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;">
+        <tr>
+            <td style="border-radius:999px;background-color:#B91C1C;">
+                <a href="{{ url('/dashboard/my-payments') }}" style="display:inline-block;padding:13px 28px;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;border-radius:999px;">Upload Updated Proof</a>
+            </td>
+        </tr>
+    </table>
+@endsection
+
+@section('after_card')
+    <p style="margin:0 0 4px 0;font-weight:700;color:#881337;">Think this was a mistake?</p>
+    <p style="margin:0;">Reply directly to this email with your deposit reference and our Secretariat will assist.</p>
+@endsection

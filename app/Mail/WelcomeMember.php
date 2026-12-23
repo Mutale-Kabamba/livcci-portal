@@ -26,7 +26,7 @@ class WelcomeMember extends Mailable
     {
         return new Envelope(
             subject: 'Welcome to LivCCI Member Portal',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 
@@ -43,14 +43,26 @@ class WelcomeMember extends Mailable
 
     public function attachments(): array
     {
-        if (!$this->profile?->invoice_pdf_path) {
+        if (! $this->profile) {
             return [];
         }
 
+        if ($this->profile->invoice_pdf_path) {
+            $relative = ltrim(str_replace('/storage/', '', $this->profile->invoice_pdf_path), '/');
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($relative)) {
+                return [
+                    Attachment::fromStorageDisk('public', $relative)
+                        ->as('Invoice.pdf')
+                        ->withMime('application/pdf'),
+                ];
+            }
+        }
+
         return [
-            Attachment::fromStorageDisk('public', ltrim(str_replace('/storage/', '', $this->profile->invoice_pdf_path), '/'))
-                ->as('Invoice.pdf')
-                ->withMime('application/pdf'),
+            Attachment::fromData(
+                fn (): string => app(\App\Services\InvoiceService::class)->renderInvoicePdf($this->profile),
+                'Invoice.pdf',
+            )->withMime('application/pdf'),
         ];
     }
 }

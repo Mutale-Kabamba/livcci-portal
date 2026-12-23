@@ -8,10 +8,15 @@ use App\Mail\InvoiceIssuedMail;
 use App\Models\BusinessPayment;
 use App\Models\BusinessProfile;
 use App\Models\Invoice;
+use App\Services\BusinessDocumentService;
 use App\Services\BusinessProfileFileService;
+use App\Support\ApplicationRequirements;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -24,6 +29,54 @@ class BusinessProfileController extends Controller
     public function __construct(BusinessProfileFileService $fileService)
     {
         $this->fileService = $fileService;
+    }
+
+    /**
+     * Inline document upload / replacement from the Business Profile Documents card.
+     * Automatically runs DocumentVerifier and returns the verification result as JSON.
+     */
+    public function uploadDocument(Request $request, BusinessProfile $profile, BusinessDocumentService $documents): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless(
+            $user && ($profile->user_id === $user->id || Gate::forUser($user)->allows('manage_members')),
+            403
+        );
+
+        $validated = $request->validate([
+            'document_type' => ['required', 'string', 'in:' . implode(',', array_keys(ApplicationRequirements::DOCUMENTS))],
+            'file' => ['required', 'file', 'mimes:' . implode(',', ApplicationRequirements::MIMES), 'max:' . ApplicationRequirements::MAX_FILE_KB],
+        ]);
+
+        $type = $validated['document_type'];
+
+        if (! ApplicationRequirements::isMultiple($type)) {
+            $profile->documents()->where('document_type', $type)->delete();
+        } else {
+            $count = $profile->documents()->where('document_type', $type)->count();
+            if ($count >= ApplicationRequirements::MAX_FILES) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Maximum of ' . ApplicationRequirements::MAX_FILES . ' files reached for this document type.',
+                ], 422);
+            }
+        }
+
+        $doc = $documents->storeFile($profile, $type, $validated['file']);
+        $profile->refresh()->syncListing();
+
+        return response()->json([
+            'ok' => true,
+            'document' => [
+                'id' => $doc->id,
+                'label' => $doc->label,
+                'url' => $doc->url,
+                'check_status' => $doc->check_status,
+                'check_label' => $doc->check_label,
+                'check_notes' => $doc->check_notes ?? [],
+                'expires_at' => $doc->expires_at?->format('d M Y'),
+            ],
+        ]);
     }
 
     /**

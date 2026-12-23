@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BusinessDocument;
 use App\Models\BusinessProfile;
+use App\Services\DocumentVerification\DocumentVerifier;
 use App\Support\ApplicationRequirements;
 use Illuminate\Http\UploadedFile;
 
@@ -34,13 +35,15 @@ class BusinessDocumentService
 
     public function storeFile(BusinessProfile $profile, string $type, UploadedFile $file): BusinessDocument
     {
-        return $profile->documents()->create([
+        $document = $profile->documents()->create([
             'document_type' => $type,
             'path' => $file->store("documents/{$profile->id}", self::DISK),
             'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
         ]);
+
+        return app(DocumentVerifier::class)->verifyDocument($document, $profile);
     }
 
     /**
@@ -52,6 +55,8 @@ class BusinessDocumentService
      */
     public function syncPaths(BusinessProfile $profile, array $byType, array $originalNames = []): void
     {
+        $verifier = app(DocumentVerifier::class);
+
         foreach ($byType as $type => $paths) {
             $paths = array_values(array_filter(array_map(
                 fn ($p) => is_string($p) ? $p : null,
@@ -62,11 +67,13 @@ class BusinessDocumentService
             $existing = $profile->documents()->where('document_type', $type)->pluck('path')->all();
 
             foreach (array_diff($paths, $existing) as $path) {
-                $profile->documents()->create([
+                $doc = $profile->documents()->create([
                     'document_type' => $type,
                     'path' => $path,
                     'original_name' => $originalNames[$path] ?? basename($path),
                 ]);
+
+                $verifier->verifyDocument($doc, $profile);
             }
         }
     }

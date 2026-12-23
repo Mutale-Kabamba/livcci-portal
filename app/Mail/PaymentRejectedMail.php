@@ -23,7 +23,7 @@ class PaymentRejectedMail extends Mailable
     {
         return new Envelope(
             subject: 'LivCCI: We could not approve your payment',
-            from: new Address('livcci@oristudiozm.com', 'LivCCI Secretariat'),
+            from: new Address((string) config('mail.from.address', 'admin@oristudiozm.com'), 'LivCCI Secretariat'),
         );
     }
 

@@ -115,7 +115,11 @@
         <div class="inner-border">
             <div class="top-row">
                 <div class="logo-box">
-                    <div class="logo-placeholder">LivCCI Logo Placeholder</div>
+                    @if (file_exists(public_path('images/logo.png')))
+                        <img src="{{ public_path('images/logo.png') }}" alt="LivCCI" style="width: 96px; height: 96px;">
+                    @else
+                        <div class="logo-placeholder">LivCCI</div>
+                    @endif
                 </div>
                 <div class="title-box">
                     <h1 class="title">Membership Certificate</h1>

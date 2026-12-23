@@ -121,7 +121,7 @@ const navGroups = computed(() => {
                 { label: 'Business Sectors', href: route('sectors', { portal: 1 }), active: isCurrent('sectors'), icon: Briefcase },
                 { label: 'Strategic Goals', href: route('strategic-goals', { portal: 1 }), active: isCurrent('strategic-goals*'), icon: Target },
                 { label: 'Leadership', href: route('leadership', { portal: 1 }), active: isCurrent('leadership'), icon: UserCheck },
-                { label: 'About LiVCCI', href: route('about', { portal: 1 }), active: isCurrent('about'), icon: Info },
+                { label: 'About LivCCI', href: route('about', { portal: 1 }), active: isCurrent('about'), icon: Info },
             ],
         },
         {
@@ -154,9 +154,9 @@ const navGroups = computed(() => {
             <!-- Brand Header -->
             <div class="flex h-16 items-center justify-between px-4 border-b border-gray-950/5 flex-shrink-0">
                 <Link :href="dashboardRoute" class="flex items-center gap-2.5 min-w-0">
-                    <img src="/images/logo.png" alt="LiVCCI Logo" class="h-8 w-8 object-contain flex-shrink-0" />
+                    <img src="/images/logo.png" alt="LivCCI Logo" class="h-8 w-8 object-contain flex-shrink-0" />
                     <div v-if="!sidebarCollapsed" class="min-w-0">
-                        <p class="text-sm font-bold tracking-tight text-gray-950 truncate">LiVCCI Portal</p>
+                        <p class="text-sm font-bold tracking-tight text-gray-950 truncate">LivCCI Portal</p>
                         <p class="text-[11px] font-medium text-gray-500 truncate">
                             {{ isAdminPortalUser ? 'Admin Panel' : 'Member Workspace' }}
                         </p>

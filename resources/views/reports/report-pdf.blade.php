@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>LiVCCI Report</title>
+    <title>LivCCI Report</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1f2937; }
         .header { background: #1D2A68; color: white; padding: 14px; }

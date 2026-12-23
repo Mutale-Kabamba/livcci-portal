@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('LiVCCI Admin')
+            ->brandName('LivCCI Admin')
             ->brandLogo(asset('images/logo.png'))
             ->brandLogoHeight('2.25rem')
             ->profile()

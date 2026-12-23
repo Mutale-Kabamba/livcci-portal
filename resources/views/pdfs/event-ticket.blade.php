@@ -38,7 +38,7 @@
             <table><tr>
                 <td style="width: 30px;">@if (file_exists($logo))<img src="{{ $logo }}" style="width: 26px; height: 26px;">@endif</td>
                 <td>
-                    <div class="eyebrow">Admit one · {{ $event->organiserName() === 'Livingstone Chamber of Commerce & Industry' ? 'LiVCCI' : $event->organiserName() }}</div>
+                    <div class="eyebrow">Admit one · {{ $event->organiserName() === 'Livingstone Chamber of Commerce & Industry' ? 'LivCCI' : $event->organiserName() }}</div>
                     <div class="title">{{ \Illuminate\Support\Str::limit($event->title, 70) }}</div>
                 </td>
             </tr></table>
@@ -60,7 +60,7 @@
                 <tr><td class="k">Booking</td><td class="v">{{ $t->order->reference }}</td></tr>
             </table>
         </div>
-        <div class="foot">Valid for one entry. Present this ticket or its QR code at the door. Issued by LiVCCI · livcci2019@gmail.com</div>
+        <div class="foot">Valid for one entry. Present this ticket or its QR code at the door. Issued by LivCCI · livcci2019@gmail.com</div>
     </div>
     @if (! $loop->last)<div class="page-break"></div>@endif
 @endforeach

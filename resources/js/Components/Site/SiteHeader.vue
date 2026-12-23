@@ -66,10 +66,10 @@ const linkClass = (key) => [
         <div class="bg-site-deep text-white">
             <div class="site-container flex h-10 items-center justify-between gap-4">
                 <div class="flex min-w-0 items-center gap-3">
-                    <a href="https://www.facebook.com/livcciportal" target="_blank" rel="noopener noreferrer" class="text-white/70 transition-colors hover:text-site-gold" aria-label="LiVCCI on Facebook">
+                    <a href="https://www.facebook.com/livcciportal" target="_blank" rel="noopener noreferrer" class="text-white/70 transition-colors hover:text-site-gold" aria-label="LivCCI on Facebook">
                         <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                     </a>
-                    <a href="https://www.linkedin.com/company/livcciportal" target="_blank" rel="noopener noreferrer" class="text-white/70 transition-colors hover:text-site-gold" aria-label="LiVCCI on LinkedIn">
+                    <a href="https://www.linkedin.com/company/livcciportal" target="_blank" rel="noopener noreferrer" class="text-white/70 transition-colors hover:text-site-gold" aria-label="LivCCI on LinkedIn">
                         <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.047-8.733 0-9.652h3.554v1.366c.43-.664 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.38v5.516zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.953.77-1.715 1.958-1.715 1.188 0 1.915.762 1.915 1.715 0 .953-.726 1.715-1.958 1.715zm1.608 11.597H3.73V9.097h3.215v11.355zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
                     </a>
                     <span class="mx-1 hidden h-4 w-px bg-white/20 sm:block"></span>
@@ -87,7 +87,7 @@ const linkClass = (key) => [
         <!-- Main bar -->
         <div :class="['border-b border-site-line bg-white transition-shadow duration-300', scrolled ? 'shadow-md' : '']">
             <div class="site-container flex h-16 items-center justify-between gap-6">
-                <Link :href="route('home')" class="flex-shrink-0" aria-label="LiVCCI home">
+                <Link :href="route('home')" class="flex-shrink-0" aria-label="LivCCI home">
                     <img src="/images/logo.png" alt="Livingstone Chamber of Commerce & Industry" class="h-12 w-auto object-contain">
                 </Link>
 

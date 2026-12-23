@@ -188,11 +188,13 @@ class MembershipStandingService
         $outstanding = $subscriptions->reject(fn (MembershipSubscription $s) => $s->isPaidInFull())->sortBy('year');
 
         if ($current === Profile::STANDING_TERMINATED) {
-            // Reinstatement (7.7.2): arrears cleared within the 90-day window.
+            // Reinstatement (7.7.2): arrears cleared within the 90-day window OR within the same year cycle.
             $withinWindow = $profile->reinstatement_deadline === null
                 || $profile->reinstatement_deadline->endOfDay()->gte($today);
+            $sameYearCycle = $profile->terminated_at !== null
+                && $profile->terminated_at->year === $today->year;
 
-            return $outstanding->isEmpty() && $subscriptions->isNotEmpty() && $withinWindow
+            return $outstanding->isEmpty() && $subscriptions->isNotEmpty() && ($withinWindow || $sameYearCycle)
                 ? Profile::STANDING_GOOD
                 : Profile::STANDING_TERMINATED;
         }
@@ -237,6 +239,27 @@ class MembershipStandingService
     {
         $profile->load(['subscriptions', 'membershipTier']);
         $this->apply($profile, $this->determine($profile, $today), Carbon::instance($today ?? now()));
+
+        return $profile->refresh();
+    }
+
+    /**
+     * Manually reinstate a terminated member (e.g. after arrears are settled outside the same year cycle).
+     */
+    public function reinstate(Profile $profile, ?CarbonInterface $today = null): Profile
+    {
+        $today = Carbon::instance($today ?? now());
+        $profile->load(['subscriptions', 'membershipTier']);
+
+        $subscriptions = $profile->subscriptions->filter(fn ($s) => (int) $s->year <= $today->year);
+        $outstanding = $subscriptions->reject(fn (MembershipSubscription $s) => $s->isPaidInFull());
+        $to = $outstanding->isEmpty() && $subscriptions->isNotEmpty()
+            ? Profile::STANDING_GOOD
+            : Profile::STANDING_VOTING_SUSPENDED;
+
+        $this->apply($profile, $to, $today);
+
+        Log::info('Membership manually reinstated', ['profile_id' => $profile->id, 'to' => $to]);
 
         return $profile->refresh();
     }

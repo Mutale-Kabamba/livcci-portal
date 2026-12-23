@@ -12,9 +12,12 @@ use App\Services\ChamberContentService;
 use App\Models\User;
 use App\Services\BusinessDocumentService;
 use App\Services\BusinessProfileFileService;
+use App\Services\DocumentVerification\DocumentVerifier;
 use App\Support\ApplicationRequirements;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -48,6 +51,42 @@ class ApplicationController extends Controller
             'requirements' => ApplicationRequirements::forFrontend(),
             'sectors' => array_keys(config('industries.sectors', [])),
         ]);
+    }
+
+    /**
+     * Pre-submit document check: inspects the uploaded file immediately so applicants
+     * see warnings (wrong type, expired certificate, TPIN/name mismatch) before submitting.
+     */
+    public function checkDocument(Request $request, DocumentVerifier $verifier): JsonResponse
+    {
+        $validated = $request->validate([
+            'document_type' => ['required', 'string', 'in:' . implode(',', array_keys(ApplicationRequirements::DOCUMENTS))],
+            'file' => ['required', 'file', 'mimes:' . implode(',', ApplicationRequirements::MIMES), 'max:' . ApplicationRequirements::MAX_FILE_KB],
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'tpin' => ['nullable', 'string', 'max:20'],
+            'pacra_reg_no' => ['nullable', 'string', 'max:50'],
+            'business_reg_number' => ['nullable', 'string', 'max:50'],
+            'napsa_reg_number' => ['nullable', 'string', 'max:50'],
+            'owner_director_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        /** @var \Illuminate\Http\UploadedFile $file */
+        $file = $validated['file'];
+        $result = $verifier->verifyFile(
+            $validated['document_type'],
+            $file->getRealPath(),
+            $file->getClientOriginalName(),
+            [
+                'company_name' => $validated['company_name'] ?? null,
+                'tpin' => $validated['tpin'] ?? null,
+                'pacra_reg_no' => $validated['pacra_reg_no'] ?? null,
+                'business_reg_number' => $validated['business_reg_number'] ?? null,
+                'napsa_reg_number' => $validated['napsa_reg_number'] ?? null,
+                'owner_director_name' => $validated['owner_director_name'] ?? null,
+            ],
+        );
+
+        return response()->json($result);
     }
 
     /**

@@ -151,6 +151,7 @@ class BusinessProfilesTable
                 ActionGroup::make([
                     ViewAction::make(),
                     EditAction::make(),
+                    \App\Filament\Resources\BusinessProfiles\Actions\ApprovalActions::reinstateMember(),
                     \App\Filament\Resources\BusinessProfiles\Actions\ApprovalActions::requestChanges(),
                     Action::make('approvePaymentPlan')
                         ->label('Approve payment plan')
