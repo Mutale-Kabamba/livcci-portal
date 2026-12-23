@@ -44,7 +44,7 @@ class LiveDemoSeeder extends Seeder
 
         $password = env('SEED_ADMIN_PASSWORD') ?: Str::password(16, symbols: false);
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'LivCCI Administrator',
             'email' => $email,
             'password' => Hash::make($password),
@@ -66,7 +66,7 @@ class LiveDemoSeeder extends Seeder
     {
         $owner = User::firstOrCreate(
             ['email' => 'sample.member@livcci.org'],
-            ['name' => 'Sample Member', 'password' => Hash::make(Str::random(40)), 'role' => 'member'],
+            ['name' => 'Sample Member', 'password' => Hash::make(Str::random(40))],
         );
 
         $tier = MembershipTier::where('code', 'tier-1')->first();

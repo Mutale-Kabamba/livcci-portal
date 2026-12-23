@@ -151,7 +151,13 @@ class LencoPaymentService
 
         $expected = hash_hmac('sha512', $rawBody, $hashKey);
 
-        return hash_equals($expected, $signature);
+        if (! hash_equals($expected, $signature)) {
+            \Illuminate\Support\Facades\Log::warning('Lenco webhook rejected: signature mismatch.', ['ip' => request()->ip()]);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function formatChannelLabel(string $channel): string

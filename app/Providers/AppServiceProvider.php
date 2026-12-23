@@ -72,10 +72,13 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Password::defaults(function () {
-            return Password::min(8)
+            $rule = Password::min(8)
                 ->mixedCase()
                 ->numbers()
                 ->symbols();
+
+            // Also refuse passwords found in public data breaches (checked online, so production only).
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
         });
 
         Gate::define('manage_finance', function (User $user): bool {

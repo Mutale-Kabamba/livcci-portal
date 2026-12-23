@@ -33,6 +33,12 @@ return [
     | demo logins (SimulatedYearSeeder). On by default only for local.
     */
 
+    /*
+    | Enforce the Content-Security-Policy (SecurityHeaders middleware). Off = report-only.
+    */
+
+    'csp_enforce' => (bool) env('CSP_ENFORCE', false),
+
     'demo_logins' => (bool) env('DEMO_LOGINS', env('APP_ENV') === 'local'),
 
     /*

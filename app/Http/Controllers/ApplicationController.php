@@ -104,7 +104,6 @@ class ApplicationController extends Controller
                     'name' => $validated['full_name'],
                     'email' => $validated['email'],
                     'password' => Hash::make($validated['password']),
-                    'is_admin' => false,
                 ]);
 
                 // Handle logo file upload

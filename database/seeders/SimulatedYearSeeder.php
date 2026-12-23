@@ -215,7 +215,7 @@ class SimulatedYearSeeder extends Seeder
 
     private function staffUser(string $name, string $email, string $role): User
     {
-        $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => Hash::make(self::STAFF_PASSWORD), 'is_admin' => true]);
+        $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => Hash::make(self::STAFF_PASSWORD)]);
         $user->forceFill(['role' => $role, 'is_admin' => true, 'email_verified_at' => now()])->save();
 
         return $user;

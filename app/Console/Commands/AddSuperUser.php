@@ -38,7 +38,7 @@ class AddSuperUser extends Command
         }
 
         try {
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => $name,
                 'email' => $email,
                 'password' => Hash::make($password),

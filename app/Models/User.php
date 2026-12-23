@@ -25,9 +25,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'password',
         'google_id',
         'avatar_url',
-        'is_admin',
-        'role',
     ];
+
+    /**
+     * Access fields set only on purpose (forceFill), never from request data:
+     * 'is_admin' and 'role' are deliberately not fillable.
+     */
+    public const ACCESS_FIELDS = ['is_admin', 'role'];
 
     /**
      * The attributes that should be hidden for serialization.

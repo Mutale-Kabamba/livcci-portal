@@ -49,10 +49,10 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 // Named route aliases pointing straight to the Filament Member (/dashboard) and Admin (/admin) panels
 Route::get('/portal', fn () => redirect('/dashboard'))->middleware(['auth'])->name('dashboard');
 Route::get('/admin-portal', fn () => redirect('/admin'))->middleware(['auth'])->name('admin.dashboard');
-Route::post('/switch-role', RoleSwitchController::class)->middleware(['auth'])->name('role.switch');
+Route::post('/switch-role', RoleSwitchController::class)->middleware(['auth', 'throttle:30,1'])->name('role.switch');
 
 // Lenco by Broadpay Webhook (CSRF-exempt in bootstrap/app.php)
-Route::post('/webhooks/lenco', [LencoPaymentController::class, 'webhook'])->name('webhooks.lenco');
+Route::post('/webhooks/lenco', [LencoPaymentController::class, 'webhook'])->middleware('throttle:120,1')->name('webhooks.lenco');
 
 // Authenticated Portal Support Routes (PDF downloads + Payment endpoints + legacy URL redirects)
 Route::middleware('auth')->group(function () {
@@ -63,12 +63,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/business/{profile}/invoice', [BusinessProfileController::class, 'downloadInvoice'])->name('profile.business.invoice.download');
     Route::get('/dashboard/business/{profile}/certificate', [BusinessProfileController::class, 'downloadMemberCertificate'])->name('profile.business.certificate.download');
     Route::get('/dashboard/business/receipt/{payment}', [BusinessProfileController::class, 'downloadReceipt'])->name('profile.business.receipt.download');
-    Route::post('/dashboard/business/{profile}/documents', [BusinessProfileController::class, 'uploadDocument'])->name('profile.business.documents.upload');
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::post('/dashboard/business/{profile}/documents', [BusinessProfileController::class, 'uploadDocument'])->name('profile.business.documents.upload');
 
-    Route::post('/dashboard/payments/lenco/initiate', [LencoPaymentController::class, 'initiate'])->name('payments.lenco.initiate');
-    Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');
-    Route::post('/dashboard/payments/lenco/abandon', [LencoPaymentController::class, 'abandon'])->name('payments.lenco.abandon');
-    Route::post('/dashboard/payments/bank-deposit', [LencoPaymentController::class, 'submitBankDeposit'])->name('payments.bank-deposit');
+        Route::post('/dashboard/payments/lenco/initiate', [LencoPaymentController::class, 'initiate'])->name('payments.lenco.initiate');
+        Route::post('/dashboard/payments/lenco/verify', [LencoPaymentController::class, 'verify'])->name('payments.lenco.verify');
+        Route::post('/dashboard/payments/lenco/abandon', [LencoPaymentController::class, 'abandon'])->name('payments.lenco.abandon');
+        Route::post('/dashboard/payments/bank-deposit', [LencoPaymentController::class, 'submitBankDeposit'])->name('payments.bank-deposit');
+    });
 
     Route::get('/event-desk/tickets/{ticket}/print', [EventController::class, 'adminTicketPdf'])->name('events.admin.ticket-pdf');
     Route::get('/my-tickets/{order}', [EventController::class, 'memberOrder'])->name('events.member.order');
