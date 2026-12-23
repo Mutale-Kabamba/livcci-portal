@@ -57,10 +57,18 @@
     .site-public :is(section, main) .text-left:not(form *) {
         text-align: center;
     }
-    /* Icon + text horizontal cards (e.g. Core Values) stack cleanly centered on mobile */
-    .site-public :is(section, main) .grid > .flex:not(.flex-col):not(.justify-between) {
+    /* Icon + text horizontal cards stack cleanly centered on mobile unless opted out */
+    .site-public :is(section, main) .grid > .flex:not(.flex-col):not(.justify-between):not(.mobile-left) {
         flex-direction: column;
         align-items: center;
+    }
+    .site-public :is(section, main) .mobile-left,
+    .site-public :is(section, main) .mobile-left * {
+        text-align: left !important;
+    }
+    .site-public :is(section, main) .mobile-left :is(h1, h2, h3, h4, p) {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
     .site-public :is(section, main) :is(form, input, textarea, select, label, table) {
         text-align: left;

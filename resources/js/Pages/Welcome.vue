@@ -212,7 +212,7 @@ const voices = computed(() => {
         role: 'President – LivCCI',
         organisation: null,
         business_slug: null,
-        photo: '/images/leader/man2.webp',
+        photo: '/images/leader/Ranjan.webp',
         photo_is_logo: false,
     }];
 });
@@ -456,7 +456,7 @@ const onMemberLogoError = (event) => {
                     <Link :href="route('application.create')" class="site-btn-gold mt-8 !rounded-none">Join the Chamber</Link>
                 </div>
                 <ol class="space-y-4">
-                    <li v-for="(value, index) in coreValues" :key="index" class="flex gap-5 rounded-lg border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+                    <li v-for="(value, index) in coreValues" :key="index" class="mobile-left flex gap-5 rounded-lg border border-white/10 bg-white/5 p-6 text-left backdrop-blur-sm">
                         <span class="font-display text-2xl font-extrabold text-site-gold">{{ String(index + 1).padStart(2, '0') }}</span>
                         <div>
                             <h3 class="font-display text-lg font-semibold">{{ value.title }}</h3>

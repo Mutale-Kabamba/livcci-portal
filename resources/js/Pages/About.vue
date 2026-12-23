@@ -185,7 +185,7 @@ const joinBenefits = [
                 <p class="eyebrow text-site-blue">What drives us</p>
                 <h2 class="mt-2 font-display text-3xl font-bold tracking-tight">Our Core Values</h2>
                 <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-                    <div v-for="value in coreValues" :key="value.title" class="flex gap-4">
+                    <div v-for="value in coreValues" :key="value.title" class="mobile-left flex gap-4 text-left">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-base bg-white text-site-blue shadow-card ring-1 ring-site-line">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" :d="value.icon"/></svg>
                         </span>
