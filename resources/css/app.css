@@ -35,3 +35,27 @@
         @apply font-display tracking-tight;
     }
 }
+
+/* Mobile (< 640px): center-align public page contents while keeping form inputs readable. */
+@media (max-width: 639px) {
+    .site-public main {
+        text-align: center;
+    }
+    .site-public main :is(h1, h2, h3, h4, p, .eyebrow) {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .site-public main .flex-wrap {
+        justify-content: center;
+    }
+    .site-public main .flex-col.items-start {
+        align-items: center;
+    }
+    .site-public main :is(form, input, textarea, select, label, table, ul.list-disc, ol.list-decimal) {
+        text-align: left;
+    }
+    .site-public main form :is(h1, h2, h3, h4, p) {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}

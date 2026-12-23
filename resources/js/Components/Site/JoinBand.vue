@@ -13,7 +13,7 @@ defineProps({
 <template>
     <section class="py-16 md:py-24">
         <div class="site-container">
-            <div class="flex flex-col items-start justify-between gap-6 rounded-lg bg-site-navy px-8 py-10 text-white md:flex-row md:items-center md:px-12">
+            <div class="flex flex-col items-center justify-between gap-6 rounded-lg bg-site-navy px-8 py-10 text-center text-white md:flex-row md:items-center md:px-12 md:text-left">
                 <div class="max-w-2xl">
                     <h2 class="font-display text-2xl font-bold tracking-tight md:text-3xl">{{ title }}</h2>
                     <p class="mt-2 text-white/75">{{ text }}</p>

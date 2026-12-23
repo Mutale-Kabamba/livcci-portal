@@ -55,20 +55,18 @@ const usefulLinks = [
 <template>
     <footer class="border-t border-site-line bg-white text-site-ink">
         <!-- Mobile-optimized footer (< 640px) -->
-        <div class="site-container py-7 sm:hidden">
-            <!-- Brand identity row -->
-            <div class="flex items-center gap-3.5">
+        <div class="site-container py-7 text-center sm:hidden">
+            <!-- Centered brand identity -->
+            <div class="flex flex-col items-center">
                 <Link :href="route('home')" class="shrink-0" aria-label="Livingstone Chamber of Commerce & Industry home">
                     <img src="/images/logo.png" alt="LivCCI" class="h-12 w-12 object-contain">
                 </Link>
-                <div class="min-w-0">
-                    <p class="font-display text-base font-extrabold leading-tight tracking-tight text-site-navy">
-                        LivCCI
-                    </p>
-                    <p class="mt-0.5 text-xs leading-snug text-site-muted">
-                        Livingstone Chamber of Commerce &amp; Industry
-                    </p>
-                </div>
+                <p class="mt-2 font-display text-base font-extrabold leading-tight tracking-tight text-site-navy">
+                    LivCCI
+                </p>
+                <p class="mt-0.5 text-xs leading-snug text-site-muted">
+                    Livingstone Chamber of Commerce &amp; Industry
+                </p>
             </div>
 
             <!-- Primary mobile action pills -->
@@ -87,13 +85,13 @@ const usefulLinks = [
                 </Link>
             </div>
 
-            <!-- Compact contact card -->
+            <!-- Compact centered contact card -->
             <div class="mt-4 rounded-2xl border border-site-line/80 bg-site-canvas/60 px-4 py-3 text-xs text-site-muted">
-                <div class="flex items-center gap-2.5 py-1">
+                <div class="flex items-center justify-center gap-2 py-1">
                     <svg class="h-3.5 w-3.5 shrink-0 text-site-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg>
                     <a href="mailto:livcci2019@gmail.com" class="font-medium text-site-ink hover:text-site-blue">livcci2019@gmail.com</a>
                 </div>
-                <div class="flex items-center gap-2.5 py-1">
+                <div class="flex items-center justify-center gap-2 py-1">
                     <svg class="h-3.5 w-3.5 shrink-0 text-site-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
                     <span>
                         <a href="tel:+260977105068" class="font-medium text-site-ink hover:text-site-blue">+260 977 105068</a>
@@ -101,7 +99,7 @@ const usefulLinks = [
                         <a href="tel:+260977885959" class="font-medium text-site-ink hover:text-site-blue">+260 977 885959</a>
                     </span>
                 </div>
-                <div class="flex items-center gap-2.5 py-1">
+                <div class="flex items-center justify-center gap-2 py-1">
                     <svg class="h-3.5 w-3.5 shrink-0 text-site-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
                     <span>PO Box 4037, Livingstone</span>
                 </div>
@@ -110,21 +108,21 @@ const usefulLinks = [
             <!-- Collapsible link drawers -->
             <div class="mt-4 divide-y divide-site-line border-y border-site-line">
                 <details class="group py-3">
-                    <summary class="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-site-ink">
+                    <summary class="flex cursor-pointer list-none items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-site-ink">
                         <span>Quick links</span>
                         <svg class="h-4 w-4 text-site-muted transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                     </summary>
-                    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-site-muted">
+                    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-center text-xs text-site-muted">
                         <li v-for="l in quickLinks" :key="l.route"><Link :href="route(l.route)" class="hover:text-site-blue transition-colors">{{ l.label }}</Link></li>
                     </ul>
                 </details>
 
                 <details class="group py-3">
-                    <summary class="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-site-ink">
+                    <summary class="flex cursor-pointer list-none items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-site-ink">
                         <span>Useful links</span>
                         <svg class="h-4 w-4 text-site-muted transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                     </summary>
-                    <ul class="mt-3 flex flex-wrap gap-2 text-xs">
+                    <ul class="mt-3 flex flex-wrap justify-center gap-2 text-xs">
                         <li v-for="l in usefulLinks" :key="l.href">
                             <a :href="l.href" target="_blank" rel="noopener noreferrer"
                                class="inline-block rounded-full border border-site-line bg-site-canvas/50 px-3 py-1 font-medium text-site-muted transition-colors hover:border-site-blue hover:text-site-blue">
