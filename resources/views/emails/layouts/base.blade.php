@@ -78,12 +78,17 @@
     <title>@yield('title', 'LivCCI')</title>
     <style>
         @media only screen and (max-width: 480px) {
-            .email-outer { padding: 14px 8px !important; }
-            .email-card-wrap { padding: 0 14px !important; }
-            .email-card-body { padding: 22px 18px !important; }
-            .email-hero { padding: 18px 20px 20px 20px !important; }
-            .email-heading { font-size: 24px !important; }
-            .email-footer { padding: 18px 18px 24px 18px !important; }
+            .email-outer { padding: 12px 6px !important; }
+            .email-card-wrap { padding: 0 12px !important; }
+            .email-card-body { padding: 20px 16px !important; }
+            .email-hero { padding: 16px 18px 18px 18px !important; }
+            .email-heading { font-size: 23px !important; }
+            .email-after-card { padding: 16px 18px 2px 18px !important; font-size: 12px !important; }
+            .email-footer { padding: 12px 14px 18px 14px !important; }
+            .email-footer-inner { padding-top: 12px !important; }
+            .email-footer-links { margin-bottom: 6px !important; font-size: 11px !important; }
+            .email-footer-address { display: none !important; }
+            .email-footer-meta { font-size: 10.5px !important; line-height: 1.4 !important; }
         }
     </style>
 </head>
@@ -150,7 +155,7 @@
                 {{-- Below-Card Reassurance / Footnote --}}
                 @hasSection('after_card')
                     <tr>
-                        <td align="center" style="padding:22px 34px 4px 34px;font-size:13px;line-height:1.55;color:{{ $t['muted'] }};text-align:center;">
+                        <td align="center" class="email-after-card" style="padding:20px 32px 4px 32px;font-size:13px;line-height:1.55;color:{{ $t['muted'] }};text-align:center;">
                             @yield('after_card')
                         </td>
                     </tr>
@@ -158,30 +163,30 @@
 
                 {{-- Uniform Compact Footer --}}
                 <tr>
-                    <td align="center" class="email-footer" style="padding:22px 24px 28px 24px;text-align:center;">
+                    <td align="center" class="email-footer" style="padding:18px 24px 24px 24px;text-align:center;">
                         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #cbd5e1;">
                             <tr>
-                                <td align="center" style="padding-top:16px;text-align:center;">
-                                    <p style="margin:0 0 10px 0;font-size:12px;line-height:1.5;color:#1D2A68;">
+                                <td align="center" class="email-footer-inner" style="padding-top:14px;text-align:center;">
+                                    <p class="email-footer-links" style="margin:0 0 8px 0;font-size:12px;line-height:1.4;color:#1D2A68;">
                                         <a href="{{ url('/dashboard') }}" style="color:#1D2A68;text-decoration:none;font-weight:600;">Portal</a>
-                                        <span style="color:#94a3b8;padding:0 5px;">&middot;</span>
+                                        <span style="color:#94a3b8;padding:0 4px;">&middot;</span>
                                         <a href="{{ url('/directory') }}" style="color:#1D2A68;text-decoration:none;font-weight:600;">Directory</a>
-                                        <span style="color:#94a3b8;padding:0 5px;">&middot;</span>
+                                        <span style="color:#94a3b8;padding:0 4px;">&middot;</span>
                                         <a href="{{ url('/events') }}" style="color:#1D2A68;text-decoration:none;font-weight:600;">Events</a>
-                                        <span style="color:#94a3b8;padding:0 5px;">&middot;</span>
+                                        <span style="color:#94a3b8;padding:0 4px;">&middot;</span>
                                         <a href="{{ url('/contact') }}" style="color:#1D2A68;text-decoration:none;font-weight:600;">Contact</a>
                                     </p>
 
-                                    <p style="margin:0 0 4px 0;font-size:11px;line-height:1.5;color:#475569;">
-                                        LivCCI &middot; PO Box 4037, Livingstone &middot; <a href="mailto:livcci2019@gmail.com" style="color:#1D2A68;text-decoration:underline;font-weight:600;">livcci2019@gmail.com</a>
+                                    <p class="email-footer-meta" style="margin:0 0 3px 0;font-size:11px;line-height:1.45;color:#475569;">
+                                        <span class="email-footer-address">PO Box 4037, Livingstone &middot; </span><a href="mailto:livcci2019@gmail.com" style="color:#1D2A68;text-decoration:underline;font-weight:600;">livcci2019@gmail.com</a>
                                     </p>
-                                    <p style="margin:0 0 8px 0;font-size:11px;line-height:1.5;color:#475569;">
+                                    <p class="email-footer-meta" style="margin:0 0 6px 0;font-size:11px;line-height:1.45;color:#475569;">
                                         +260 977 105068 | +260 977 885959
                                     </p>
-                                    <p style="margin:0 0 3px 0;font-size:11px;line-height:1.4;color:#64748b;">
+                                    <p class="email-footer-meta" style="margin:0 0 2px 0;font-size:11px;line-height:1.35;color:#64748b;">
                                         &copy; {{ date('Y') }} LivCCI
                                     </p>
-                                    <p style="margin:0;font-size:11px;line-height:1.4;color:#64748b;">
+                                    <p class="email-footer-meta" style="margin:0;font-size:11px;line-height:1.35;color:#64748b;">
                                         Powered by <a href="https://www.oristudiozm.com" target="_blank" rel="noopener noreferrer" style="color:#1D2A68;text-decoration:underline;font-weight:600;">Ori Studio Limited</a>
                                     </p>
                                 </td>
