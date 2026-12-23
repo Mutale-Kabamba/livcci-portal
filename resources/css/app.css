@@ -36,25 +36,36 @@
     }
 }
 
-/* Mobile (< 640px): center-align public page contents while keeping form inputs readable. */
+/* Mobile (< 640px): center-align all public page contents while keeping header & form inputs readable. */
 @media (max-width: 639px) {
-    .site-public main {
+    .site-public :is(section, main, article) {
         text-align: center;
     }
-    .site-public main :is(h1, h2, h3, h4, p, .eyebrow) {
+    .site-public :is(section, main) :is(h1, h2, h3, h4, p, .eyebrow) {
         margin-left: auto;
         margin-right: auto;
     }
-    .site-public main .flex-wrap {
+    .site-public :is(section, main) .flex-wrap {
         justify-content: center;
     }
-    .site-public main .flex-col.items-start {
+    .site-public :is(section, main) .flex-col {
         align-items: center;
     }
-    .site-public main :is(form, input, textarea, select, label, table, ul.list-disc, ol.list-decimal) {
+    .site-public :is(section, main) .items-start:not(form *) {
+        align-items: center;
+    }
+    .site-public :is(section, main) .text-left:not(form *) {
+        text-align: center;
+    }
+    /* Icon + text horizontal cards (e.g. Core Values) stack cleanly centered on mobile */
+    .site-public :is(section, main) .grid > .flex:not(.flex-col):not(.justify-between) {
+        flex-direction: column;
+        align-items: center;
+    }
+    .site-public :is(section, main) :is(form, input, textarea, select, label, table) {
         text-align: left;
     }
-    .site-public main form :is(h1, h2, h3, h4, p) {
+    .site-public :is(section, main) form :is(h1, h2, h3, h4, p) {
         margin-left: 0;
         margin-right: 0;
     }
