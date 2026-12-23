@@ -35,6 +35,8 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            // Search and sharing tags; detail pages pass their own "seo" prop (App\Support\Seo).
+            'seo' => fn () => \App\Support\Seo::defaults(),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error'   => $request->session()->get('error'),

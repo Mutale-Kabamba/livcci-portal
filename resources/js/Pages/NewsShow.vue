@@ -47,7 +47,6 @@ const linkedinHref = computed(() => `https://www.linkedin.com/sharing/share-offs
 </script>
 
 <template>
-    <Head :title="event.title" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="news" />
 

@@ -26,7 +26,6 @@ const audienceTone = { members: 'bg-site-navy text-white', selected: 'bg-site-go
 </script>
 
 <template>
-    <Head title="Events" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="events" />
 
@@ -49,7 +48,7 @@ const audienceTone = { members: 'bg-site-navy text-white', selected: 'bg-site-go
                     <Link v-for="e in visible" :key="e.slug" :href="route('events.show', e.slug)"
                           class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
                         <div class="relative aspect-[16/9] overflow-hidden bg-site-canvas">
-                            <img :src="mediaUrl(e.image_url) || fallback" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <img :src="mediaUrl(e.image_url) || fallback" :alt="e.title" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
                                 <span class="rounded-base bg-white/95 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-site-blue shadow-sm">
                                     {{ e.kind === 'partner' ? 'Partner event' : (e.type || 'Chamber event') }}

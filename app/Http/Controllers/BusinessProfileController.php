@@ -296,6 +296,7 @@ class BusinessProfileController extends Controller
         }
 
         return Inertia::render('BusinessProfile/Show', [
+            'seo' => \App\Support\Seo::business($profile),
             'businessProfile' => [
                 'id' => $profile->id,
                 'slug' => $profile->slug,

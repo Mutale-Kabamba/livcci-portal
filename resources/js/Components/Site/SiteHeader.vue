@@ -1,6 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import SeoHead from '@/Components/Site/SeoHead.vue';
 
 const props = defineProps({
     /** Key of the current page: home, about, leadership, sectors, strategic-goals, membership, news, publications, opportunities, directory. */
@@ -61,6 +62,7 @@ const linkClass = (key) => [
 </script>
 
 <template>
+    <SeoHead />
     <header class="sticky top-0 z-50">
         <!-- Top strip: socials, contacts | Member Directory -->
         <div class="bg-site-deep text-white">

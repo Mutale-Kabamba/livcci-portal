@@ -54,6 +54,7 @@ class EventController extends Controller
 
         return Inertia::render('Events/Show', [
             'event' => $this->full($event, $request),
+            'seo' => \App\Support\Seo::event($event),
             'interested' => (bool) $request->session()->get('event_interest_' . $event->id),
         ]);
     }

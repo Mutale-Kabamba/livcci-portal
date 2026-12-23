@@ -472,13 +472,13 @@ class ChamberContentSeeder extends Seeder
         $termEnd = '2028-11-30';
 
         $board = [
-            ['name' => 'Anthony Ranjan', 'position' => 'president', 'gender' => 'male', 'photo_url' => '/images/leader/Ranjan.png'],
-            ['name' => 'Banwell Mwila', 'position' => 'immediate_past_president', 'gender' => 'male', 'photo_url' => '/images/leader/Banwell.jpeg'],
-            ['name' => 'Dickson Mwika', 'position' => 'vice_president_admin', 'gender' => 'male', 'photo_url' => '/images/leader/Dickson.png'],
-            ['name' => 'Ruth Hensen', 'position' => 'vice_president_commerce', 'gender' => 'female', 'photo_url' => '/images/leader/Ruth.png'],
+            ['name' => 'Anthony Ranjan', 'position' => 'president', 'gender' => 'male', 'photo_url' => '/images/leader/Ranjan.webp'],
+            ['name' => 'Banwell Mwila', 'position' => 'immediate_past_president', 'gender' => 'male', 'photo_url' => '/images/leader/Banwell.webp'],
+            ['name' => 'Dickson Mwika', 'position' => 'vice_president_admin', 'gender' => 'male', 'photo_url' => '/images/leader/Dickson.webp'],
+            ['name' => 'Ruth Hensen', 'position' => 'vice_president_commerce', 'gender' => 'female', 'photo_url' => '/images/leader/Ruth.webp'],
             ['name' => 'Jehoram Mwila', 'position' => 'council_secretary', 'gender' => 'male'],
-            ['name' => 'Mutale Kabamba', 'position' => 'treasurer', 'gender' => 'male', 'photo_url' => '/images/leader/Kabamba.JPG'],
-            ['name' => 'Alex Muketoi', 'position' => 'member_at_large', 'gender' => 'male', 'photo_url' => '/images/leader/Alex.png'],
+            ['name' => 'Mutale Kabamba', 'position' => 'treasurer', 'gender' => 'male', 'photo_url' => '/images/leader/Kabamba.webp'],
+            ['name' => 'Alex Muketoi', 'position' => 'member_at_large', 'gender' => 'male', 'photo_url' => '/images/leader/Alex.webp'],
             ['name' => 'Sydney Sinkamba', 'position' => 'member_at_large', 'gender' => 'male'],
             ['name' => 'Fred Mubita', 'position' => 'member_at_large', 'gender' => 'male'],
             ['name' => 'Peter Katebe', 'position' => 'member_at_large', 'gender' => 'male'],
@@ -511,7 +511,7 @@ class ChamberContentSeeder extends Seeder
             'heading' => 'Welcome from the President',
             'greeting' => 'Dear Members and Partners,',
             'message' => "It is with great pleasure that I welcome you to the Livingstone Chamber of Commerce and Industry. As the economic heartbeat of southern Zambia, our organization serves as a vital bridge between government, business, and communities.\n\nTogether, we champion policy reforms, facilitate trade missions, and empower entrepreneurs to achieve their dreams. Whether you're a startup, SME, or established corporation, we're here to support your growth journey.",
-            'photo_path' => $president?->photo_url ?? '/images/leader/Ranjan.png',
+            'photo_path' => $president?->photo_url ?? '/images/leader/Ranjan.webp',
             'sort' => 0,
             'is_active' => true,
         ]);

@@ -810,6 +810,7 @@ class AdminController extends Controller
 
         return Inertia::render('StrategicGoalDetail', [
             'goal' => $pillar,
+            'seo' => \App\Support\Seo::goal($pillar),
             'allGoals' => collect($chamber->pillars())
                 ->map(fn (array $p) => [
                     'slug' => $p['slug'],

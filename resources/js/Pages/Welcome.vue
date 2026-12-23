@@ -212,7 +212,7 @@ const voices = computed(() => {
         role: 'President – LivCCI',
         organisation: null,
         business_slug: null,
-        photo: '/images/leader/man2.png',
+        photo: '/images/leader/man2.webp',
         photo_is_logo: false,
     }];
 });
@@ -298,8 +298,6 @@ const onMemberLogoError = (event) => {
 </script>
 
 <template>
-    <Head title="Home - Livingstone Chamber of Commerce & Industry" />
-
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="home" />
 
@@ -309,6 +307,7 @@ const onMemberLogoError = (event) => {
                 >
             <img v-for="(slide, index) in heroSlides" :key="slide.key" :src="slide.image" alt=""
                  :loading="index === 0 ? 'eager' : 'lazy'"
+                 :fetchpriority="index === 0 ? 'high' : 'low'"
                  :class="['absolute inset-0 -z-20 h-full w-full object-cover transition-[opacity,transform] duration-[1400ms] ease-out',
                           currentHeroIndex === index ? 'scale-100 opacity-100' : 'scale-105 opacity-0']">
             <div class="absolute inset-0 -z-10 bg-gradient-to-r from-site-deep via-site-deep/80 to-site-deep/30"></div>

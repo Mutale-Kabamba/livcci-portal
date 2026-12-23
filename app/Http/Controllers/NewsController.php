@@ -24,6 +24,7 @@ class NewsController extends Controller
 
         return Inertia::render('NewsShow', [
             'event' => $this->present($event),
+            'seo' => \App\Support\Seo::news($event),
             'related' => $related->map(fn (ChamberEvent $e) => $this->present($e))->all(),
         ]);
     }

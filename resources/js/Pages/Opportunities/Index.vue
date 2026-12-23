@@ -47,7 +47,6 @@ const typeTone = {
 </script>
 
 <template>
-    <Head title="Opportunities" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="opportunities" />
 
@@ -82,7 +81,7 @@ const typeTone = {
                     <Link v-for="o in visible" :key="o.slug" :href="route('opportunities.show', o.slug)"
                           class="group flex flex-col overflow-hidden rounded-lg border border-site-line bg-white shadow-card transition-shadow hover:shadow-md">
                         <div class="relative aspect-[16/9] overflow-hidden bg-site-canvas">
-                            <img :src="o.image_url" :alt="''" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <img :src="o.image_url" :alt="o.title" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
                                 <span :class="['rounded-base bg-white/95 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow-sm', typeText(o.type)]">{{ o.type_label }}</span>
                                 <span v-if="o.closing_soon" class="rounded-base bg-red-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">Closing soon</span>

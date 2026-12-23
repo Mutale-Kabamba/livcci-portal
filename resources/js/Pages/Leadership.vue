@@ -114,7 +114,7 @@ const openBio = (member) => { if (member?.bio) activeMember.value = member; };
 const onKey = (e) => { if (e.key === 'Escape') activeMember.value = null; };
 onMounted(() => window.addEventListener('keydown', onKey));
 onUnmounted(() => window.removeEventListener('keydown', onKey));
-const photoOf = (member) => member.photo_url || member.image_url || `/images/leader/${member.gender === 'male' ? 'man.png' : 'woman.png'}`;
+const photoOf = (member) => member.photo_url || member.image_url || `/images/leader/${member.gender === 'male' ? 'man.webp' : 'woman.webp'}`;
 const bioParagraphs = (member) => String(member?.bio || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
 // Platforms match App\Support\SocialPlatforms; only the member's own links are shown.
@@ -149,8 +149,6 @@ const memberLinks = (member) => {
 </script>
 
 <template>
-    <Head title="Leadership - LivCCI" />
-
     <PortalOrPublicLayout title="Chamber Leadership" v-slot="{ isPortal }">
     <div v-if="isPortal" class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

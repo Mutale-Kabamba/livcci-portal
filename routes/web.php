@@ -11,6 +11,10 @@ use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RoleSwitchController;
 use Illuminate\Support\Facades\Route;
 
+// Search engines
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('robots');
+
 // Public Website Routes
 Route::get('/', [AdminController::class, 'showHome'])->name('home');
 Route::get('/about', [AdminController::class, 'showAbout'])->name('about');

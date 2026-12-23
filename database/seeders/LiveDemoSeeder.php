@@ -360,7 +360,7 @@ class LiveDemoSeeder extends Seeder
             'organisation' => $business->company_name,
             'heading' => 'Why we are proud members',
             'message' => "Being part of the Chamber connects us with other businesses in Livingstone and gives us a voice on the issues that affect tourism.\n\nThe workshops and networking events have helped our team grow, and the directory brings us new partners every season.",
-            'photo_path' => '/images/leader/woman.png',
+            'photo_path' => '/images/leader/woman.webp',
             'sort' => 10,
             'is_active' => true,
         ]);

@@ -50,6 +50,7 @@ class OpportunityController extends Controller
 
         return Inertia::render('Opportunities/Show', [
             'opportunity' => $this->present($listing, full: true),
+            'seo' => \App\Support\Seo::opportunity($listing),
             'reference' => session('application_reference'),
         ]);
     }

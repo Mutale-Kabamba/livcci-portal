@@ -42,7 +42,6 @@ const field = 'mt-1.5 block w-full rounded-base border border-site-line bg-white
 </script>
 
 <template>
-    <Head title="Contact Us" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="contact" />
 

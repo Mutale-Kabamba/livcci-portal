@@ -52,7 +52,6 @@ const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-si
 </script>
 
 <template>
-    <Head :title="opportunity.title" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="opportunities" />
 
@@ -90,7 +89,7 @@ const input = 'mt-1 w-full rounded-base border-site-line text-sm focus:border-si
                     </div>
 
                     <article class="overflow-hidden rounded-lg border border-site-line bg-white shadow-card">
-                        <img v-if="opportunity.image_url" :src="opportunity.image_url" alt="" class="aspect-[21/9] w-full object-cover">
+                        <img v-if="opportunity.image_url" :src="opportunity.image_url" :alt="opportunity.title" fetchpriority="high" class="aspect-[21/9] w-full object-cover">
                         <div class="p-6 md:p-8">
                         <p v-if="opportunity.summary" class="mb-6 text-lg leading-relaxed text-site-muted">{{ opportunity.summary }}</p>
                         <!-- Sanitised on the server. -->

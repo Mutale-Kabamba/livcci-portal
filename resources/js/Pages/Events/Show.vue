@@ -89,7 +89,6 @@ const fallback = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?a
 </script>
 
 <template>
-    <Head :title="event.title" />
     <div class="site-public min-h-screen bg-site-canvas font-sans text-site-ink antialiased">
         <SiteHeader active="events" />
 
@@ -155,7 +154,7 @@ const fallback = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?a
                     <template v-if="isPartner">
                         <div class="rounded-xl border border-site-line bg-white p-6 shadow-card">
                             <div class="flex items-center gap-3">
-                                <img v-if="event.partner?.logo" :src="mediaUrl(event.partner.logo)" alt="" class="h-12 w-12 rounded-base border border-site-line object-contain p-1">
+                                <img v-if="event.partner?.logo" :src="mediaUrl(event.partner.logo)" :alt="`${event.partner.name || 'Partner'} logo`" loading="lazy" class="h-12 w-12 rounded-base border border-site-line object-contain p-1">
                                 <div>
                                     <p class="text-xs font-semibold uppercase tracking-wider text-site-muted">Organised by</p>
                                     <p class="font-semibold">{{ event.partner?.name || event.organiser }}</p>
