@@ -29,6 +29,13 @@ return [
     'env' => env('APP_ENV', 'production'),
 
     /*
+    | Show a "demo account" picker on the login page that fills in the seeded
+    | demo logins (SimulatedYearSeeder). On by default only for local.
+    */
+
+    'demo_logins' => (bool) env('DEMO_LOGINS', env('APP_ENV') === 'local'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------

@@ -8,7 +8,7 @@ import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
-defineProps({
+const props = defineProps({
     canResetPassword: {
         type: Boolean,
     },
@@ -19,6 +19,10 @@ defineProps({
     status: {
         type: String,
     },
+    demoAccounts: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const form = useForm({
@@ -28,6 +32,18 @@ const form = useForm({
 });
 
 const showPassword = ref(false);
+
+const demoPick = ref('');
+
+const fillDemo = () => {
+    const account = props.demoAccounts
+        .flatMap((group) => group.accounts)
+        .find((a) => a.email === demoPick.value);
+    if (!account) return;
+    form.email = account.email;
+    form.password = account.password;
+    form.clearErrors();
+};
 
 const passwordChecks = computed(() => {
     const value = form.password || '';
@@ -59,6 +75,27 @@ const submit = () => {
             <div class="px-6 py-6">
                 <div v-if="status" class="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700">
                     {{ status }}
+                </div>
+
+                <div v-if="demoAccounts.length" class="mb-5 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-3">
+                    <label for="demo-account" class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-amber-800">
+                        <span class="rounded bg-amber-200 px-1.5 py-0.5 text-[10px]">Demo</span>
+                        Fill in a demo account
+                    </label>
+                    <select
+                        id="demo-account"
+                        v-model="demoPick"
+                        @change="fillDemo"
+                        class="mt-2 block w-full rounded-lg border-amber-200 bg-white text-sm text-gray-700 focus:border-[#1876C3] focus:ring-[#1876C3]"
+                    >
+                        <option value="" disabled>Choose an account…</option>
+                        <optgroup v-for="group in demoAccounts" :key="group.group" :label="group.group">
+                            <option v-for="account in group.accounts" :key="account.email" :value="account.email">
+                                {{ account.label }}
+                            </option>
+                        </optgroup>
+                    </select>
+                    <p class="mt-1.5 text-xs text-amber-700">Fills the email and password. Then press Log in.</p>
                 </div>
 
                 <form @submit.prevent="submit" class="space-y-5">
