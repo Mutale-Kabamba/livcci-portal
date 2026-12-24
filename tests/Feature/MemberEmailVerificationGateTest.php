@@ -27,7 +27,7 @@ class MemberEmailVerificationGateTest extends TestCase
         $this->actingAs($member)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Confirm your email to unlock the Member Portal')
+            ->assertSee('Verify your email to unlock the portal')
             ->assertSee('Resend email')
             ->assertSee('newmember@example.com')
             ->assertSee('pointer-events: none !important');
