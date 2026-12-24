@@ -130,7 +130,7 @@ class MemberEmailVerificationGateTest extends TestCase
 
         $this->actingAs($member)
             ->get($verifyUrl)
-            ->assertRedirect(route('dashboard', absolute: false) . '?verified=1');
+            ->assertRedirect('/dashboard?verified=1');
 
         $member->refresh();
         $profile->refresh();
@@ -183,6 +183,33 @@ class MemberEmailVerificationGateTest extends TestCase
         $this->assertFalse($admin->needsEmailVerification());
 
         $this->actingAs($admin)
+            ->get('/dashboard/my-payments')
+            ->assertOk();
+    }
+
+    public function test_signed_verification_link_verifies_email_even_when_user_is_logged_out(): void
+    {
+        $member = User::factory()->unverified()->create([
+            'is_admin' => false,
+            'email' => 'loggedout@example.com',
+        ]);
+
+        $verifyUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $member->id, 'hash' => sha1($member->email)],
+        );
+
+        // Click the link without being logged in (e.g. straight from Gmail after /apply)
+        $this->get($verifyUrl)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+
+        $member->refresh();
+        $this->assertTrue($member->hasVerifiedEmail());
+
+        // After signing in, portal resources are immediately unlocked
+        $this->actingAs($member)
             ->get('/dashboard/my-payments')
             ->assertOk();
     }
