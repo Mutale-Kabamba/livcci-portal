@@ -1,6 +1,6 @@
 @php
     /** @var \App\Models\SalesInvoice $invoice */
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $money = fn ($n) => number_format((float) $n, 2);
     $bank = \App\Models\BankAccount::forInvoices();
 @endphp

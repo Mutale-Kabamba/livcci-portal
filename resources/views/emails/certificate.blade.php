@@ -115,8 +115,9 @@
         <div class="inner-border">
             <div class="top-row">
                 <div class="logo-box">
-                    @if (file_exists(public_path('images/logo.png')))
-                        <img src="{{ public_path('images/logo.png') }}" alt="LivCCI" style="width: 96px; height: 96px;">
+                    @php $logo = \App\Support\PdfAssets::logoDataUri('logo.png'); @endphp
+                    @if ($logo)
+                        <img src="{{ $logo }}" alt="LivCCI" style="width: 96px; height: 96px;">
                     @else
                         <div class="logo-placeholder">LivCCI</div>
                     @endif

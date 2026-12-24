@@ -1,5 +1,5 @@
 @php
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $fmt = fn ($n) => number_format((float) $n, 2);
 @endphp
 <!DOCTYPE html>

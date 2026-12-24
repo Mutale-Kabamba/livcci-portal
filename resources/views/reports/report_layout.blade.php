@@ -29,9 +29,9 @@
             <tr>
                 <td class="logo-cell">
                     @php
-                        $logoPath = public_path('images/logo.png');
+                        $logoPath = \App\Support\PdfAssets::logoDataUri('logo.png');
                     @endphp
-                    @if(file_exists($logoPath))
+                    @if($logoPath)
                         <img class="logo" src="{{ $logoPath }}" alt="LivCCI Logo">
                     @endif
                 </td>

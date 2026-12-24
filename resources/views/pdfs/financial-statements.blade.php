@@ -1,4 +1,4 @@
-@php $logo = public_path('images/logo.png'); @endphp
+@php $logo = \App\Support\PdfAssets::logoDataUri('logo.png'); @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>

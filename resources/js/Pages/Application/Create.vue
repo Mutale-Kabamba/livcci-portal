@@ -16,7 +16,7 @@
       <!-- Header -->
       <div class="bg-gradient-to-r from-[#1D2A68] to-[#1876C3] text-white rounded-t-lg p-8 text-center shadow-lg">
         <h1 class="text-4xl font-bold mb-2">🏛️ LivCCI Membership Application</h1>
-        <p class="text-lg text-blue-100">Join the Livci Chamber of Commerce and Industry - Your Gateway to Business Excellence</p>
+        <p class="text-lg text-blue-100">Join the Livingstone Chamber of Commerce and Industry - Your Gateway to Business Excellence</p>
       </div>
 
       <!-- Flash messages -->

@@ -1,4 +1,4 @@
-@php $logo = public_path('images/logo.png'); $fy = $report->financialYear; @endphp
+@php $logo = \App\Support\PdfAssets::logoDataUri('logo.png'); $fy = $report->financialYear; @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>

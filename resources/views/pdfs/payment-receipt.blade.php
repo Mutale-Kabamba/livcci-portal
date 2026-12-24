@@ -8,7 +8,7 @@
     $paidToDate = (float) $profile->total_paid;
     $balance = $profile->balance;
     $dueDate = $profile->balance_due_date;
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $verifier = $payment->verifier?->name;
     // The app stores UTC; receipts show Livingstone time (CAT, UTC+2).
     $tz = 'Africa/Lusaka';
@@ -54,7 +54,7 @@
     <table class="head">
         <tr>
             <td style="width: 62px;">
-                @if (file_exists($logo))
+                @if (filled($logo))
                     <img src="{{ $logo }}" alt="LivCCI" style="width: 54px; height: 54px;">
                 @endif
             </td>

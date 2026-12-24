@@ -186,10 +186,18 @@ class ApplicationController extends Controller
 
                 MembershipSubscription::openFor($profile, (int) now()->year, $invoice, $annualFee);
 
-                $invoicePdfPath = $this->storePremiumInvoicePdf($profile->fresh(), $invoiceNumber, $annualFee, $registrationFee);
-                $profile->update([
-                    'invoice_pdf_path' => $invoicePdfPath,
-                ]);
+                try {
+                    $invoicePdfPath = $this->storePremiumInvoicePdf($profile->fresh(), $invoiceNumber, $annualFee, $registrationFee);
+                    $profile->update([
+                        'invoice_pdf_path' => $invoicePdfPath,
+                    ]);
+                } catch (\Throwable $exception) {
+                    \Log::warning('Failed to store initial invoice PDF', [
+                        'profile_id' => $profile->id,
+                        'invoice_id' => $invoice->id,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
 
                 if (!blank($profile->contact_email)) {
                     try {

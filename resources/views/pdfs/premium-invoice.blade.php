@@ -30,8 +30,8 @@
         <div class="header">
             <div class="brand">
                 <div class="brand-cell">
-                    @php $logo = public_path('images/logo-white.png'); @endphp
-                    @if(file_exists($logo))
+                    @php $logo = \App\Support\PdfAssets::logoDataUri('logo-white.png'); @endphp
+                    @if($logo)
                         <img src="{{ $logo }}" alt="LivCCI" style="height:42px; width:auto;">
                     @endif
                 </div>

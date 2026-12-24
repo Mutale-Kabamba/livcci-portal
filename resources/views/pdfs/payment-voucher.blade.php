@@ -1,6 +1,6 @@
 @php
     /** @var \App\Models\PaymentVoucher $voucher */
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $money = fn ($n) => number_format((float) $n, 2);
     $tz = 'Africa/Lusaka';
 @endphp

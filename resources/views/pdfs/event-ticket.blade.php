@@ -1,6 +1,6 @@
 @php
     /** @var \Illuminate\Support\Collection<\App\Models\EventTicket> $tickets */
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $tz = \App\Models\ChamberEvent::TZ;
 @endphp
 <!DOCTYPE html>
@@ -36,7 +36,7 @@
     <div class="ticket">
         <div class="head">
             <table><tr>
-                <td style="width: 30px;">@if (file_exists($logo))<img src="{{ $logo }}" style="width: 26px; height: 26px;">@endif</td>
+                <td style="width: 30px;">@if (filled($logo))<img src="{{ $logo }}" style="width: 26px; height: 26px;">@endif</td>
                 <td>
                     <div class="eyebrow">Admit one · {{ $event->organiserName() === 'Livingstone Chamber of Commerce & Industry' ? 'LivCCI' : $event->organiserName() }}</div>
                     <div class="title">{{ \Illuminate\Support\Str::limit($event->title, 70) }}</div>

@@ -2,7 +2,7 @@
     /** @var \App\Models\EventOrder $order */
     $event = $order->event;
     $tz = \App\Models\ChamberEvent::TZ;
-    $logo = public_path('images/logo.png');
+    $logo = \App\Support\PdfAssets::logoDataUri('logo.png');
     $paidAt = ($order->paid_at ?? now())->copy()->timezone($tz);
     $lines = $order->tickets->groupBy(fn ($t) => ($t->ticketType?->name ?? 'Ticket') . '|' . $t->price);
 @endphp
@@ -43,7 +43,7 @@
 <body>
     <table>
         <tr>
-            <td style="width: 62px; vertical-align: middle;">@if (file_exists($logo))<img src="{{ $logo }}" alt="LivCCI" style="width: 54px; height: 54px;">@endif</td>
+            <td style="width: 62px; vertical-align: middle;">@if (filled($logo))<img src="{{ $logo }}" alt="LivCCI" style="width: 54px; height: 54px;">@endif</td>
             <td style="vertical-align: middle;">
                 <div class="org">Livingstone Chamber of Commerce &amp; Industry</div>
                 <div class="org-sub">Room 1, Old Civic Centre, Mosi-oa-Tunya Road · PO Box 4037, Livingstone<br>livcci2019@gmail.com · +260 977 105068 / +260 977 885959</div>
