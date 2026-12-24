@@ -40,6 +40,60 @@ class ApprovalActions
             ->first();
     }
 
+    public static function sendVerificationReminder(): Action
+    {
+        return Action::make('sendVerificationReminder')
+            ->label('Send verification reminder')
+            ->icon(Heroicon::OutlinedEnvelope)
+            ->color('warning')
+            ->visible(fn (BusinessProfile $record): bool => self::canReview() && ! $record->hasVerifiedOwnerEmail())
+            ->requiresConfirmation()
+            ->modalHeading('Send email verification reminder')
+            ->modalDescription(fn (BusinessProfile $record): string => 'Send a verification reminder email to ' . ($record->user?->email ?? 'this member') . ' so they can confirm their account and unlock their portal & directory listing.')
+            ->modalSubmitActionLabel('Send reminder')
+            ->action(function (BusinessProfile $record): void {
+                $owner = $record->user;
+
+                if (! $owner) {
+                    Notification::make()
+                        ->title('No account linked')
+                        ->body('This business profile is not linked to a member account.')
+                        ->warning()
+                        ->send();
+
+                    return;
+                }
+
+                if ($owner->hasVerifiedEmail()) {
+                    $record->syncListing();
+
+                    Notification::make()
+                        ->title('Already verified')
+                        ->body("{$owner->email} is already verified.")
+                        ->info()
+                        ->send();
+
+                    return;
+                }
+
+                try {
+                    $owner->sendEmailVerificationReminder();
+
+                    Notification::make()
+                        ->title('Verification reminder sent')
+                        ->body("A verification reminder email was sent to {$owner->email}.")
+                        ->success()
+                        ->send();
+                } catch (\Throwable $e) {
+                    Notification::make()
+                        ->title('Could not send reminder')
+                        ->body($e->getMessage())
+                        ->danger()
+                        ->send();
+                }
+            });
+    }
+
     public static function approveDetails(): Action
     {
         return Action::make('approveDetails')

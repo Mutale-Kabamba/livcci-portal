@@ -97,14 +97,17 @@ class ApplicationController extends Controller
         try {
             $validated = $request->validated();
 
+            $createdUser = null;
+
             // Use transaction to ensure atomicity
-            DB::transaction(function () use ($request, &$validated) {
+            DB::transaction(function () use ($request, &$validated, &$createdUser) {
                 // Create user account
                 $user = User::create([
                     'name' => $validated['full_name'],
                     'email' => $validated['email'],
                     'password' => Hash::make($validated['password']),
                 ]);
+                $createdUser = $user;
 
                 // Handle logo file upload
                 if ($request->hasFile('logo')) {
@@ -201,8 +204,19 @@ class ApplicationController extends Controller
                 }
             });
 
+            if ($createdUser instanceof User) {
+                try {
+                    $createdUser->sendEmailVerificationNotification();
+                } catch (\Throwable $exception) {
+                    \Log::warning('Failed to send email verification link after application', [
+                        'user_id' => $createdUser->id,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
+            }
+
             return redirect()->route('login')
-                ->with('success', 'Application submitted successfully! Please log in with your credentials. Your profile will be reviewed shortly.');
+                ->with('success', 'Application submitted successfully! Please check your inbox to verify your email address, then log in to access your Member Portal.');
         } catch (\Throwable $e) {
             \Log::error('Error creating unified application: ' . $e->getMessage(), [
                 'file' => $e->getFile(),

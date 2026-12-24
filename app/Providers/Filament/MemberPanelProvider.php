@@ -6,6 +6,7 @@ use App\Filament\Member\Widgets\MemberStatsOverview;
 use App\Filament\Member\Widgets\MyBusinessesOverview;
 use App\Filament\Member\Widgets\UpcomingEventsAndResources;
 use App\Services\LencoPaymentService;
+use App\Http\Middleware\EnsureMemberEmailVerified;
 use App\Http\Middleware\FilamentAuthenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -52,6 +53,10 @@ class MemberPanelProvider extends PanelProvider
                 fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/livcci-filament.css') . '?v=' . @filemtime(public_path('css/livcci-filament.css')) . '">'),
             )
             ->renderHook(
+                'panels::content.start',
+                fn (): string => view('filament.member.partials.email-verification-gate')->render(),
+            )
+            ->renderHook(
                 'panels::body.end',
                 fn (): string => view('filament.member.partials.make-payment-modal')->render(),
             )
@@ -92,6 +97,7 @@ class MemberPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 FilamentAuthenticate::class,
+                EnsureMemberEmailVerified::class,
             ]);
     }
 }

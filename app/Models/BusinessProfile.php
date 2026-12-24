@@ -300,10 +300,22 @@ class BusinessProfile extends Model
         return $this->missingDocuments() === [];
     }
 
+    public function hasVerifiedOwnerEmail(): bool
+    {
+        if (! $this->user_id) {
+            return true;
+        }
+
+        $owner = $this->relationLoaded('user') ? $this->user : $this->user()->first();
+
+        return ! $owner || $owner->hasVerifiedEmail();
+    }
+
     public function isListed(): bool
     {
         return $this->isEntityApproved()
             && $this->hasAllRequiredDocuments()
+            && $this->hasVerifiedOwnerEmail()
             && $this->isPaymentApproved()
             && ! in_array($this->standing, [self::STANDING_SUSPENDED, self::STANDING_TERMINATED], true)
             && ! in_array($this->status, ['suspended', 'deactivated'], true) // set by an admin or the standing rules
@@ -314,6 +326,12 @@ class BusinessProfile extends Model
     public function listingBlockers(): array
     {
         $blockers = [];
+        if (! $this->hasVerifiedOwnerEmail()) {
+            $ownerEmail = $this->user?->email;
+            $blockers[] = $ownerEmail
+                ? "Verify your account email address ({$ownerEmail})"
+                : 'Verify your account email address';
+        }
         $missing = $this->missingDocuments();
         if ($missing !== []) {
             $blockers[] = 'Upload all required documents (' . count($missing) . ' missing: ' . implode(', ', $missing) . ')';

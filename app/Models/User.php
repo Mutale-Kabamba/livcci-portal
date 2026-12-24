@@ -167,6 +167,21 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(BusinessProfile::class);
     }
 
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new \App\Notifications\VerifyMemberEmail());
+    }
+
+    public function sendEmailVerificationReminder(): void
+    {
+        $this->notify(new \App\Notifications\VerifyMemberEmail(isReminder: true));
+    }
+
+    public function needsEmailVerification(): bool
+    {
+        return ! $this->is_admin && ! $this->hasVerifiedEmail();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         if ($panel->getId() === 'admin') {

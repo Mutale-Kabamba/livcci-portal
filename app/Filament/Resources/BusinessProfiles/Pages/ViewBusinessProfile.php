@@ -14,6 +14,7 @@ class ViewBusinessProfile extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            ApprovalActions::sendVerificationReminder(),
             ApprovalActions::approveDetails(),
             ApprovalActions::recheckDocuments(),
             ApprovalActions::reinstateMember(),

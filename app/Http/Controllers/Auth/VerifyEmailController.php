@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
@@ -10,18 +11,26 @@ use Illuminate\Http\RedirectResponse;
 class VerifyEmailController extends Controller
 {
     /**
-     * Mark the authenticated user's email address as verified.
+     * Mark the authenticated user's email address as verified and refresh
+     * directory listing eligibility for all of their business profiles.
      */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
+            event(new Verified($user));
         }
 
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
-        }
+        // Now that the owner's email is verified, re-evaluate directory listing for their businesses.
+        $user->businessProfiles()->each(fn ($profile) => $profile->syncListing());
 
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        Notification::make()
+            ->title('Email verified!')
+            ->body('Your Member Portal resources are now unlocked.')
+            ->success()
+            ->send();
+
+        return redirect()->intended(route('dashboard', absolute: false) . '?verified=1');
     }
 }
